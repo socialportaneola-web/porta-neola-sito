@@ -83,6 +83,11 @@ drop policy if exists records_staff on public.records;
 create policy records_staff on public.records for all to authenticated
   using (public.is_staff()) with check (public.is_staff());
 
+-- permessi sulle tabelle (i progetti Supabase recenti non li danno in automatico)
+grant usage on schema public to anon, authenticated;
+grant select on public.content to anon, authenticated;
+grant insert, update, delete on public.content to authenticated;
+grant select, insert, update, delete on public.records, public.staff to authenticated;
 revoke all on public.records from anon;
 revoke all on public.staff   from anon;
 

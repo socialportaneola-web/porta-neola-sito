@@ -4178,7 +4178,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         if(me.role!=='admin')return finishLogin(me,true);
         return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(a){if(a.data&&a.data.currentLevel==='aal2')return finishLogin(me,true)})})})}
   function finishLogin(me,quiet){ME=me;try{sessionStorage.setItem('pnAlive','1')}catch(e){}
-    return enterStaff().then(function(){if(!quiet||location.hash==='#staff')showStaff();if(!quiet)flash('Bentornata, '+me.name);if(pwRecovery)openPw()})}
+    return enterStaff().then(function(){if(!quiet||location.hash==='#staff')showStaff();if(!quiet)flash('Bentornata, '+me.name);if(pwRecovery)openPw()},function(e){console.warn('Area staff',e);STAFFDB=false;ME=null;F('slgMfa').hidden=true;F('slgForm').hidden=false;slgErr('slgErr','Accesso riuscito, ma non riesco a leggere i dati dello staff ('+((e&&e.message)||'errore')+'). Scrivi all’amministratore del sito.')})}
   function slgErr(id,t){var er=F(id);er.textContent=t;er.hidden=!t}
   function dbLogin(){var em=F('slg-email').value.trim().toLowerCase(),pw=F('slg-pw').value;
     if(!em||!pw){slgErr('slgErr','Inserisci email e password.');return}
