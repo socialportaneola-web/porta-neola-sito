@@ -2831,7 +2831,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         '<p>'+esc(c.desc)+'</p>'+
         '<div class="sess"><span class="lab">Prossime date</span><div class="sess-list">'+dates+'</div></div>'+
         (c.kitList.length?'<details'+(open[id]?' open':'')+'><summary>Cosa portare</summary><ul>'+c.kitList.map(function(k){return '<li>'+esc(k)+'</li>'}).join('')+'</ul></details>':'')+
-        '<div class="act"><a class="more" href="#corso-'+id+'">Scheda completa →</a><span class="dep">Acconto <b>'+eur(c.dep)+'</b> con bonifico</span><button class="btn red sm" type="button" data-enroll="'+id+'"'+(up.length?'':' disabled')+'>'+(canBook||!up.length?'Iscriviti':'Lista d’attesa')+'</button></div>'+
+        '<div class="act"><a class="more" href="#corso-'+id+'">Scheda completa →</a><span class="dep">Acconto <b>'+eur(c.dep)+'</b> con bonifico</span><button class="btn red sm" type="button" '+(!canBook&&up.length===1?'data-wait="'+id+'|'+up[0]+'"':'data-enroll="'+id+'"')+(up.length?'':' disabled')+'>'+(canBook||!up.length?'Iscriviti':'Lista d’attesa')+'</button></div>'+
       '</article>';
     }).join('');
     renderHomeCourses();if(curCourse&&!F('p-corso').hidden)renderCourse(curCourse);
@@ -4277,6 +4277,9 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 
   refresh();updateLD();
   if(DBON){dbBoot();F('f-cf').addEventListener('input',pubPre);F('f-gift').addEventListener('input',pubGift)}
+  document.getElementById('sessOpts').addEventListener('click',function(e){var l=e.target.closest('label.opt.dis');if(!l||e.target.closest('[data-wait]'))return;var w=l.querySelector('[data-wait]');if(w){e.preventDefault();w.click()}});
+  if(DBON)document.querySelectorAll('.banner').forEach(function(b){if(/Anteprima/.test(b.textContent))b.hidden=true});
+  if(DBON){document.querySelectorAll('.demo-note').forEach(function(n){if(/date e posti/.test(n.textContent))n.hidden=true});document.querySelectorAll('.hint-s').forEach(function(n){if(/Nell’anteprima le email/.test(n.textContent))n.textContent='Le notifiche inviate mentre questa pagina era aperta. Le email vere le trovi nella casella di posta.'})}
   if(location.hash==='#staff')showStaff();
 })();
 </script>
