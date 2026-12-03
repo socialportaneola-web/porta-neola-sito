@@ -3457,7 +3457,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     return '<div class="wl"><div class="wl-h">Lista d’attesa · '+ws.length+'</div>'+ws.map(function(w,k){
       var txt='Ciao '+w.nome+', si è liberato un posto al '+C[id].name+' di '+dt(C[id].s[i][0])+'. Se ti interessa rispondi a questo messaggio entro 24 ore e ti iscriviamo. Staff Porta Neola';
       return '<div class="srow"><div class="who"><b>'+(k+1)+'. '+esc(w.nome+' '+w.cognome)+'</b><span>in lista dal '+dt(w.ts)+'</span></div><div class="ct">'+esc(w.tel)+(w.email?'<br>'+esc(w.email):'')+'</div><div></div>'+
-        '<div class="acts"><a class="mini-btn" style="text-decoration:none" href="https://wa.me/'+waNum(w.tel)+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Avvisa</a><button class="mini-btn go" type="button" data-wpromo="'+w.id+'"'+(fr>0?'':' disabled title="Nessun posto libero"')+'>Iscrivi</button><button class="mini-btn del" type="button" data-wdel="'+w.id+'">Rimuovi</button></div></div>'}).join('')+'</div>';
+        '<div class="acts"><a class="mini-btn" style="text-decoration:none" href="https://wa.me/'+waNum(w.tel)+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Avvisa</a><button class="mini-btn go" type="button" data-wpromo="'+w.id+'"'+(fr>0?'':' disabled title="Nessun posto libero"')+'>Iscrivi</button><button class="mini-btn" type="button" data-wmove="'+w.id+'">Altra data</button><button class="mini-btn del" type="button" data-wdel="'+w.id+'">Rimuovi</button></div></div>'}).join('')+'</div>';
   }
   var waitDlg=document.getElementById('waitDlg'),wfm=document.getElementById('waitForm'),waitFor=null;
   document.addEventListener('click',function(e){
@@ -3478,6 +3478,17 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   staff.addEventListener('click',function(e){
     var t=e.target.closest('button');if(!t)return;
     if(t.dataset.wdel){W=W.filter(function(w){return w.id!==t.dataset.wdel});renderStaff();flash('Rimosso dalla lista d’attesa');return}
+    if(t.dataset.wmove){var wm=W.find(function(x){return x.id===t.dataset.wmove});if(!wm)return;var row=t.closest('.srow'),old=row.nextElementSibling;if(old&&old.classList.contains('wmove')){old.remove();return}
+      var opts=upcoming(wm.c).filter(function(i){return i!==wm.i}).map(function(i){var x=C[wm.c].s[i],n=free(wm.c,i);return '<option value="'+i+'">'+dt(x[0])+' · '+esc(x[1])+' · '+(n>0?n+(n===1?' posto libero':' posti liberi'):'completo: va in lista d’attesa')+'</option>'}).join('');
+      var box=document.createElement('div');box.className='wmove';box.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:4px 0 8px;border-radius:10px;background:rgba(0,0,0,.04)';
+      box.innerHTML=opts?'<span style="font-size:.85rem;font-weight:700">Sposta '+esc(wm.nome)+' su:</span><select class="wm-sel" style="padding:7px 10px;border-radius:8px;border:1px solid rgba(0,0,0,.2);font:inherit;font-size:.85rem">'+opts+'</select><button class="mini-btn go" type="button" data-wmgo="'+wm.id+'">Conferma</button><button class="mini-btn" type="button" data-wmx="1">Annulla</button>':'<span style="font-size:.85rem">Non ci sono altre date in programma per questo corso: aggiungine una da “Date corsi”.</span><button class="mini-btn" type="button" data-wmx="1">Chiudi</button>';
+      row.parentNode.insertBefore(box,row.nextSibling);return}
+    if(t.dataset.wmx){t.closest('.wmove').remove();return}
+    if(t.dataset.wmgo){var wg=W.find(function(x){return x.id===t.dataset.wmgo});if(!wg)return;var ni=+t.closest('.wmove').querySelector('.wm-sel').value,cx=C[wg.c];if(!cx||!cx.s[ni])return;
+      if(free(wg.c,ni)>0){var wp2=preOf(wg.c),st2=wp2&&!hasPassed(wg.cf,wp2)?'req':'wait';
+        B.push({code:newCode(wg.nome,wg.cognome,cx.s[ni][0]),c:wg.c,i:ni,nome:wg.nome,cognome:wg.cognome,tel:wg.tel,email:wg.email,cf:wg.cf,status:st2,at:Date.now(),pay:'bank',fresh:true});notifyCourse(B[B.length-1],'dalla lista d’attesa');
+        W=W.filter(function(x){return x.id!==wg.id});refresh();flash(wg.nome+' iscritto al '+dt(cx.s[ni][0])+(st2==='req'?': basico da verificare':': attende il bonifico'));return}
+      wg.i=ni;wg.ts=todayIso();W=W.filter(function(x){return x!==wg}).concat([wg]);refresh();renderStaff();flash(wg.nome+' spostato nella lista d’attesa del '+dt(cx.s[ni][0]));return}
     if(t.dataset.wpromo){
       var w=W.find(function(x){return x.id===t.dataset.wpromo});if(!w||free(w.c,w.i)===0)return;
       var wp=preOf(w.c),wst=wp&&!hasPassed(w.cf,wp)?'req':'wait';B.push({code:newCode(w.nome,w.cognome,C[w.c].s[w.i][0]),c:w.c,i:w.i,nome:w.nome,cognome:w.cognome,tel:w.tel,email:w.email,cf:w.cf,status:wst,at:Date.now(),pay:'bank',fresh:true});notifyCourse(B[B.length-1],'dalla lista d’attesa');
