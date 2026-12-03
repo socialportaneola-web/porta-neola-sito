@@ -4195,7 +4195,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       return Promise.all(all.filter(function(f){return f.status!=='verified'}).map(function(f){return sb.auth.mfa.unenroll({factorId:f.id})})).then(function(){
         return sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Porta Neola '+new Date().toISOString().slice(0,16)})}).then(function(e){if(e.error)throw e.error;mfaF=e.data.id;
         F('slgMfaTxt').innerHTML='<b>Primo accesso da amministratore:</b> attiva la verifica in due passaggi. Inquadra il QR con Google Authenticator, Authy o il portachiavi dell’iPhone, poi scrivi il codice di 6 cifre che compare.';
-        box.innerHTML='<img src="'+e.data.totp.qr_code+'" alt="QR per la verifica in due passaggi"><small>Non riesci a inquadrarlo? Inserisci a mano questa chiave: <code>'+esc(e.data.totp.secret)+'</code></small>';box.hidden=false;setTimeout(function(){F('slg-code').focus()},50)})})}
+        var qr=String(e.data.totp.qr_code||''),im=new Image();if(qr.trim().indexOf('<svg')===0)qr='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qr);im.src=qr;im.alt='QR per la verifica in due passaggi';box.innerHTML='<small>Non riesci a inquadrarlo? Inserisci a mano questa chiave: <code>'+esc(e.data.totp.secret)+'</code></small>';box.insertBefore(im,box.firstChild);box.hidden=false;setTimeout(function(){F('slg-code').focus()},50)})})}
   function dbMfa(){var c=F('slg-code').value.trim();if(!/^\d{6}$/.test(c)){slgErr('slgMfaErr','Il codice è di 6 cifre.');return}
     sb.auth.mfa.challengeAndVerify({factorId:mfaF,code:c}).then(function(r){if(r.error){slgErr('slgMfaErr','Codice non valido o scaduto: riprova con quello nuovo.');return}
       F('slg-code').value='';F('slgQr').hidden=true;return finishLogin(pendingU)})}
