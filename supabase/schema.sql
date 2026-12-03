@@ -285,3 +285,62 @@ begin
 end $$;
 revoke execute on function public.mail_claim(text) from public;
 grant execute on function public.mail_claim(text) to anon, authenticated;
+
+-- ---------- EMAIL AI CLIENTI ----------
+alter table public.records add column if not exists mailed_c_at timestamptz;
+alter table public.records add column if not exists reminded_at timestamptz;
+
+-- impostazioni riservate (nessuno le legge dal sito: solo le funzioni del database)
+create table if not exists public.app_config (key text primary key, value text not null);
+alter table public.app_config enable row level security;
+revoke all on public.app_config from anon, authenticated;
+insert into public.app_config(key, value) values ('cron_secret', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))
+on conflict (key) do nothing;
+
+-- conferma d'iscrizione: una sola volta, nei primi 15 minuti, all'email scritta nell'iscrizione
+create or replace function public.mail_customer(p_id text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r public.records; c jsonb;
+begin
+  select * into r from public.records where id = p_id and kind = 'booking' for update;
+  if r.id is null or r.mailed_c_at is not null or r.created_at < now() - interval '15 minutes' then return null; end if;
+  if coalesce(r.data->>'email','') !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then return null; end if;
+  select data->(r.data->>'c') into c from public.content where key = 'courses';
+  update public.records set mailed_c_at = now() where id = r.id;
+  return jsonb_build_object('b', r.data, 'c', c);
+end $$;
+revoke execute on function public.mail_customer(text) from public;
+grant execute on function public.mail_customer(text) to anon, authenticated;
+
+-- promemoria del giorno prima: ogni ora controlla se a Roma sono le 9 e manda i promemoria per i corsi di domani
+create extension if not exists pg_net;
+create extension if not exists pg_cron;
+
+create or replace function public.cron_reminders() returns int
+language plpgsql security definer set search_path = public, extensions as $$
+declare ns jsonb; cs jsonb; tomorrow text; items jsonb; n int;
+begin
+  if extract(hour from (now() at time zone 'Europe/Rome')) <> 9 then return 0; end if;
+  select data into ns from public.records where kind = 'settings' and id = 'ns';
+  if ns is not null and coalesce((ns->>'rem')::boolean, true) = false then return 0; end if;
+  select data into cs from public.content where key = 'courses';
+  tomorrow := to_char((now() at time zone 'Europe/Rome')::date + 1, 'YYYY-MM-DD');
+  with due as (
+    select r.id, r.data b, cs->(r.data->>'c') c from public.records r
+    where r.kind = 'booking' and r.reminded_at is null and r.data->>'status' = 'ok'
+      and coalesce(r.data->>'email','') ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+      and cs->(r.data->>'c')->'s'->((r.data->>'i')::int)->>0 = tomorrow
+  ), upd as (update public.records set reminded_at = now() where id in (select id from due) returning id)
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'b', b, 'c', c)), '[]'::jsonb), count(*) into items, n from due;
+  if n > 0 then
+    perform net.http_post(
+      url := 'https://porta-neola-sito.pages.dev/api/mail',
+      body := jsonb_build_object('cron', (select value from public.app_config where key = 'cron_secret'), 'items', items),
+      headers := '{"Content-Type":"application/json"}'::jsonb);
+  end if;
+  return n;
+end $$;
+revoke execute on function public.cron_reminders() from public, anon, authenticated;
+
+select cron.unschedule('promemoria-corsi') where exists (select 1 from cron.job where jobname = 'promemoria-corsi');
+select cron.schedule('promemoria-corsi', '0 * * * *', 'select public.cron_reminders()');

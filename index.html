@@ -4102,6 +4102,12 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     CF:'Codice fiscale non valido.',DATI:'Mancano dei dati obbligatori.',DATA:'Questa data non è più disponibile.',CORSO:'Il corso non è più disponibile.',TURNO:'Questo turno non è più disponibile.'};
   function errMsg(e){var m=String(e&&e.message||'');var k=Object.keys(ERR).find(function(x){return m.indexOf(x)>=0});return k?ERR[k]:'Connessione non riuscita: riprova tra poco o chiamaci al 351 856 3614.'}
 
+  function postMail(o,token){var h={'content-type':'application/json'};if(token)h.authorization='Bearer '+token;return fetch('/api/mail',{method:'POST',keepalive:!token,headers:h,body:JSON.stringify(o)})}
+  // messaggi della segreteria (conferma acconto, buono regalo…): in modalità database partono dal sito invece che dal programma di posta
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#msgMail,#gvMail');if(!a||!DBON||!STAFFDB)return;var h=a.getAttribute('href')||'';if(h.indexOf('mailto:')!==0)return;
+    e.preventDefault();var q=h.slice(7).split('?'),to=decodeURIComponent(q[0]),p=new URLSearchParams(q[1]||''),txt=(p.get('body')||'').replace(/\n?In allegato il buono in PDF[^\n]*\n?/,'\n');
+    if(a.dataset.busy)return;a.dataset.busy='1';var lab=a.textContent;a.textContent='Invio…';
+    sb.auth.getSession().then(function(r){return postMail({staff:true,to:to,subject:p.get('subject')||'Porta Neola',text:txt},r.data&&r.data.session&&r.data.session.access_token)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){flash(r.ok?'Email inviata a '+to:'Email non inviata: '+(j.error||r.status))})},function(){flash('Email non inviata: controlla la connessione')}).then(function(){delete a.dataset.busy;a.textContent=lab})},true);
   function sendMail(id,m){try{fetch('/api/mail',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:id,subject:m.subject,html:m.html})}).catch(function(){})}catch(e){}}
   function testMail(btn){btn.disabled=true;Promise.resolve(dbReady).then(function(){return sb.auth.getSession()}).then(function(r){var t=r.data&&r.data.session&&r.data.session.access_token;
       return fetch('/api/mail',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({test:true})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
@@ -4126,7 +4132,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   var PKIND={book:'booking',wait:'waitlist',train:'trbooking',gift:'voucher'};
   function pubSend(kind,o,ui){if(!DBON)return;hid(o,'_pend',true);
     var p=Promise.resolve(dbReady).then(function(){return rpc('pub_'+kind,{p:o})}).then(function(d){
-      Object.assign(o,d.data);hid(o,'_id',d.id);o._pend=false;try{var mm=kind==='book'?mailCourse(o,'online'):kind==='train'?mailTrain(o):o._mail;if(mm)sendMail(d.id,mm)}catch(x){console.warn('mail',x)}if(STAFFDB)(SAVED.r[PKIND[kind]]=SAVED.r[PKIND[kind]]||{})[d.id]=js(o);
+      Object.assign(o,d.data);hid(o,'_id',d.id);o._pend=false;try{if(kind==='book')postMail({confirm:d.id});var mm=kind==='book'?mailCourse(o,'online'):kind==='train'?mailTrain(o):o._mail;if(mm)sendMail(d.id,mm)}catch(x){console.warn('mail',x)}if(STAFFDB)(SAVED.r[PKIND[kind]]=SAVED.r[PKIND[kind]]||{})[d.id]=js(o);
       if(ui&&ui.ok)ui.ok(d);rerender();
     },function(e){var k=KINDS[PKIND[kind]];k[1](k[0]().filter(function(x){return x!==o}));if(kind==='book'&&o.gift){var gg=V.find(function(z){return z.code===o.gift});if(gg){gg.used=null}}
       if(ui&&ui.err)ui.err(errMsg(e));else flash(errMsg(e));rerender()});

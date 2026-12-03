@@ -1,20 +1,32 @@
 // Invio email del sito tramite Resend (Cloudflare Pages Function: POST /api/mail)
 //
-// Variabili da impostare su Cloudflare → porta-neola-sito → Settings → Variables and Secrets:
-//   RESEND_API_KEY  (segreta)  chiave "re_…" creata su resend.com
-//   MAIL_FROM                  mittente, es. "Porta Neola <info@aspnroma.com>" (finché il dominio non è verificato: "Porta Neola <onboarding@resend.dev>")
-//   MAIL_TEST_TO               durante la prova: tutte le email vanno solo qui (es. socialportaneola@gmail.com). Toglila per il sito ufficiale.
+// Variabili su Cloudflare → porta-neola-sito → Settings → Variables and Secrets:
+//   RESEND_API_KEY     (segreta) chiave "re_…" di resend.com
+//   MAIL_FROM          mittente, es. "Porta Neola <info@aspnroma.com>" (senza dominio verificato: "Porta Neola <onboarding@resend.dev>")
+//   MAIL_TEST_TO       durante la prova tutte le email vanno solo qui. Toglierla per il sito ufficiale.
+//   MAIL_CRON_SECRET   (segreta) uguale al valore 'cron_secret' della tabella app_config: autorizza i promemoria automatici
 //
-// Due usi:
-//  1) notifica allo staff di una nuova iscrizione/prenotazione/richiesta: {id, subject, html}
-//     Il destinatario NON lo sceglie chi chiama: lo decide il database (impostazioni notifiche),
-//     e ogni record può far partire una sola email nei primi 15 minuti.
-//  2) email di prova dall'area staff: {test:true} con il token di accesso dello staff.
+// Richieste accettate:
+//  {id, subject, html}  avviso allo staff per un record appena creato (destinatari decisi dal database)
+//  {confirm: id}        conferma d'iscrizione al cliente (testo costruito qui, mai dal browser)
+//  {cron, items}        promemoria del giorno prima, inviati dal database alle 9:00
+//  {staff:true, to, subject, text}  messaggio scritto dalla segreteria (serve l'accesso staff)
+//  {test:true}          email di prova (serve l'accesso staff)
 
 const SB_URL = 'https://exumwpbdamnlakgjzlhv.supabase.co';
 const SB_KEY = 'sb_publishable_WyuctP1-Vq4AXVbwU0U0zw_Um54c2Je';
+const SITE = 'https://porta-neola-sito.pages.dev';
+const IBAN = 'IT57 X030 1503 2000 0000 0340 7540';
+const MAPS = 'https://www.google.com/maps/search/?api=1&query=Campo+di+Tiro+Porta+Neola+San+Vittorino+Roma';
+const LOC = 'Campo di Tiro Porta Neola, Via di San Vittorino, 00132 Roma';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = n => '€' + (+n || 0);
+const pad2 = n => String(n).padStart(2, '0');
+const GG = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+const MM = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const dLong = iso => { const d = new Date(iso + 'T12:00:00Z'); return GG[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MM[d.getUTCMonth()]; };
 
 async function rpc(fn, args, token) {
   const h = { apikey: SB_KEY, 'content-type': 'application/json' };
@@ -31,18 +43,96 @@ function clean(html) {
     .replace(/javascript:/gi, '');
 }
 
-async function send(env, to, subject, html) {
+async function send(env, to, subject, html, replyTo) {
   const list = String(to).split(',').map(s => s.trim()).filter(Boolean);
   let rcpt = list, subj = String(subject || 'Porta Neola').slice(0, 200);
   if (env.MAIL_TEST_TO) { subj = `[PROVA → ${list.join(', ')}] ${subj}`; rcpt = [env.MAIL_TEST_TO]; }
+  const body = { from: env.MAIL_FROM || 'Porta Neola <onboarding@resend.dev>', to: rcpt, subject: subj, html: clean(html) };
+  body.reply_to = replyTo || env.MAIL_REPLY_TO || 'info@aspnroma.com';
   const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: env.MAIL_FROM || 'Porta Neola <onboarding@resend.dev>', to: rcpt, subject: subj, html: clean(html) }),
+    method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
   const out = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error('Resend: ' + (out.message || r.status));
   return out.id;
+}
+
+// ---------- modelli delle email ai clienti (stessa grafica del sito) ----------
+function wrap(title, intro, body, why) {
+  return '<!doctype html><html><body style="margin:0;background:#EEF2F7;font-family:Arial,Helvetica,sans-serif;color:#0F1F3A">' +
+    '<div style="max-width:620px;margin:0 auto;padding:24px 14px"><div style="background:#0F1F3A;color:#fff;border-radius:16px 16px 0 0;padding:18px 22px;border-bottom:4px solid #D21E1E"><div style="font-size:11px;letter-spacing:2px;color:#9FC0EE;font-weight:bold">CAMPO DI TIRO PORTA NEOLA · ROMA EST</div><div style="font-size:20px;font-weight:bold;margin-top:6px">' + title + '</div></div>' +
+    '<div style="background:#fff;border-radius:0 0 16px 16px;padding:22px">' + (intro ? '<p style="margin:0 0 16px;font-size:15px;line-height:1.5">' + intro + '</p>' : '') + body +
+    '<p style="margin:22px 0 0;font-size:12px;color:#55627A">A.S.D. Porta Neola · San Vittorino, Roma Est · 351 856 3614 · aspnroma.com<br>' + (why || 'Hai ricevuto questa email perché ti sei iscritto a un corso. Per disdire o cambiare data rispondi a questa email o chiamaci.') + '</p></div></div></body></html>';
+}
+const box = rows => '<table style="width:100%;border-collapse:collapse;background:#F7F9FC;border-radius:12px;font-size:14px;margin-bottom:18px">' + rows.map(r => '<tr><td style="padding:8px 12px;color:#55627A;width:38%">' + r[0] + '</td><td style="padding:8px 12px;font-weight:bold">' + r[1] + '</td></tr>').join('') + '</table>';
+const btn = (href, label, red) => '<a href="' + href + '" style="display:inline-block;margin:0 8px 8px 0;padding:11px 16px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:13px;' + (red ? 'background:#D21E1E;color:#fff' : 'background:#EEF2F7;color:#0F1F3A') + '">' + label + '</a>';
+
+function times(c, x) {
+  const m = String(x[1] || c.hours || '').match(/(\d{1,2})[:.](\d{2})\D+(\d{1,2})[:.](\d{2})/) || String(c.hours || '').match(/(\d{1,2})[:.](\d{2})\D+(\d{1,2})[:.](\d{2})/);
+  const a = m ? [pad2(m[1]), m[2]] : ['09', '00'], b = m ? [pad2(m[3]), m[4]] : ['13', '00'];
+  let days = /(\d)\s*giorn/.exec(c.hours || ''); days = days ? +days[1] : 1;
+  const out = [];
+  for (let k = 0; k < days; k++) {
+    const d = new Date(x[0] + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + k);
+    const iso = d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+    out.push({ iso, day: iso.replace(/-/g, ''), s: a[0] + a[1] + '00', e: b[0] + b[1] + '00', sh: a[0] + ':' + a[1], eh: b[0] + ':' + b[1] });
+  }
+  return out;
+}
+function when(c, x) { const t = times(c, x); return t.map(z => dLong(z.iso)).join(' e ') + ' · ' + t[0].sh + '–' + t[0].eh; }
+function calLink(b, c, x) {
+  const t = times(c, x), f = t[0];
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(c.name + ' · Porta Neola') + '&dates=' + f.day + 'T' + f.s + '/' + f.day + 'T' + f.e +
+    '&ctz=Europe/Rome&location=' + encodeURIComponent(LOC) + '&details=' + encodeURIComponent('Codice prenotazione: ' + b.code + '\nArriva 15 minuti prima.\nRicorda il porto d’armi.\nInfo: 351 856 3614');
+}
+function kit(c) {
+  const k = (c.kitList || []).map(x => '<li>' + esc(x) + '</li>').join('') || '<li>Quanto indicato all’iscrizione</li>';
+  return '<div style="font-weight:bold;margin:0 0 8px">Cosa portare</div><ul style="margin:0 0 18px;padding-left:18px;font-size:14px;line-height:1.6">' + k + '<li><b>Porto d’armi valido</b></li></ul>';
+}
+const howTo = '<div style="font-weight:bold;margin:0 0 8px">Come arrivare</div><p style="margin:0 0 12px;font-size:14px;line-height:1.5">A24 uscita Tivoli, poi via Prenestina Polense e bivio per San Vittorino, sotto la Porta di Neola. C’è un grande parcheggio.</p>';
+const balance = (b, c) => { const r = b.rent ? +b.rent.price || 0 : 0; return b.pay === 'gift' ? r : (c.price || 0) - (c.dep || 0) + r; };
+
+function confirmMail(b, c) {
+  const x = c.s[b.i], nome = esc(b.nome), bal = balance(b, c);
+  const rentRow = b.rent ? [['Noleggio arma', esc(b.rent.name) + ' · ' + eur(b.rent.price) + ' (si paga al campo)']] : [];
+  if (b.status === 'req') {
+    return { subject: 'Richiesta ricevuta · ' + c.name, html: wrap('Richiesta ricevuta',
+      'Ciao <b>' + nome + '</b>, abbiamo ricevuto la tua richiesta per il <b>' + esc(c.name) + '</b>. Il posto è bloccato per te per <b>48 ore</b>.',
+      box([['Quando', when(c, x)], ['Codice', esc(b.code)]].concat(rentRow)) +
+      '<p style="margin:0 0 12px;font-size:14px;line-height:1.5">La segreteria controlla il tuo corso basico e ti risponde via email. Se la richiesta è approvata ti mandiamo IBAN e causale per l’acconto di <b>' + eur(c.dep) + '</b>.</p>') };
+  }
+  if (b.status === 'ok') {
+    return { subject: 'Posto confermato · ' + c.name + ' · ' + dLong(x[0]), html: wrap('Posto confermato',
+      'Ciao <b>' + nome + '</b>, il tuo posto al <b>' + esc(c.name) + '</b> è confermato' + (b.pay === 'gift' ? ': il buono regalo copre la quota del corso.' : '.'),
+      box([['Quando', when(c, x)], ['Codice', esc(b.code)], ['Da pagare al campo', bal ? eur(bal) + (b.rent ? ' (noleggio arma)' : '') : 'niente']]) +
+      kit(c) + howTo + btn(MAPS, 'Apri in Google Maps', true) + btn(calLink(b, c, x), 'Aggiungi al calendario') +
+      '<p style="margin:14px 0 0;font-size:14px">Ti aspettiamo <b>15 minuti prima</b> per l’accoglienza. Il giorno prima ti mandiamo un promemoria.</p>') };
+  }
+  return { subject: 'Posto prenotato · ' + c.name + ' · ' + dLong(x[0]), html: wrap('Posto prenotato',
+    'Ciao <b>' + nome + '</b>, abbiamo bloccato il tuo posto al <b>' + esc(c.name) + '</b> per <b>48 ore</b>. Per confermarlo fai il bonifico dell’acconto:',
+    box([['Importo', eur(c.dep)], ['IBAN', IBAN], ['Intestato a', 'A.S.D. Porta Neola'], ['Causale', 'Acconto ' + esc(b.code)]]) +
+    box([['Quando', when(c, x)], ['Codice', esc(b.code)], ['Saldo al campo', eur(bal) + (b.rent ? ' (noleggio arma compreso)' : '')]]) +
+    '<p style="margin:0 0 16px;font-size:14px;line-height:1.5">Appena arriva l’accredito ti confermiamo il posto via email. Se il bonifico non arriva entro 48 ore il posto torna libero.</p>' +
+    kit(c) + btn(calLink(b, c, x), 'Aggiungi al calendario', true)) };
+}
+
+function reminderMail(b, c) {
+  const x = c.s[b.i], bal = balance(b, c);
+  const lunch = (c.chips || []).some(z => /pranzo incluso/i.test(z)) ? 'Il pranzo è incluso nel corso.' : 'Il pranzo è a parte: al campo c’è un furgoncino per colazione, pranzo e snack.';
+  return { subject: 'Domani il tuo ' + c.name + ' · Porta Neola', html: wrap('Ci vediamo domani!',
+    'Ciao <b>' + esc(b.nome) + '</b>, ti ricordiamo il <b>' + esc(c.name) + '</b>. Ti aspettiamo <b>15 minuti prima</b> per l’accoglienza.',
+    box([['Quando', when(c, x)], ['Codice', esc(b.code)], ['Da pagare al campo', bal ? eur(bal) + (b.rent ? ' (noleggio ' + esc(b.rent.name) + ' compreso)' : '') : 'niente, è tutto pagato']]) +
+    kit(c) + howTo + btn(MAPS, 'Apri in Google Maps', true) + btn(calLink(b, c, x), 'Aggiungi al calendario') + '<p style="margin:14px 0 0;font-size:14px">' + lunch + '</p>') };
+}
+
+function staffTextMail(text) {
+  const body = '<div style="font-size:15px;line-height:1.6">' + esc(text).replace(/\n/g, '<br>') + '</div>';
+  return wrap('Campo di Tiro Porta Neola', '', body, 'Messaggio inviato dalla segreteria. Per qualsiasi cosa rispondi a questa email o chiamaci.');
+}
+
+async function staffMe(request) {
+  const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  return token ? rpc('whoami', {}, token) : null;
 }
 
 export async function onRequestPost({ request, env }) {
@@ -50,19 +140,37 @@ export async function onRequestPost({ request, env }) {
   let b;
   try { b = await request.json(); } catch { return json({ error: 'Richiesta non valida' }, 400); }
   try {
-    if (b.test) {
-      const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-      const me = token ? await rpc('whoami', {}, token) : null;
-      if (!me) return json({ error: 'Solo lo staff può inviare email di prova' }, 401);
-      const id = await send(env, me.email, 'Email di prova dal sito',
-        `<div style="font-family:Arial,sans-serif;font-size:15px;color:#0F1F3A"><p>Ciao ${String(me.name).replace(/[<>&]/g, '')},</p><p>se leggi questa email, l’invio dal sito Porta Neola funziona. ✅</p><p style="color:#55627A;font-size:12px">Inviata dall’area staff.</p></div>`);
-      return json({ ok: true, id });
+    if (b.cron) {
+      if (!env.MAIL_CRON_SECRET || b.cron !== env.MAIL_CRON_SECRET) return json({ error: 'Non autorizzato' }, 401);
+      let sent = 0;
+      for (const it of (b.items || []).slice(0, 90)) {
+        if (!it.b || !it.c || !it.c.s || !it.c.s[it.b.i]) continue;
+        const m = reminderMail(it.b, it.c);
+        try { await send(env, it.b.email, m.subject, m.html); sent++; } catch (e) { /* continua con gli altri */ }
+      }
+      return json({ ok: true, sent });
+    }
+    if (b.confirm) {
+      const r = await rpc('mail_customer', { p_id: String(b.confirm) });
+      if (!r || !r.c || !r.c.s || !r.c.s[r.b.i]) return json({ ok: true, skipped: true });
+      const m = confirmMail(r.b, r.c);
+      return json({ ok: true, id: await send(env, r.b.email, m.subject, m.html) });
+    }
+    if (b.staff || b.test) {
+      const me = await staffMe(request);
+      if (!me) return json({ error: 'Serve l’accesso allo staff' }, 401);
+      if (b.test) {
+        const id = await send(env, me.email, 'Email di prova dal sito', staffTextMail('Ciao ' + me.name + ',\nse leggi questa email, l’invio dal sito Porta Neola funziona. ✅'));
+        return json({ ok: true, id });
+      }
+      const to = String(b.to || '').trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return json({ error: 'Indirizzo email non valido' }, 400);
+      return json({ ok: true, id: await send(env, to, b.subject, staffTextMail(String(b.text || '').slice(0, 8000))) });
     }
     if (!b.id || typeof b.id !== 'string') return json({ error: 'Manca il riferimento' }, 400);
     const to = await rpc('mail_claim', { p_id: b.id });
     if (!to) return json({ ok: true, skipped: true });
-    const id = await send(env, to, b.subject, b.html);
-    return json({ ok: true, id });
+    return json({ ok: true, id: await send(env, to, b.subject, b.html) });
   } catch (e) {
     return json({ error: String(e.message || e) }, 502);
   }
