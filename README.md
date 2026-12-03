@@ -20,3 +20,8 @@ Fase di prova: pubblicato su Cloudflare Pages a un indirizzo `*.pages.dev`, in p
 - `manifest.webmanifest` / `staff.webmanifest`: nome, colori e icone delle due app ("Porta Neola" e "PN Staff").
 - `sw.js`: rende il sito installabile; le pagine si scaricano sempre fresche, la copia salvata serve solo senza rete.
 - `icons/`: icone generate dal logo del club.
+
+## Email (Resend)
+
+- `functions/api/mail.js`: funzione Cloudflare che invia le email con Resend. Variabili su Cloudflare: `RESEND_API_KEY` (segreta), `MAIL_FROM`, `MAIL_TEST_TO` (durante la prova tutte le email vanno solo lì).
+- Le notifiche allo staff partono solo per iscrizioni/prenotazioni/richieste appena create (funzione `mail_claim` nel database), una volta sola e agli indirizzi salvati in Area staff → Contenuti → Notifiche.

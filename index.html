@@ -3981,7 +3981,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     if(DBON){var oc=g.code;pubSend('gift',g,{ok:function(d){var nc=d.data.code;if(nc!==oc){F('gdCaus').textContent='Buono '+nc+' '+g.cognome.toUpperCase();F('gdText').textContent=F('gdText').textContent.split(oc).join(nc)}},err:function(m){F('gdText').textContent=m;var h3=F('giftDone').querySelector('h3');if(h3)h3.textContent='Richiesta non inviata'}})}
     F('gdAmt').textContent=eur(c.price)+',00';F('gdCaus').textContent='Buono '+g.code+' '+g.cognome.toUpperCase();
     F('gdText').textContent='Il codice della tua richiesta è '+g.code+'. Fai il bonifico di '+eur(c.price)+' con la causale qui sotto: appena arriva, il buono per '+g.dest+' parte via email '+(g.to==='dest'?'a '+g.destMail:'a te ('+g.email+')')+'.';
-    if(NS.to)logMail({subject:'Nuova richiesta buono regalo · '+c.short+' · '+g.code,html:emWrap('Nuova richiesta buono regalo','<b>'+esc(g.nome+' '+g.cognome)+'</b> vuole regalare il <b>'+esc(c.name)+'</b> a '+esc(g.dest)+'. Il buono parte quando segni il bonifico come ricevuto.',emBox([['Codice',g.code],['Importo',eur(c.price)],['Telefono',esc(g.tel)],['Email',esc(g.email)]]))});
+    var gm=({subject:'Nuova richiesta buono regalo · '+c.short+' · '+g.code,html:emWrap('Nuova richiesta buono regalo','<b>'+esc(g.nome+' '+g.cognome)+'</b> vuole regalare il <b>'+esc(c.name)+'</b> a '+esc(g.dest)+'. Il buono parte quando segni il bonifico come ricevuto.',emBox([['Codice',g.code],['Importo',eur(c.price)],['Telefono',esc(g.tel)],['Email',esc(g.email)]]))});if(DBON)hid(g,'_mail',gm);if(NS.to)logMail(gm);
     gf.hidden=true;F('giftDone').hidden=false;F('gfFormCard').scrollIntoView({block:'start',behavior:'smooth'});segGift();if(!viewGift.hidden)renderGift()});
   F('gdIban').addEventListener('click',function(){copyText('IT57X0301503200000003407540',this)});
   F('gdCopyC').addEventListener('click',function(){copyText(F('gdCaus').textContent,this)});
@@ -4034,12 +4034,12 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     var isRq=b.status==='req';return {subject:(isRq?'Richiesta da approvare · ':'Nuova iscrizione · ')+c.short+' · '+dt(x[0]),html:emWrap(isRq?'Richiesta da approvare':'Nuova iscrizione '+how,'<b>'+esc(b.nome+' '+b.cognome)+'</b> si è iscritto al <b>'+esc(c.name)+'</b>.',
       emBox([['Data',dt(x[0])+' · '+esc(x[1])],['Codice',b.code],['Telefono',esc(b.tel)],['Email',esc(b.email||'—')],['Acconto',b.status==='req'?'Da approvare: il basico non risulta nello storico. Posto bloccato 48 ore.'+(b.when?' Dichiarato: “'+esc(b.when)+'”':''):b.status==='ok'?'Ricevuto ('+(b.pay==='cash'?'contanti':'bonifico')+')':'In attesa di bonifico · '+eur(c.dep)],['Noleggio arma',b.rent?esc(b.rent.name)+' · '+eur(b.rent.price):'No']])+
       '<div style="font-weight:bold;margin:0 0 8px">Iscritti a questa data: '+rows.length+'/'+x[2]+'</div>'+
-      emTable(['#','Nome','Telefono','Acconto','Noleggio'],rows.map(function(z,k){return [k+1,esc(z.nome+' '+z.cognome),esc(z.tel),z.status==='ok'?'✔ ricevuto':'in attesa',z.rent?esc(z.rent.name):'—']}),rows.indexOf(b)))}}
+      emTable(['#','Nome','Telefono','Acconto','Noleggio'],rows.filter(function(z){return z.nome}).map(function(z,k){return [k+1,esc(z.nome+' '+z.cognome),esc(z.tel),z.status==='ok'?'✔ ricevuto':'in attesa',z.rent?esc(z.rent.name):'—']}),rows.filter(function(z){return z.nome}).indexOf(b)))}}
   function mailTrain(b){var x=TS.find(function(z){return z.id===b.slot}),rows=TB.filter(function(z){return z.slot===b.slot});
     return {subject:'Nuova prenotazione allenamento · '+x.disc+' · '+dt(x.date),html:emWrap('Nuova prenotazione allenamento','<b>'+esc(b.nome+' '+b.cognome)+'</b> ha prenotato l’allenamento <b>'+esc(x.disc)+'</b>.',
       emBox([['Turno',dt(x.date)+' · '+esc(x.time)],['Codice',b.code],['Telefono',esc(b.tel)],['Tessera club',esc(b.card)],['Disciplina',esc(b.disc)]])+
       '<div style="font-weight:bold;margin:0 0 8px">Prenotati al turno: '+rows.length+'/'+x.cap+'</div>'+
-      emTable(['#','Nome','Telefono','Tessera','Disciplina'],rows.map(function(z,k){return [k+1,esc(z.nome+' '+z.cognome),esc(z.tel),esc(z.card),esc(z.disc)]}),rows.indexOf(b)))}}
+      emTable(['#','Nome','Telefono','Tessera','Disciplina'],rows.filter(function(z){return z.nome}).map(function(z,k){return [k+1,esc(z.nome+' '+z.cognome),esc(z.tel),esc(z.card),esc(z.disc)]}),rows.filter(function(z){return z.nome}).indexOf(b)))}}
   function backupCsv(full){var q=function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
     var r=[['Tipo','Codice','Corso o turno','Data','Orario','Nome','Cognome','Codice fiscale','Telefono','Email','Stato','Pagamento','Noleggio arma','Tessera','Disciplina']];
     B.forEach(function(b){var c=C[b.c];if(!c||!c.s[b.i])return;var x=c.s[b.i];r.push(['Corso',b.code,c.name,x[0],x[1],b.nome,b.cognome,b.cf||'',b.tel,b.email||'',b.status==='ok'?'Confermato':b.status==='req'?'Da approvare':'Attesa bonifico',b.pay==='cash'?'Contanti':'Bonifico',b.rent?b.rent.name+' ('+eur(b.rent.price)+')':'','',''])});
@@ -4102,6 +4102,10 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     CF:'Codice fiscale non valido.',DATI:'Mancano dei dati obbligatori.',DATA:'Questa data non è più disponibile.',CORSO:'Il corso non è più disponibile.',TURNO:'Questo turno non è più disponibile.'};
   function errMsg(e){var m=String(e&&e.message||'');var k=Object.keys(ERR).find(function(x){return m.indexOf(x)>=0});return k?ERR[k]:'Connessione non riuscita: riprova tra poco o chiamaci al 351 856 3614.'}
 
+  function sendMail(id,m){try{fetch('/api/mail',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:id,subject:m.subject,html:m.html})}).catch(function(){})}catch(e){}}
+  function testMail(btn){btn.disabled=true;Promise.resolve(dbReady).then(function(){return sb.auth.getSession()}).then(function(r){var t=r.data&&r.data.session&&r.data.session.access_token;
+      return fetch('/api/mail',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({test:true})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+      flash(r.ok?'Email di prova inviata: controlla la posta (anche lo spam)':'Email non inviata: '+(j.error||r.status))})}).catch(function(){flash('Email non inviata: controlla la connessione')}).then(function(){btn.disabled=false})}
   // --- avvio: contenuti pubblici + posti occupati
   function dbStart(){
     remCur={c:'',r:''};
@@ -4122,7 +4126,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   var PKIND={book:'booking',wait:'waitlist',train:'trbooking',gift:'voucher'};
   function pubSend(kind,o,ui){if(!DBON)return;hid(o,'_pend',true);
     var p=Promise.resolve(dbReady).then(function(){return rpc('pub_'+kind,{p:o})}).then(function(d){
-      Object.assign(o,d.data);hid(o,'_id',d.id);o._pend=false;if(STAFFDB)(SAVED.r[PKIND[kind]]=SAVED.r[PKIND[kind]]||{})[d.id]=js(o);
+      Object.assign(o,d.data);hid(o,'_id',d.id);o._pend=false;try{var mm=kind==='book'?mailCourse(o,'online'):kind==='train'?mailTrain(o):o._mail;if(mm)sendMail(d.id,mm)}catch(x){console.warn('mail',x)}if(STAFFDB)(SAVED.r[PKIND[kind]]=SAVED.r[PKIND[kind]]||{})[d.id]=js(o);
       if(ui&&ui.ok)ui.ok(d);rerender();
     },function(e){var k=KINDS[PKIND[kind]];k[1](k[0]().filter(function(x){return x!==o}));if(kind==='book'&&o.gift){var gg=V.find(function(z){return z.code===o.gift});if(gg){gg.used=null}}
       if(ui&&ui.err)ui.err(errMsg(e));else flash(errMsg(e));rerender()});
@@ -4235,6 +4239,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     pf.innerHTML='<b>Nuova password</b><input id="pw-new" type="password" autocomplete="new-password" placeholder="Almeno 8 caratteri"><input id="pw-new2" type="password" autocomplete="new-password" placeholder="Ripeti la password"><p class="slg-err" id="pwErr" hidden></p><div><button class="btn red sm" type="submit">Salva</button> <button class="btn ghost-d sm" type="button" id="pwCancel">Annulla</button></div>';
     me.parentNode.insertBefore(pf,me.nextSibling);
     pf.addEventListener('submit',function(e){e.preventDefault();savePw()});F('pwCancel').addEventListener('click',function(){pf.hidden=true});
+    var na=document.querySelector('#ntForm .addfoot .msg-acts');if(na){var tb=document.createElement('button');tb.type='button';tb.className='btn red sm';tb.textContent='Invia email di prova';tb.addEventListener('click',function(){testMail(tb)});na.appendChild(tb)}
     var cs=document.createElement('style');cs.textContent='.slg-qr{display:grid;justify-items:center;gap:10px;margin:6px 0 14px}.slg-qr img{width:190px;height:190px;background:#fff;padding:8px;border-radius:10px}.slg-qr small{font-size:.8rem;text-align:center;opacity:.8;word-break:break-all}'+
       '.pw-form{display:grid;gap:8px;max-width:340px;margin:0 0 18px auto;padding:16px;border-radius:12px;background:rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.08)}.pw-form input{padding:10px 12px;border-radius:8px;border:1px solid rgba(0,0,0,.2);font:inherit}'+
       '.db-st{font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:99px;background:#E7F5EC;color:#1F7A44}.db-st.err{background:#FDE8E8;color:#B42318}.slg-ok code{background:#fff;padding:2px 6px;border-radius:6px}';

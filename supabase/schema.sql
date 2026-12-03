@@ -264,3 +264,24 @@ grant execute on function public.whoami(), public.my_role(), public.is_staff(), 
 insert into public.staff(email, name, role, status)
 values ('socialportaneola@gmail.com', 'Dania', 'admin', 'invited')
 on conflict (email) do nothing;
+-- ---------- EMAIL (Resend) ----------
+alter table public.records add column if not exists mailed_at timestamptz;
+
+-- una sola notifica per ogni nuova iscrizione/prenotazione/richiesta, solo nei primi 15 minuti,
+-- e solo agli indirizzi dello staff salvati nelle impostazioni (mai a indirizzi scelti da chi chiama)
+create or replace function public.mail_claim(p_id text) returns text
+language plpgsql security definer set search_path = public as $$
+declare r public.records; ns jsonb; flag text;
+begin
+  select * into r from public.records where id = p_id for update;
+  if r.id is null or r.mailed_at is not null or r.created_at < now() - interval '15 minutes' then return null; end if;
+  if r.kind not in ('booking','trbooking','voucher') then return null; end if;
+  select data into ns from public.records where kind = 'settings' and id = 'ns';
+  if ns is null or coalesce(ns->>'to','') = '' then return null; end if;
+  flag := case r.kind when 'booking' then 'course' when 'trbooking' then 'train' else null end;
+  if flag is not null and coalesce((ns->>flag)::boolean, true) = false then return null; end if;
+  update public.records set mailed_at = now() where id = r.id;
+  return ns->>'to';
+end $$;
+revoke execute on function public.mail_claim(text) from public;
+grant execute on function public.mail_claim(text) to anon, authenticated;
