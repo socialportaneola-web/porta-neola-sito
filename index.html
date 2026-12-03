@@ -2464,7 +2464,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   <div class="dlg-body">
     <div id="gvCard"></div>
     <div class="fld"><label for="gvText">Email per chi riceve il buono</label><textarea id="gvText" rows="7"></textarea></div>
-    <div class="msg-acts"><a class="btn red sm" id="gvMail" href="#">Invia email</a><a class="btn wa sm" id="gvWa" href="#" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost-d sm" type="button" id="gvCopy">Copia testo</button></div>
+    <div class="msg-acts"><a class="btn red sm" id="gvMail" href="#">Invia email</a><a class="btn wa sm" id="gvWa" href="#" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost-d sm" type="button" id="gvCopy">Copia testo</button><button class="btn ghost-d sm" type="button" id="gvPdf">Scarica PDF</button></div>
     <p class="hint-s">Con <b>Invia email</b> il messaggio parte dal sito all’indirizzo indicato nella richiesta.</p>
   </div>
   <div class="dlg-foot"><span></span><button class="btn ghost-d sm" type="button" data-close="giftDlg">Fatto</button></div>
@@ -4008,6 +4008,15 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function gvSync(){var g=curG,to=g.to==='dest'&&g.destMail?g.destMail:g.email,t=F('gvText').value;F('gvMail').hidden=!to;if(to)F('gvMail').href='mailto:'+to+'?subject='+encodeURIComponent('Il tuo buono regalo · Porta Neola')+'&body='+encodeURIComponent(t);F('gvWa').href='https://wa.me/'+waNum(g.tel)+'?text='+encodeURIComponent(t)}
   F('gvText').addEventListener('input',gvSync);
   F('gvCopy').addEventListener('click',function(){copyText(F('gvText').value,this)});
+  function loadJs(src){return new Promise(function(ok,ko){var s=document.createElement('script');s.src=src;s.onload=function(){ok()};s.onerror=ko;document.head.appendChild(s)})}
+  var pdfLibs=null;function pdfReady(){if(!pdfLibs){var base=DBON?'/vendor/':'https://cdn.jsdelivr.net/npm/';pdfLibs=Promise.all([window.html2canvas?0:loadJs(base+(DBON?'html2canvas.min.js':'html2canvas@1.4.1/dist/html2canvas.min.js')),window.jspdf?0:loadJs(base+(DBON?'jspdf.umd.min.js':'jspdf@2.5.2/dist/jspdf.umd.min.js'))]).catch(function(e){pdfLibs=null;throw e})}return pdfLibs}
+  function giftPdf(g){return pdfReady().then(function(){var box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:'+(F('gvCard').offsetWidth||512)+'px';box.className=F('gvCard').className;box.innerHTML=voucherHtml(g,false);document.body.appendChild(box);
+      return (document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){return window.html2canvas(box.firstElementChild||box,{scale:4,backgroundColor:null,useCORS:true,logging:false})}).then(function(cv){box.remove();
+        var P=window.jspdf.jsPDF,doc=new P({orientation:'landscape',unit:'mm',format:'a5'}),W=210,Hh=148,r=cv.height/cv.width,w=180,h=w*r;if(h>136){h=136;w=h/r}
+        doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',(W-w)/2,(Hh-h)/2,w,h);doc.setProperties({title:'Buono regalo '+g.code+' · Porta Neola'});
+        return {doc:doc,name:'buono-regalo-'+g.code+'.pdf',b64:doc.output('datauristring').split(',')[1]}},function(e){box.remove();throw e})})}
+  F('gvPdf').addEventListener('click',function(){var b=this,l=b.textContent;if(!curG)return;b.disabled=true;b.textContent='Preparo il PDF…';
+    giftPdf(curG).then(function(p){p.doc.save(p.name)},function(){flash('PDF non disponibile: controlla la connessione')}).then(function(){b.disabled=false;b.textContent=l})});
   function issue(g){g.status='ok';g.issued=Date.now();var d=new Date();d.setFullYear(d.getFullYear()+1);g.exp=d.getTime()}
   viewGift.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
     if(t.dataset.gok){var g=V.find(function(z){return z.code===t.dataset.gok});if(!g)return;issue(g);renderGift();segGift();openGift(g);flash('Buono '+g.code+' generato');return}
@@ -4102,12 +4111,12 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     CF:'Codice fiscale non valido.',DATI:'Mancano dei dati obbligatori.',DATA:'Questa data non è più disponibile.',CORSO:'Il corso non è più disponibile.',TURNO:'Questo turno non è più disponibile.'};
   function errMsg(e){var m=String(e&&e.message||'');var k=Object.keys(ERR).find(function(x){return m.indexOf(x)>=0});return k?ERR[k]:'Connessione non riuscita: riprova tra poco o chiamaci al 351 856 3614.'}
 
-  function postMail(o,token){var h={'content-type':'application/json'};if(token)h.authorization='Bearer '+token;return fetch('/api/mail',{method:'POST',keepalive:!token,headers:h,body:JSON.stringify(o)})}
+  function postMail(o,token){var h={'content-type':'application/json'};if(token)h.authorization='Bearer '+token;var body=JSON.stringify(o);return fetch('/api/mail',{method:'POST',keepalive:!token&&body.length<60000,headers:h,body:body})}
   // messaggi della segreteria (conferma acconto, buono regalo…): in modalità database partono dal sito invece che dal programma di posta
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#msgMail,#gvMail');if(!a||!DBON||!STAFFDB)return;var h=a.getAttribute('href')||'';if(h.indexOf('mailto:')!==0)return;
-    e.preventDefault();var q=h.slice(7).split('?'),to=decodeURIComponent(q[0]),p=new URLSearchParams(q[1]||''),txt=(p.get('body')||'').replace(/\n?In allegato il buono in PDF[^\n]*\n?/,'\n');
+    e.preventDefault();var q=h.slice(7).split('?'),to=decodeURIComponent(q[0]),p=new URLSearchParams(q[1]||''),txt=p.get('body')||'',isGift=a.id==='gvMail'&&curG;
     if(a.dataset.busy)return;a.dataset.busy='1';var lab=a.textContent;a.textContent='Invio…';
-    sb.auth.getSession().then(function(r){return postMail({staff:true,to:to,subject:p.get('subject')||'Porta Neola',text:txt},r.data&&r.data.session&&r.data.session.access_token)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){var ok=r.ok;a.textContent=ok?'Inviata ✓':'Non inviata';showNote(a,ok?'Email inviata a '+to+'.':'Email non inviata: '+(j.error||r.status)+'.',ok)})},function(){a.textContent='Non inviata';showNote(a,'Email non inviata: controlla la connessione.',false)}).then(function(){setTimeout(function(){delete a.dataset.busy;a.textContent=lab},4000)})},true);
+    (isGift?giftPdf(curG).then(function(pd){return [{filename:pd.name,content:pd.b64}]},function(){txt=txt.replace(/\n?In allegato il buono in PDF[^\n]*\n?/,'\n');return []}):Promise.resolve([])).then(function(att){return sb.auth.getSession().then(function(r){return postMail({staff:true,to:to,subject:p.get('subject')||'Porta Neola',text:txt,attachments:att},r.data&&r.data.session&&r.data.session.access_token)})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){var ok=r.ok;a.textContent=ok?'Inviata ✓':'Non inviata';showNote(a,ok?'Email inviata a '+to+'.':'Email non inviata: '+(j.error||r.status)+'.',ok)})},function(){a.textContent='Non inviata';showNote(a,'Email non inviata: controlla la connessione.',false)}).then(function(){setTimeout(function(){delete a.dataset.busy;a.textContent=lab},4000)})},true);
   function showNote(a,t,ok){var p=a.parentNode,n=p.parentNode.querySelector('.send-note');if(!n){n=document.createElement('p');n.className='send-note';n.style.cssText='margin:10px 0 0;font-size:.9rem;font-weight:700';p.parentNode.insertBefore(n,p.nextSibling)}n.textContent=t;n.style.color=ok?'#1F7A44':'#B42318'}
   function sendMail(id,m){try{fetch('/api/mail',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:id,subject:m.subject,html:m.html})}).catch(function(){})}catch(e){}}
   function testMail(btn){btn.disabled=true;Promise.resolve(dbReady).then(function(){return sb.auth.getSession()}).then(function(r){var t=r.data&&r.data.session&&r.data.session.access_token;

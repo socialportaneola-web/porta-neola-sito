@@ -10,7 +10,7 @@
 //  {id, subject, html}  avviso allo staff per un record appena creato (destinatari decisi dal database)
 //  {confirm: id}        conferma d'iscrizione al cliente (testo costruito qui, mai dal browser)
 //  {cron, items}        promemoria del giorno prima, inviati dal database alle 9:00
-//  {staff:true, to, subject, text}  messaggio scritto dalla segreteria (serve l'accesso staff)
+//  {staff:true, to, subject, text, attachments?}  messaggio della segreteria, con eventuale PDF (serve l'accesso staff)
 //  {test:true}          email di prova (serve l'accesso staff)
 
 const SB_URL = 'https://exumwpbdamnlakgjzlhv.supabase.co';
@@ -43,12 +43,13 @@ function clean(html) {
     .replace(/javascript:/gi, '');
 }
 
-async function send(env, to, subject, html, replyTo) {
+async function send(env, to, subject, html, replyTo, attachments) {
   const list = String(to).split(',').map(s => s.trim()).filter(Boolean);
   let rcpt = list, subj = String(subject || 'Porta Neola').slice(0, 200);
   if (env.MAIL_TEST_TO) { subj = `[PROVA → ${list.join(', ')}] ${subj}`; rcpt = [env.MAIL_TEST_TO]; }
   const body = { from: env.MAIL_FROM || 'Porta Neola <onboarding@resend.dev>', to: rcpt, subject: subj, html: clean(html) };
   body.reply_to = replyTo || env.MAIL_REPLY_TO || 'info@aspnroma.com';
+  if (attachments && attachments.length) body.attachments = attachments;
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
@@ -165,7 +166,10 @@ export async function onRequestPost({ request, env }) {
       }
       const to = String(b.to || '').trim();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return json({ error: 'Indirizzo email non valido' }, 400);
-      return json({ ok: true, id: await send(env, to, b.subject, staffTextMail(String(b.text || '').slice(0, 8000))) });
+      const att = (Array.isArray(b.attachments) ? b.attachments : []).slice(0, 3)
+        .filter(a => a && typeof a.content === 'string' && a.content.length < 6000000 && /^[\w.\- ]{1,80}\.pdf$/i.test(String(a.filename || '')))
+        .map(a => ({ filename: String(a.filename), content: a.content }));
+      return json({ ok: true, id: await send(env, to, b.subject, staffTextMail(String(b.text || '').slice(0, 8000)), null, att) });
     }
     if (!b.id || typeof b.id !== 'string') return json({ error: 'Manca il riferimento' }, 400);
     const to = await rpc('mail_claim', { p_id: b.id });
