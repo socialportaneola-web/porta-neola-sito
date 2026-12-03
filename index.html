@@ -2465,7 +2465,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     <div id="gvCard"></div>
     <div class="fld"><label for="gvText">Email per chi riceve il buono</label><textarea id="gvText" rows="7"></textarea></div>
     <div class="msg-acts"><a class="btn red sm" id="gvMail" href="#">Invia email</a><a class="btn wa sm" id="gvWa" href="#" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost-d sm" type="button" id="gvCopy">Copia testo</button></div>
-    <p class="hint-s">Sul sito definitivo l’email con il buono in PDF parte da sola quando segni il bonifico ricevuto.</p>
+    <p class="hint-s">Con <b>Invia email</b> il messaggio parte dal sito all’indirizzo indicato nella richiesta.</p>
   </div>
   <div class="dlg-foot"><span></span><button class="btn ghost-d sm" type="button" data-close="giftDlg">Fatto</button></div>
 </dialog>
@@ -3096,7 +3096,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     wa.href='https://wa.me/'+waNum(b.tel)+'?text='+encodeURIComponent(t);
     ml.hidden=!b.email;
     if(b.email)ml.href='mailto:'+b.email+'?subject='+encodeURIComponent((curSubj||'Iscrizione confermata')+' – '+c.name+' '+dt(c.s[b.i][0]))+'&body='+encodeURIComponent(t);
-    document.getElementById('msgHint').textContent=b.email?'Sul sito definitivo l’email parte da sola quando segni l’acconto come ricevuto. WhatsApp resta a un clic.':'Nessuna email per questo iscritto: invia la conferma su WhatsApp.';
+    document.getElementById('msgHint').textContent=b.email?'Con Invia email il messaggio parte dal sito all’email dell’iscritto. WhatsApp resta a un clic.':'Nessuna email per questo iscritto: invia la conferma su WhatsApp.';
   }
   var curSubj='';
   function openMsg(b,txt,subj){
@@ -4107,7 +4107,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#msgMail,#gvMail');if(!a||!DBON||!STAFFDB)return;var h=a.getAttribute('href')||'';if(h.indexOf('mailto:')!==0)return;
     e.preventDefault();var q=h.slice(7).split('?'),to=decodeURIComponent(q[0]),p=new URLSearchParams(q[1]||''),txt=(p.get('body')||'').replace(/\n?In allegato il buono in PDF[^\n]*\n?/,'\n');
     if(a.dataset.busy)return;a.dataset.busy='1';var lab=a.textContent;a.textContent='Invio…';
-    sb.auth.getSession().then(function(r){return postMail({staff:true,to:to,subject:p.get('subject')||'Porta Neola',text:txt},r.data&&r.data.session&&r.data.session.access_token)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){flash(r.ok?'Email inviata a '+to:'Email non inviata: '+(j.error||r.status))})},function(){flash('Email non inviata: controlla la connessione')}).then(function(){delete a.dataset.busy;a.textContent=lab})},true);
+    sb.auth.getSession().then(function(r){return postMail({staff:true,to:to,subject:p.get('subject')||'Porta Neola',text:txt},r.data&&r.data.session&&r.data.session.access_token)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){var ok=r.ok;a.textContent=ok?'Inviata ✓':'Non inviata';showNote(a,ok?'Email inviata a '+to+'.':'Email non inviata: '+(j.error||r.status)+'.',ok)})},function(){a.textContent='Non inviata';showNote(a,'Email non inviata: controlla la connessione.',false)}).then(function(){setTimeout(function(){delete a.dataset.busy;a.textContent=lab},4000)})},true);
+  function showNote(a,t,ok){var p=a.parentNode,n=p.parentNode.querySelector('.send-note');if(!n){n=document.createElement('p');n.className='send-note';n.style.cssText='margin:10px 0 0;font-size:.9rem;font-weight:700';p.parentNode.insertBefore(n,p.nextSibling)}n.textContent=t;n.style.color=ok?'#1F7A44':'#B42318'}
   function sendMail(id,m){try{fetch('/api/mail',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:id,subject:m.subject,html:m.html})}).catch(function(){})}catch(e){}}
   function testMail(btn){btn.disabled=true;Promise.resolve(dbReady).then(function(){return sb.auth.getSession()}).then(function(r){var t=r.data&&r.data.session&&r.data.session.access_token;
       return fetch('/api/mail',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({test:true})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
