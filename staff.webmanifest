@@ -1,0 +1,17 @@
+{
+  "name": "Porta Neola Staff",
+  "short_name": "PN Staff",
+  "description": "Area staff del Campo di Tiro Porta Neola: iscrizioni, date dei corsi, buoni regalo e allenamenti.",
+  "lang": "it",
+  "id": "/staff",
+  "start_url": "/staff.html#staff",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B1628",
+  "theme_color": "#0B1628",
+  "icons": [
+    {"src": "/icons/staff-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icons/staff-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icons/staff-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
