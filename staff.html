@@ -4015,6 +4015,12 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         var P=window.jspdf.jsPDF,doc=new P({orientation:'landscape',unit:'mm',format:'a5'}),W=210,Hh=148,r=cv.height/cv.width,w=180,h=w*r;if(h>136){h=136;w=h/r}
         doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',(W-w)/2,(Hh-h)/2,w,h);doc.setProperties({title:'Buono regalo '+g.code+' · Porta Neola'});
         return {doc:doc,name:'buono-regalo-'+g.code+'.pdf',b64:doc.output('datauristring').split(',')[1]}},function(e){box.remove();throw e})})}
+  // WhatsApp: sul telefono condivide il PDF insieme al testo; sul computer apre WhatsApp con il testo e scarica il PDF da allegare
+  F('gvWa').addEventListener('click',function(e){if(!curG)return;var a=this;
+    if(navigator.canShare&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){e.preventDefault();var l=a.textContent;a.textContent='Preparo il PDF…';
+      giftPdf(curG).then(function(p){var f=new File([p.doc.output('blob')],p.name,{type:'application/pdf'});
+        if(navigator.canShare({files:[f]}))return navigator.share({files:[f],text:F('gvText').value});location.href=a.href}).catch(function(err){if(!err||err.name!=='AbortError')location.href=a.href}).then(function(){a.textContent=l});return}
+    giftPdf(curG).then(function(p){p.doc.save(p.name);flash('PDF scaricato: trascinalo nella chat di WhatsApp')},function(){})});
   F('gvPdf').addEventListener('click',function(){var b=this,l=b.textContent;if(!curG)return;b.disabled=true;b.textContent='Preparo il PDF…';
     giftPdf(curG).then(function(p){p.doc.save(p.name)},function(){flash('PDF non disponibile: controlla la connessione')}).then(function(){b.disabled=false;b.textContent=l})});
   function issue(g){g.status='ok';g.issued=Date.now();var d=new Date();d.setFullYear(d.getFullYear()+1);g.exp=d.getTime()}
