@@ -3047,7 +3047,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
           '<div class="acts"><button class="mini-btn ig" type="button" data-story="c|'+id+'|'+i+'">Storia IG</button><button class="mini-btn" type="button" data-rem="'+id+'|'+i+'"'+(rows.some(function(b){return b.status==='ok'})?'':' disabled')+'>Promemoria</button><button class="mini-btn" type="button" data-walk="'+id+'|'+i+'"'+(t>=tot?' disabled':'')+'>+ In sede</button></div></div><div class="rows">'+
           (rows.length?rows.map(function(b){
             return '<div class="srow"><div class="who"><b>'+esc(b.nome+' '+b.cognome)+'</b><span class="mono">'+b.code+(b.fresh?' · nuova':'')+'</span></div>'+
-              '<div class="ct">'+esc(b.tel)+(b.email?'<br>'+esc(b.email):'')+(b.cf?'<br><span class="mono">'+esc(b.cf)+'</span>':'')+(showEs?'<br>'+esitoHtml(b,id,x[0]):'')+(b.rent?'<br>Noleggio: '+esc(b.rent.name)+' · '+eur(b.rent.price):'')+'</div>'+
+              '<div class="ct">'+esc(b.tel)+(b.email?'<br>'+esc(b.email):'')+(b.cf?'<br><span class="mono">'+esc(b.cf)+'</span>':'')+(showEs?'<br>'+esitoHtml(b,id,x[0]):'')+(b.rent?'<br>Noleggio: '+esc(b.rent.name)+' · '+eur(b.rent.price):'')+(noPre(b)?'<br><b style="color:#B42318">⚠ Il '+esc(C[preOf(b.c)].short)+' non risulta nello storico</b>':'')+'</div>'+
               '<div class="pills">'+(b.status==='req'?'<span class="pill req">Da approvare</span>':'<span class="pill '+(b.status==='ok'?'ok':'wait')+'">'+(b.status==='ok'?'Confermato':'Attesa bonifico')+'</span>')+'<span class="pill '+b.pay+'">'+(b.pay==='cash'?'Contanti':b.pay==='gift'?'Buono regalo':'Bonifico')+'</span>'+(b.rent?'<span class="pill rent" title="'+esc(b.rent.name)+'">Noleggio arma</span>':'')+'</div>'+
               '<div class="acts">'+(b.status==='req'?'<button class="mini-btn go" type="button" data-approve="'+b.code+'">Approva</button><button class="mini-btn del" type="button" data-reject="'+b.code+'">Rifiuta</button>':b.status==='wait'?'<button class="mini-btn go" type="button" data-paid="'+b.code+'">Acconto ricevuto</button>':'<button class="mini-btn" type="button" data-msg="'+b.code+'">Invia conferma</button>')+
               '<button class="mini-btn del" type="button" data-del="'+b.code+'">Libera posto</button></div></div>';
@@ -3059,13 +3059,15 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   F('stQ').addEventListener('input',function(){renderStaff()});
   function esitoHtml(b,id,date){if(!b.cf)return '<span class="hint-s">Manca il codice fiscale</span>';var h=H.find(function(z){return z.code===b.code}),e=h?h.esito:'';
     return '<span class="esito">'+[['ok','Superato'],['ko','Non superato'],['abs','Assente']].map(function(o){return '<button type="button" class="'+o[0]+(e===o[0]?' on':'')+'" data-esito="'+b.code+'|'+o[0]+'">'+o[1]+'</button>'}).join('')+'</span>'}
+  function noPre(b){var pr=preOf(b.c);return !!(pr&&C[pr]&&!(b.cf&&hasPassed(b.cf,pr)))}
   function refresh(){renderCards();renderStaff();if(typeof renderRq==='function'){renderRq();renderSt();segCount()}}
   function find(code){return B.find(function(b){return b.code===code})}
 
   staff.addEventListener('click',function(e){
     var t=e.target.closest('button');if(!t)return;
     if(t.dataset.f){filter=t.dataset.f;renderStaff();return}
-    if(t.dataset.paid){var b=find(t.dataset.paid);b.status='ok';b.fresh=false;refresh();openMsg(b);return}
+    if(t.dataset.paid){var b=find(t.dataset.paid);
+      if(noPre(b)&&!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Basico non risulta: confermo?';flash('Attenzione: '+b.nome+' '+b.cognome+' non risulta nello storico con il '+C[preOf(b.c)].short+' superato. Clicca di nuovo per confermare comunque.');setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Acconto ricevuto'}},5000);return}b.status='ok';b.fresh=false;refresh();openMsg(b);return}
     if(t.dataset.msg){openMsg(find(t.dataset.msg));return}
     if(t.dataset.del){
       if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro? Libera';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Libera posto'}},3000);return}
@@ -3738,6 +3740,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       var same=H.filter(function(h){return h.course===pr&&h.cf!==b.cf&&h.cognome.toLowerCase()===String(b.cognome).toLowerCase()&&h.nome.toLowerCase()===String(b.nome).toLowerCase()});
       return '<div class="item2"><div><b>'+esc(b.nome+' '+b.cognome)+' · '+esc(c.short)+' '+dt(x[0])+'</b><span class="m">'+esc(b.tel)+(b.email?' · '+esc(b.email):'')+' · <span class="mono">'+esc(b.cf||'—')+'</span></span>'+
         '<span class="m">Richiesta '+ago(b.at)+' · '+(lh>0?'<b>scade tra '+lh+' ore</b>':'<b style="color:var(--red-b)">48 ore scadute: puoi liberare il posto</b>')+'</span>'+
+        (noPre(b)?'<span class="m" style="color:#B42318;font-weight:700">⚠ Il '+esc(C[pr].short)+' non risulta nello storico allievi: verificalo prima di approvare.</span>':'')+
         (b.when?'<span class="m">Basico dichiarato: “'+esc(b.when)+'”</span>':'')+
         (same.length?'<span class="m" style="color:#8A5300">⚠ Nello storico c’è '+esc(same[0].nome+' '+same[0].cognome)+' con un codice fiscale diverso ('+esc(same[0].cf)+'): forse è stato scritto male.</span>':'')+
         '</div><div class="acts"><a class="mini-btn" href="https://wa.me/'+waNum(b.tel)+'" target="_blank" rel="noopener">WhatsApp</a><button class="mini-btn go" type="button" data-approve="'+b.code+'">Approva</button><button class="mini-btn del" type="button" data-reject="'+b.code+'">Rifiuta</button></div></div>'}).join(''):'<div class="ev-empty">Nessuna richiesta in attesa.</div>';
@@ -3752,6 +3755,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       (up.length?'Le prossime date del basico sono: '+up.join(', ')+'. Puoi iscriverti dal sito aspnroma.com.\n\n':'')+'Se pensi che ci sia un errore, rispondi a questo messaggio o chiamaci.\n\nA presto!\nStaff A.S.D. Porta Neola · 351 856 3614'}
   staff.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
     if(t.dataset.approve){var b=B.find(function(z){return z.code===t.dataset.approve});if(!b)return;var pr=preOf(b.c);
+      if(noPre(b)&&!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Non è nello storico: approvo?';flash('Attenzione: '+b.nome+' '+b.cognome+' non risulta aver superato il '+C[pr].short+'. Clicca di nuovo per approvare comunque.');setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Approva'}},5000);return}
       b.status=b.gift?'ok':'wait';b.at=Date.now();b.fresh=false;if(pr&&b.cf&&!hasPassed(b.cf,pr))H.push({id:uid(),cf:b.cf,nome:b.nome,cognome:b.cognome,course:pr,date:'',esito:'ok',src:'approvata'});
       refresh();openMsg(b,approveText(b),'Iscrizione approvata');flash('Richiesta approvata: il basico è ora nello storico');return}
     if(t.dataset.reject){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro?';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Rifiuta'}},3000);return}
@@ -4057,7 +4061,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function emTable(head,rows,hl){return '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'+head.map(function(h){return '<th style="text-align:left;padding:8px;border-bottom:2px solid #DCE3EE;color:#55627A;font-size:11px;text-transform:uppercase;letter-spacing:1px">'+h+'</th>'}).join('')+'</tr>'+
     rows.map(function(r,k){return '<tr style="'+(hl===k?'background:#FFF6E0':'')+'">'+r.map(function(c){return '<td style="padding:8px;border-bottom:1px solid #EEF2F7">'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
   function mailCourse(b,how){var c=C[b.c],x=c.s[b.i],rows=B.filter(function(z){return z.c===b.c&&z.i===b.i});
-    var isRq=b.status==='req';return {subject:(isRq?'Richiesta da approvare · ':'Nuova iscrizione · ')+c.short+' · '+dt(x[0]),html:emWrap(isRq?'Richiesta da approvare':'Nuova iscrizione '+how,'<b>'+esc(b.nome+' '+b.cognome)+'</b> si è iscritto al <b>'+esc(c.name)+'</b>.',
+    var isRq=b.status==='req';return {subject:(isRq?'⚠ Basico non risulta · Richiesta da approvare · ':noPre(b)?'⚠ Basico non risulta · Nuova iscrizione · ':'Nuova iscrizione · ')+c.short+' · '+dt(x[0]),html:emWrap(isRq?'Richiesta da approvare':'Nuova iscrizione '+how,'<b>'+esc(b.nome+' '+b.cognome)+'</b> si è iscritto al <b>'+esc(c.name)+'</b>.',
       emBox([['Data',dt(x[0])+' · '+esc(x[1])],['Codice',b.code],['Telefono',esc(b.tel)],['Email',esc(b.email||'—')],['Acconto',b.status==='req'?'Da approvare: il basico non risulta nello storico. Posto bloccato 48 ore.'+(b.when?' Dichiarato: “'+esc(b.when)+'”':''):b.status==='ok'?'Ricevuto ('+(b.pay==='cash'?'contanti':'bonifico')+')':'In attesa di bonifico · '+eur(c.dep)],['Noleggio arma',b.rent?esc(b.rent.name)+' · '+eur(b.rent.price):'No']])+
       '<div style="font-weight:bold;margin:0 0 8px">Iscritti a questa data: '+rows.length+'/'+x[2]+'</div>'+
       emTable(['#','Nome','Telefono','Acconto','Noleggio'],rows.filter(function(z){return z.nome}).map(function(z,k){return [k+1,esc(z.nome+' '+z.cognome),esc(z.tel),z.status==='ok'?'✔ ricevuto':'in attesa',z.rent?esc(z.rent.name):'—']}),rows.filter(function(z){return z.nome}).indexOf(b)))}}
