@@ -2739,6 +2739,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 
 <script>
 (function(){
+  var DBON=/(^|\.)pages\.dev$|(^|\.)aspnroma\.com$/.test(location.hostname)||/[?&]db=1\b/.test(location.search);
   // ===== DATI (date, posti e iscritti di esempio: da sostituire con quelli reali) =====
   var C={
     'basico-pistola':{label:"Livello 1 · Pistola",perChi:["Hai il porto d’armi, ma non ti senti ancora davvero sicuro? Questo corso parte da quello che hai già imparato e lo consolida in una tecnica corretta, da ripetere con sicurezza ogni volta che vieni al campo.", "È pensato per chi vuole costruire una base tecnica solida fin dall’inizio, e per chi tira già da solo e vuole correggere le abitudini sbagliate prima che diventino automatiche.", "Non serve avere un’arma tua: puoi noleggiarla al momento dell’iscrizione. Per seguire al meglio ogni allievo, il numero di partecipanti è limitato.", "Superare il corso basico è anche il requisito per accedere al corso avanzato."],impara:[["Sicurezza sulla linea di tiro", "Le regole del campo e il maneggio sicuro, fino a renderli automatici."], ["La tua arma, da vicino", "Funzionamento, caricamento, scaricamento e controlli, con l’arma che userai davvero."], ["Posizione e impugnatura", "Postura stabile e presa corretta: la base di ogni colpo preciso."], ["Mira, respirazione e scatto", "Allineare gli organi di mira, controllare il respiro e premere il grilletto senza muovere l’arma."], ["Scatti in bianco", "Si ripete il gesto senza munizioni per fissarlo prima di sparare."], ["Tiro a fuoco ed esercizi", "Si mette in pratica tutto, con l’istruttore accanto che corregge in tempo reale."], ["Attestato", "A fine corso ricevi l’attestato di partecipazione."]],chips:["3 ore", "Attestato"],desc:"Studio della tua arma, posizione, impugnatura e respirazione. Scatti in bianco e a fuoco, poi esercizi per fissare la tecnica.",kitList:["Pistola semiautomatica o revolver", "Fondina", "Almeno un portacaricatore", "Cinturone da tiro o cintura", "2 caricatori", "Occhiali e cuffie", "Abbigliamento consono (no tuta, no abbigliamento militare)", "150 cartucce, acquistabili al campo"],visible:true,hours:'09:00–12:00',cap:10,name:'Corso basico armi corte',short:'Basico pistola',lv:'',price:70,dep:20,pre:'',kit:'pistola o revolver, fondina, portacaricatore, cinturone o cintura, 2 caricatori, occhiali e cuffie, abbigliamento consono e 150 cartucce (acquistabili al campo)',s:[]},
@@ -2906,6 +2907,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     var pane=form.querySelector('[data-pane="'+step+'"]');
     if(step===1){if(sel>=0){fillRent();show(2)}return}
     if(step===2){
+      if(pubWait(function(){next.click()}))return;
       F('preMsg').hidden=true;
       if(!check(pane))return;
       var cfEl=F('f-cf'),cfv=normCF(cfEl.value);cfEl.value=cfv;
@@ -2939,7 +2941,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       var c=C[cur];
       if(free(cur,sel)===0){flash('Posto appena esaurito, scegli un’altra data');show(1);return}
       if(curRent){var rr=rentById(curRent.id);if(!rr||!rentLeft(rr,c.s[sel][0])){flash('L’arma a noleggio non è più disponibile per questa data');fillRent();show(2);return}}
-      B.push({code:code,c:cur,i:sel,nome:v(form,'nome'),cognome:v(form,'cognome'),tel:v(form,'tel'),email:v(form,'email'),cf:normCF(v(form,'cf')),status:mode==='req'?'req':(curGift?'ok':'wait'),at:Date.now(),when:mode==='req'?F('f-when').value.trim():'',pay:curGift?'gift':'bank',gift:curGift?curGift.code:null,fresh:true,rent:curRent});if(curGift){curGift.used=code;curGift.usedAt=Date.now()}notifyCourse(B[B.length-1],'online');
+      B.push({code:code,c:cur,i:sel,nome:v(form,'nome'),cognome:v(form,'cognome'),tel:v(form,'tel'),email:v(form,'email'),cf:normCF(v(form,'cf')),status:mode==='req'?'req':(curGift?'ok':'wait'),at:Date.now(),when:mode==='req'?F('f-when').value.trim():'',pay:curGift?'gift':'bank',gift:curGift?curGift.code:null,fresh:true,rent:curRent});if(curGift){curGift.used=code;curGift.usedAt=Date.now()}notifyCourse(B[B.length-1],'online');if(DBON)pubSend('book',B[B.length-1],{ok:function(d){F('doneCode').textContent=d.data.code;F('causale').textContent='Acconto '+d.data.code},err:function(m){F('doneTitle').textContent='Prenotazione non riuscita';F('doneText').textContent=m;F('doneCode').textContent='—';F('calBox').hidden=true}});
       refresh();
       document.getElementById('doneCode').textContent=code;
       document.getElementById('doneTitle').textContent=mode==='req'?'Richiesta inviata':'Posto prenotato';
@@ -2965,28 +2967,28 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   var staff=document.getElementById('staff'),filter='all';
   var U=[{id:'u1',name:'Amministratore',email:'info@aspnroma.com',role:'admin',status:'active',mfa:true}],ME=null,pendingU=null;
   var slg=document.getElementById('staffLogin'),RL={admin:'Amministratore',seg:'Segreteria'};
-  try{var sv=localStorage.getItem('pnStaff')||sessionStorage.getItem('pnStaff');if(sv){ME=U.find(function(u){return u.email===sv&&u.status!=='off'})||null}}catch(x){}
+  if(!DBON)try{var sv=localStorage.getItem('pnStaff')||sessionStorage.getItem('pnStaff');if(sv){ME=U.find(function(u){return u.email===sv&&u.status!=='off'})||null}}catch(x){}
   function showStaff(){
     if(!ME){staff.hidden=true;slg.hidden=false;var lg=document.querySelector('.brand img,header img');if(lg&&!F('slgLogo').src.startsWith('data'))F('slgLogo').src=lg.src;
       F('slgForm').hidden=false;F('slgMfa').hidden=true;F('slgSent').hidden=true;if(slg.scrollIntoView)slg.scrollIntoView({behavior:'smooth'});setTimeout(function(){F('slg-email').focus()},300);return}
     slg.hidden=true;staff.hidden=false;staff.classList.toggle('is-seg',ME.role!=='admin');
     var cur=staff.querySelector('.seg [aria-selected="true"]');if(cur&&cur.classList.contains('adm')&&ME.role!=='admin')staff.querySelector('[data-view="isc"]').click();
-    F('meBar').innerHTML='Accesso come <b>'+esc(ME.name)+'</b> <span class="role-pill '+ME.role+'">'+RL[ME.role]+'</span> <button class="btn ghost-d sm" type="button" id="meOut">Esci</button>';
+    F('meBar').innerHTML='Accesso come <b>'+esc(ME.name)+'</b> <span class="role-pill '+ME.role+'">'+RL[ME.role]+'</span> '+(DBON?'<span class="db-st ok" id="dbState">Salvato</span> <button class="btn ghost-d sm" type="button" id="mePw">Password</button> ':'')+'<button class="btn ghost-d sm" type="button" id="meOut">Esci</button>';
     renderStaff();renderAcc();if(staff.scrollIntoView)staff.scrollIntoView({behavior:'smooth'})}
   function loginDone(u){ME=u;u.status='active';try{(F('slg-rem').checked?localStorage:sessionStorage).setItem('pnStaff',u.email)}catch(x){}F('slg-pw').value='';F('slg-code').value='';showStaff();flash('Bentornata, '+u.name)}
-  F('slgForm').addEventListener('submit',function(e){e.preventDefault();var em=F('slg-email').value.trim().toLowerCase(),pw=F('slg-pw').value,er=F('slgErr');
+  F('slgForm').addEventListener('submit',function(e){e.preventDefault();if(DBON){dbLogin();return}var em=F('slg-email').value.trim().toLowerCase(),pw=F('slg-pw').value,er=F('slgErr');
     var u=U.find(function(x){return x.email.toLowerCase()===em});
     if(!em||!pw){er.textContent='Inserisci email e password.';er.hidden=false;return}
     if(!u||u.status==='off'){er.textContent='Email o password non corretti.';er.hidden=false;return}
     er.hidden=true;if(u.mfa&&u.role==='admin'){pendingU=u;F('slgForm').hidden=true;F('slgMfa').hidden=false;setTimeout(function(){F('slg-code').focus()},50);return}
     loginDone(u)});
-  F('slgMfa').addEventListener('submit',function(e){e.preventDefault();var c=F('slg-code').value.trim(),er=F('slgMfaErr');
+  F('slgMfa').addEventListener('submit',function(e){e.preventDefault();if(DBON){dbMfa();return}var c=F('slg-code').value.trim(),er=F('slgMfaErr');
     if(!/^\d{6}$/.test(c)){er.textContent='Il codice è di 6 cifre.';er.hidden=false;return}er.hidden=true;loginDone(pendingU)});
   F('slgBack').addEventListener('click',function(){F('slgMfa').hidden=true;F('slgForm').hidden=false});
-  F('slgForgot').addEventListener('click',function(){var em=F('slg-email').value.trim(),ok=F('slgSent');
+  F('slgForgot').addEventListener('click',function(){if(DBON){dbForgot();return}var em=F('slg-email').value.trim(),ok=F('slgSent');
     if(!em){F('slgErr').textContent='Scrivi prima la tua email, poi clicca qui.';F('slgErr').hidden=false;F('slg-email').focus();return}
     F('slgErr').hidden=true;ok.textContent='Se '+em+' è un account dello staff, ti abbiamo inviato un’email con il link per scegliere una nuova password.';ok.hidden=false});
-  staff.addEventListener('click',function(e){if(e.target.closest('#meOut')){ME=null;try{localStorage.removeItem('pnStaff');sessionStorage.removeItem('pnStaff')}catch(x){}staff.hidden=true;showStaff();flash('Sei uscita dall’area staff')}});
+  staff.addEventListener('click',function(e){if(e.target.closest('#mePw')){openPw();return}if(e.target.closest('#meOut')){if(DBON){dbOut();return}ME=null;try{localStorage.removeItem('pnStaff');sessionStorage.removeItem('pnStaff')}catch(x){}staff.hidden=true;showStaff();flash('Sei uscita dall’area staff')}});
   // account staff
   var viewAcc=F('viewAcc');
   function admins(){return U.filter(function(u){return u.role==='admin'&&u.status!=='off'}).length}
@@ -3000,14 +3002,14 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   F('accForm').addEventListener('submit',function(e){e.preventDefault();var n=F('ac-name').value.trim(),em=F('ac-email').value.trim().toLowerCase(),er=F('accErr');
     if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.textContent='Inserisci nome ed email validi.';er.hidden=false;return}
     if(U.some(function(u){return u.email.toLowerCase()===em})){er.textContent='Questa email ha già un account.';er.hidden=false;return}
-    er.hidden=true;var r=F('ac-role').value;U.push({id:uid(),name:n,email:em,role:r,status:'invited',mfa:r==='admin'});F('ac-name').value='';F('ac-email').value='';renderAcc();flash('Invito inviato a '+em)});
+    er.hidden=true;var r=F('ac-role').value;if(DBON){dbInvite(n,em,r);F('ac-name').value='';F('ac-email').value='';return}U.push({id:uid(),name:n,email:em,role:r,status:'invited',mfa:r==='admin'});F('ac-name').value='';F('ac-email').value='';renderAcc();flash('Invito inviato a '+em)});
   viewAcc.addEventListener('change',function(e){var t=e.target;if(!t.dataset.arole)return;var u=U.find(function(x){return x.id===t.dataset.arole});
-    if(u.role==='admin'&&t.value!=='admin'&&admins()<=1){t.value='admin';flash('Serve almeno un amministratore');return}u.role=t.value;u.mfa=u.role==='admin';renderAcc();flash('Ruolo aggiornato')});
+    if(u.role==='admin'&&t.value!=='admin'&&admins()<=1){t.value='admin';flash('Serve almeno un amministratore');return}if(DBON){dbStaffUpd(u,{role:t.value},'Ruolo aggiornato');return}u.role=t.value;u.mfa=u.role==='admin';renderAcc();flash('Ruolo aggiornato')});
   viewAcc.addEventListener('click',function(e){var t=e.target;
-    if(t.dataset.ainv){flash('Invito inviato di nuovo');return}
-    if(t.dataset.aoff){var u=U.find(function(x){return x.id===t.dataset.aoff});if(u.status!=='off'&&u.role==='admin'&&admins()<=1){flash('Serve almeno un amministratore');return}u.status=u.status==='off'?'active':'off';renderAcc();flash(u.status==='off'?'Account disattivato':'Account riattivato');return}
+    if(t.dataset.ainv){flash(DBON?'Se ha perso la password, reimpostala da Supabase → Authentication → Users':'Invito inviato di nuovo');return}
+    if(t.dataset.aoff){var u=U.find(function(x){return x.id===t.dataset.aoff});if(u.status!=='off'&&u.role==='admin'&&admins()<=1){flash('Serve almeno un amministratore');return}if(DBON){var ns2=u.status==='off'?'active':'off';dbStaffUpd(u,{status:ns2},ns2==='off'?'Account disattivato':'Account riattivato');return}u.status=u.status==='off'?'active':'off';renderAcc();flash(u.status==='off'?'Account disattivato':'Account riattivato');return}
     if(t.dataset.adel){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro?';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Elimina'}},3000);return}
-      var d=U.find(function(x){return x.id===t.dataset.adel});if(d.role==='admin'&&admins()<=1){flash('Serve almeno un amministratore');return}U=U.filter(function(x){return x!==d});renderAcc();flash('Account eliminato')}});
+      var d=U.find(function(x){return x.id===t.dataset.adel});if(d.role==='admin'&&admins()<=1){flash('Serve almeno un amministratore');return}if(DBON){dbStaffDel(d);return}U=U.filter(function(x){return x!==d});renderAcc();flash('Account eliminato')}});
   document.getElementById('staffLink').addEventListener('click',function(e){e.preventDefault();showStaff()});
 
   function renderStaff(){
@@ -3460,6 +3462,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     if(!check(wfm))return;
     var qcf=normCF(F('q-cf').value);if(!cfOk(qcf)){F('q-cf').classList.add('bad');F('q-cf').closest('.fld').querySelector('.err').textContent='Codice fiscale non valido';return}
     W.push({cf:qcf,id:uid(),c:waitFor.c,i:waitFor.i,nome:F('q-nome').value.trim(),cognome:F('q-cognome').value.trim(),tel:F('q-tel').value.trim(),email:F('q-email').value.trim(),ts:todayIso()});
+    if(DBON){var wo=W[W.length-1];closeD(waitDlg);pubSend('wait',wo,{ok:function(d){flash('Sei in lista d’attesa: posizione '+d.pos)}});return}
     var pos=W.filter(function(w){return w.c===waitFor.c&&w.i===waitFor.i}).length;
     closeD(waitDlg);renderStaff();flash('Sei in lista d’attesa: posizione '+pos);
   });
@@ -3666,7 +3669,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     if(!check(trf))return;
     if(!trFree(trCur)){flash('Turno appena completato, scegline un altro');closeD(trDlg);renderTr();return}
     var c;do{c='AL-'+Math.random().toString(36).slice(2,6).toUpperCase()}while(TB.some(function(b){return b.code===c}));
-    TB.push({code:c,slot:trCur.id,nome:F('t2-nome').value.trim(),cognome:F('t2-cognome').value.trim(),tel:F('t2-tel').value.trim(),email:'',disc:F('t2-disc').value,card:F('t2-card').value.trim(),fresh:true});notifyTrain(TB[TB.length-1]);
+    TB.push({code:c,slot:trCur.id,nome:F('t2-nome').value.trim(),cognome:F('t2-cognome').value.trim(),tel:F('t2-tel').value.trim(),email:'',disc:F('t2-disc').value,card:F('t2-card').value.trim(),fresh:true});notifyTrain(TB[TB.length-1]);if(DBON)pubSend('train',TB[TB.length-1],{ok:function(d){F('trCode').textContent=d.data.code},err:function(m){F('trCode').textContent='—';F('trDoneText').textContent=m;var h3=F('trDone').querySelector('h3');if(h3)h3.textContent='Prenotazione non riuscita'}});
     F('trCode').textContent=c;F('trDoneText').textContent='Ti aspettiamo al campo '+F('trSub').textContent.split(' · ').slice(1).join(', ')+': passa in segreteria prima di salire sulle piazzole. Se non puoi venire, avvisaci per liberare il posto.';
     F('t2-ok').checked=false;
     trDoneMode(true);renderTr();renderTrStaff();
@@ -3966,6 +3969,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     var g={code:giftCode(F('g-dest').value,F('g-destCog').value),c:gc.value,dest:F('g-dest').value.trim(),destCog:F('g-destCog').value.trim(),firma:F('g-firma').value.trim(),msg:F('g-msg').value.trim(),nome:F('g-nome').value.trim(),cognome:F('g-cognome').value.trim(),email:F('g-email').value.trim(),tel:F('g-tel').value.trim(),
       to:gf.querySelector('[name="g-to"]:checked').value,destMail:F('g-destMail').value.trim(),status:'req',at:Date.now(),pay:'bank'};
     V.push(g);var c=GI(g.c);
+    if(DBON){var oc=g.code;pubSend('gift',g,{ok:function(d){var nc=d.data.code;if(nc!==oc){F('gdCaus').textContent='Buono '+nc+' '+g.cognome.toUpperCase();F('gdText').textContent=F('gdText').textContent.split(oc).join(nc)}},err:function(m){F('gdText').textContent=m;var h3=F('giftDone').querySelector('h3');if(h3)h3.textContent='Richiesta non inviata'}})}
     F('gdAmt').textContent=eur(c.price)+',00';F('gdCaus').textContent='Buono '+g.code+' '+g.cognome.toUpperCase();
     F('gdText').textContent='Il codice della tua richiesta è '+g.code+'. Fai il bonifico di '+eur(c.price)+' con la causale qui sotto: appena arriva, il buono per '+g.dest+' parte via email '+(g.to==='dest'?'a '+g.destMail:'a te ('+g.email+')')+'.';
     if(NS.to)logMail({subject:'Nuova richiesta buono regalo · '+c.short+' · '+g.code,html:emWrap('Nuova richiesta buono regalo','<b>'+esc(g.nome+' '+g.cognome)+'</b> vuole regalare il <b>'+esc(c.name)+'</b> a '+esc(g.dest)+'. Il buono parte quando segni il bonifico come ricevuto.',emBox([['Codice',g.code],['Importo',eur(c.price)],['Telefono',esc(g.tel)],['Email',esc(g.email)]]))});
@@ -4068,6 +4072,166 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     Promise.resolve(storyDl).catch(function(){return null}).then(function(dl){
       if(dl)return dl.save({filename:name,data:data}).then(function(){flash('Allegato scaricato')},function(err){if(err&&err.code!=='declined')flash('Download non disponibile qui')});
       var u=URL.createObjectURL(new Blob([data],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);flash('Allegato scaricato')})});
+
+  // ===== DATABASE (Supabase) — attivo solo sul sito online, non nell'anteprima =====
+  var SB_URL='https://exumwpbdamnlakgjzlhv.supabase.co',SB_KEY='sb_publishable_WyuctP1-Vq4AXVbwU0U0zw_Um54c2Je';
+  var sb=null,STAFFDB=false,dbReady=null,SAVED={c:{},r:{}},PEND=[],remCur='',polling=null;
+  var KINDS={booking:[function(){return B},function(v){B=v}],history:[function(){return H},function(v){H=v}],waitlist:[function(){return W},function(v){W=v}],voucher:[function(){return V},function(v){V=v}],trbooking:[function(){return TB},function(v){TB=v}]};
+  var CKEYS={courses:[function(){return C},function(v){C=v}],rentals:[function(){return R},function(v){R=v}],events:[function(){return E},function(v){E=v}],notices:[function(){return N},function(v){N=v}],
+    instructors:[function(){return T},function(v){T=v}],gallery:[function(){return G},function(v){G=v}],prices:[function(){return Q},function(v){Q=v}],trainings:[function(){return TS},function(v){TS=v}],
+    hours:[function(){return window.PN_HOURS},function(v){var h=window.PN_HOURS;Object.keys(v||{}).forEach(function(k){h[k]=v[k]})}]};
+  function hid(o,k,v){Object.defineProperty(o,k,{value:v,enumerable:false,writable:true,configurable:true})}
+  function newId(){try{return crypto.randomUUID()}catch(e){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2)}}
+  function js(o){return JSON.stringify(o)}
+  function loadLib(){return new Promise(function(ok,ko){if(window.supabase)return ok();var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=function(){ok()};s.onerror=ko;document.head.appendChild(s)})}
+  function rerender(){[function(){refresh()},function(){renderEvents()},function(){renderNotices()},function(){renderInstr()},function(){renderZA()},function(){renderGallery()},function(){renderQuote()},function(){renderTr()},
+    function(){window.PN_refreshHours&&window.PN_refreshHours()},function(){updateLD()},function(){gc.innerHTML=giftOpts(gc.value||'basico-pistola',gType);gPreview()},
+    function(){if(STAFFDB){syncCourses();renderGift();segGift();segCount();renderTrStaff();renderEvStaff();renderAvStaff();renderAcc()}}].forEach(function(f){try{f()}catch(e){}})}
+  function applyContent(rows){rows.forEach(function(r){var k=CKEYS[r.key];if(!k||r.data==null)return;k[1](r.data);SAVED.c[r.key]=js(k[0]());if(r.updated_at>remCur.c)remCur.c=r.updated_at})}
+  function rpc(fn,args){return sb.rpc(fn,args).then(function(r){if(r.error)throw r.error;return r.data})}
+  var ERR={PIENO:'Posto appena esaurito: scegli un’altra data.',NOLEGGIO:'L’arma a noleggio non è più disponibile per questa data.',PREREQ:'Per questo corso serve prima superare il corso basico.',BUONO:'Il buono regalo non è valido per questo corso o è già stato usato.',
+    CF:'Codice fiscale non valido.',DATI:'Mancano dei dati obbligatori.',DATA:'Questa data non è più disponibile.',CORSO:'Il corso non è più disponibile.',TURNO:'Questo turno non è più disponibile.'};
+  function errMsg(e){var m=String(e&&e.message||'');var k=Object.keys(ERR).find(function(x){return m.indexOf(x)>=0});return k?ERR[k]:'Connessione non riuscita: riprova tra poco o chiamaci al 351 856 3614.'}
+
+  // --- avvio: contenuti pubblici + posti occupati
+  function dbStart(){
+    remCur={c:'',r:''};
+    dbReady=loadLib().then(function(){
+      sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY'){pwRecovery=true}});
+      return Promise.all([sb.from('content').select('key,data,updated_at'),rpc('pub_slots',{})]);
+    }).then(function(res){
+      if(res[0].error)throw res[0].error;applyContent(res[0].data||[]);
+      var sl=res[1]||{b:[],tb:[]};
+      if(!STAFFDB){B=(sl.b||[]).map(function(x){return {c:x.c,i:x.i,status:x.s,rent:x.r?{id:x.r}:null}});TB=(sl.tb||[]).map(function(s){return {slot:s}})}
+      rerender();return restoreSession();
+    }).catch(function(e){console.warn('DB',e)});
+    return dbReady;
+  }
+
+  // --- invii pubblici (iscrizione, lista d'attesa, allenamento, buono)
+  var PKIND={book:'booking',wait:'waitlist',train:'trbooking',gift:'voucher'};
+  function pubSend(kind,o,ui){if(!DBON)return;hid(o,'_pend',true);
+    var p=Promise.resolve(dbReady).then(function(){return rpc('pub_'+kind,{p:o})}).then(function(d){
+      Object.assign(o,d.data);hid(o,'_id',d.id);o._pend=false;if(STAFFDB)(SAVED.r[PKIND[kind]]=SAVED.r[PKIND[kind]]||{})[d.id]=js(o);
+      if(ui&&ui.ok)ui.ok(d);rerender();
+    },function(e){var k=KINDS[PKIND[kind]];k[1](k[0]().filter(function(x){return x!==o}));if(kind==='book'&&o.gift){var gg=V.find(function(z){return z.code===o.gift});if(gg){gg.used=null}}
+      if(ui&&ui.err)ui.err(errMsg(e));else flash(errMsg(e));rerender()});
+    PEND.push(p);p.then(function(){PEND=PEND.filter(function(x){return x!==p})})}
+  // controlli asincroni prima del passo 2 dell'iscrizione (basico superato, buono regalo)
+  var preDone={},giftDone={};
+  function pubPre(){if(!DBON||STAFFDB)return;var pr=preOf(cur),cf=normCF(F('f-cf').value),k=cf+'|'+pr;if(!pr||!cfOk(cf)||preDone[k])return;
+    preDone[k]=Promise.resolve(dbReady).then(function(){return rpc('pub_prereq',{p_cf:cf,p_course:pr})}).then(function(r){if(r==='ok'||r==='ko')H.push({cf:cf,course:pr,esito:r})},function(){delete preDone[k]});return preDone[k]}
+  function pubGift(){if(!DBON||STAFFDB)return;var v=F('f-gift').value.trim().toUpperCase();if(v.length<8||giftDone[v])return;
+    giftDone[v]=Promise.resolve(dbReady).then(function(){return rpc('pub_gift_check',{p_code:v})}).then(function(g){if(g){V=V.filter(function(z){return z.code!==g.code});if(g.exp!=null)g.exp=+g.exp;V.push(g)}F('f-gift').dispatchEvent(new Event('input'))},function(){delete giftDone[v]});return giftDone[v]}
+  function pubWait(cb){if(!DBON||STAFFDB)return false;pubPre();pubGift();var ps=Object.keys(preDone).map(function(k){return preDone[k]}).concat(Object.keys(giftDone).map(function(k){return giftDone[k]}));
+    var busy=false;ps.forEach(function(p){if(!p.__ok){busy=true;p.then(function(){p.__ok=1},function(){p.__ok=1})}});
+    if(!busy)return false;next.disabled=true;Promise.all(ps.map(function(p){return p.catch(function(){})})).then(function(){ps.forEach(function(p){p.__ok=1});next.disabled=false;cb()});return true}
+
+  // --- salvataggio dei cambi fatti dallo staff
+  function flush(){if(!STAFFDB||!sb)return Promise.resolve();var ops=[],undo=[];
+    Object.keys(CKEYS).forEach(function(k){var j=js(CKEYS[k][0]());if(j===SAVED.c[k])return;var old=SAVED.c[k];SAVED.c[k]=j;undo.push(function(){SAVED.c[k]=old});
+      ops.push(sb.from('content').upsert({key:k,data:JSON.parse(j),updated_by:ME&&ME.email}))});
+    Object.keys(KINDS).forEach(function(kind){var arr=KINDS[kind][0](),sv=SAVED.r[kind]=SAVED.r[kind]||{},seen={},ups=[];
+      arr.forEach(function(o){if(o._pend)return;if(!o._id)hid(o,'_id',newId());seen[o._id]=1;var j=js(o);if(sv[o._id]!==j){var old=sv[o._id];sv[o._id]=j;undo.push(function(){sv[o._id]=old});ups.push({id:o._id,kind:kind,data:JSON.parse(j)})}});
+      var dels=Object.keys(sv).filter(function(id){return !seen[id]});dels.forEach(function(id){var old=sv[id];delete sv[id];undo.push(function(){sv[id]=old})});
+      if(ups.length)ops.push(sb.from('records').upsert(ups));if(dels.length)ops.push(sb.from('records').delete().in('id',dels))});
+    var j2=js(NS);if(j2!==SAVED.ns){var o2=SAVED.ns;SAVED.ns=j2;undo.push(function(){SAVED.ns=o2});ops.push(sb.from('records').upsert({id:'ns',kind:'settings',data:NS}))}
+    if(!ops.length)return Promise.resolve();
+    return Promise.all(ops).then(function(rs){var bad=rs.find(function(r){return r&&r.error});if(bad)throw bad.error;dbState('ok')}).catch(function(e){console.warn('Salvataggio',e);undo.forEach(function(f){f()});dbState('err')})}
+  var flushT=null;function soon(){if(!STAFFDB)return;clearTimeout(flushT);flushT=setTimeout(flush,400)}
+  ['click','change','submit','input','drop'].forEach(function(ev){document.addEventListener(ev,soon)});
+  function dbState(s){var el=F('dbState');if(!el)return;el.className='db-st '+s;el.textContent=s==='err'?'Non salvato · controlla la connessione':'Salvato'}
+
+  // --- dati riservati (solo staff)
+  function loadAll(){var out=[],step=1000;
+    function page(n){return sb.from('records').select('id,kind,data,updated_at').order('id').range(n,n+step-1).then(function(r){if(r.error)throw r.error;out=out.concat(r.data);return r.data.length===step?page(n+step):out})}
+    return page(0)}
+  function applyRecords(rows,full){var by={};Object.keys(KINDS).forEach(function(k){by[k]=full?[]:KINDS[k][0]().slice();SAVED.r[k]=full?{}:(SAVED.r[k]||{})});
+    rows.forEach(function(r){if(r.updated_at>remCur.r)remCur.r=r.updated_at;if(r.kind==='settings'){if(r.id==='ns'){NS=Object.assign({},NS,r.data);SAVED.ns=js(NS)}return}
+      var list=by[r.kind];if(!list)return;var cur2=list.find(function(o){return o._id===r.id});
+      if(cur2){Object.keys(cur2).forEach(function(k){delete cur2[k]});Object.assign(cur2,r.data)}else{var o=JSON.parse(js(r.data));hid(o,'_id',r.id);list.push(o)}
+      SAVED.r[r.kind][r.id]=js(r.data)});
+    Object.keys(KINDS).forEach(function(k){KINDS[k][1](by[k])})}
+  function loadStaff(){if(!ME||ME.role!=='admin'){U=ME?[ME]:[];return Promise.resolve()}
+    return sb.from('staff').select('*').order('created_at').then(function(r){if(r.error)throw r.error;U=r.data.map(function(x){return {id:x.email,name:x.name,email:x.email,role:x.role,status:x.status,mfa:x.role==='admin'}})})}
+  function enterStaff(){STAFFDB=true;
+    return Promise.all([loadAll(),sb.from('content').select('key,data,updated_at'),loadStaff()]).then(function(res){
+      if(res[1].error)throw res[1].error;applyRecords(res[0],true);applyContent(res[1].data||[]);
+      try{fillNt()}catch(e){}rerender();flush();
+      clearInterval(polling);polling=setInterval(poll,30000)})}
+  function poll(){if(!STAFFDB||document.hidden||PEND.length)return;
+    flush().then(function(){return Promise.all([sb.from('records').select('id'),sb.from('records').select('id,kind,data,updated_at').gt('updated_at',remCur.r||'1970-01-01'),sb.from('content').select('key,updated_at').gt('updated_at',remCur.c||'1970-01-01')])}).then(function(res){
+      var changed=false;
+      if(!res[0].error){var alive={};res[0].data.forEach(function(r){alive[r.id]=1});Object.keys(KINDS).forEach(function(k){var a=KINDS[k][0](),b2=a.filter(function(o){return !o._id||alive[o._id]||o._pend});if(b2.length!==a.length){changed=true;KINDS[k][1](b2);Object.keys(SAVED.r[k]||{}).forEach(function(id){if(!alive[id])delete SAVED.r[k][id]})}})}
+      if(!res[1].error&&res[1].data.length){changed=true;applyRecords(res[1].data,false)}
+      var keys=(res[2].data||[]).map(function(r){return r.key});
+      return (keys.length?sb.from('content').select('key,data,updated_at').in('key',keys).then(function(r){if(!r.error&&r.data.length){changed=true;applyContent(r.data)}}):Promise.resolve()).then(function(){if(changed)rerender()});
+    }).catch(function(e){console.warn('poll',e)})}
+
+  // --- accesso staff con Supabase Auth
+  var pwRecovery=false,mfaF=null;
+  function asMe(x){return {id:x.email,name:x.name,email:x.email,role:x.role,status:x.status,mfa:x.role==='admin'}}
+  function restoreSession(){return sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(!s)return;
+      try{if(localStorage.getItem('pnNoRem')&&!sessionStorage.getItem('pnAlive'))return sb.auth.signOut()}catch(e){}
+      return rpc('whoami',{}).then(function(w){if(!w)return;var me=asMe(w);
+        if(me.role!=='admin')return finishLogin(me,true);
+        return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(a){if(a.data&&a.data.currentLevel==='aal2')return finishLogin(me,true)})})})}
+  function finishLogin(me,quiet){ME=me;try{sessionStorage.setItem('pnAlive','1')}catch(e){}
+    return enterStaff().then(function(){if(!quiet||location.hash==='#staff')showStaff();if(!quiet)flash('Bentornata, '+me.name);if(pwRecovery)openPw()})}
+  function slgErr(id,t){var er=F(id);er.textContent=t;er.hidden=!t}
+  function dbLogin(){var em=F('slg-email').value.trim().toLowerCase(),pw=F('slg-pw').value;
+    if(!em||!pw){slgErr('slgErr','Inserisci email e password.');return}
+    slgErr('slgErr','');var btn=F('slgForm').querySelector('button[type="submit"]');btn.disabled=true;
+    Promise.resolve(dbReady).then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
+      if(r.error)throw {u:'Email o password non corretti.'};
+      try{if(F('slg-rem').checked)localStorage.removeItem('pnNoRem');else localStorage.setItem('pnNoRem','1')}catch(e){}
+      return rpc('whoami',{}).then(function(w){if(!w){sb.auth.signOut();throw {u:'Questo account non è abilitato all’area staff. Chiedi all’amministratore.'}}
+        var me=asMe(w);F('slg-pw').value='';if(me.role!=='admin')return finishLogin(me);pendingU=me;return startMfa()})
+    }).catch(function(e){slgErr('slgErr',e&&e.u?e.u:'Accesso non riuscito: controlla la connessione e riprova.')}).then(function(){btn.disabled=false})}
+  function startMfa(){return sb.auth.mfa.listFactors().then(function(r){var all=(r.data&&r.data.all)||[],ok=all.find(function(f){return f.factor_type==='totp'&&f.status==='verified'});
+      F('slgForm').hidden=true;F('slgMfa').hidden=false;slgErr('slgMfaErr','');var box=F('slgQr');
+      if(ok){mfaF=ok.id;box.hidden=true;F('slgMfaTxt').textContent='Inserisci il codice a 6 cifre dell’app di autenticazione sul tuo telefono.';setTimeout(function(){F('slg-code').focus()},50);return}
+      return Promise.all(all.filter(function(f){return f.status!=='verified'}).map(function(f){return sb.auth.mfa.unenroll({factorId:f.id})})).then(function(){
+        return sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Porta Neola '+new Date().toISOString().slice(0,16)})}).then(function(e){if(e.error)throw e.error;mfaF=e.data.id;
+        F('slgMfaTxt').innerHTML='<b>Primo accesso da amministratore:</b> attiva la verifica in due passaggi. Inquadra il QR con Google Authenticator, Authy o il portachiavi dell’iPhone, poi scrivi il codice di 6 cifre che compare.';
+        box.innerHTML='<img src="'+e.data.totp.qr_code+'" alt="QR per la verifica in due passaggi"><small>Non riesci a inquadrarlo? Inserisci a mano questa chiave: <code>'+esc(e.data.totp.secret)+'</code></small>';box.hidden=false;setTimeout(function(){F('slg-code').focus()},50)})})}
+  function dbMfa(){var c=F('slg-code').value.trim();if(!/^\d{6}$/.test(c)){slgErr('slgMfaErr','Il codice è di 6 cifre.');return}
+    sb.auth.mfa.challengeAndVerify({factorId:mfaF,code:c}).then(function(r){if(r.error){slgErr('slgMfaErr','Codice non valido o scaduto: riprova con quello nuovo.');return}
+      F('slg-code').value='';F('slgQr').hidden=true;return finishLogin(pendingU)})}
+  function dbForgot(){var em=F('slg-email').value.trim();if(!em){slgErr('slgErr','Scrivi prima la tua email, poi clicca qui.');F('slg-email').focus();return}slgErr('slgErr','');
+    Promise.resolve(dbReady).then(function(){return sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname+'#staff'})}).then(function(){var ok=F('slgSent');ok.textContent='Se '+em+' è un account dello staff, ti abbiamo inviato un’email con il link per scegliere una nuova password. Se non arriva, chiedi all’amministratore.';ok.hidden=false})}
+  function dbOut(){clearInterval(polling);flush().then(function(){return sb.auth.signOut()}).then(function(){try{sessionStorage.removeItem('pnAlive')}catch(e){}location.hash='';location.reload()})}
+  // cambio password
+  function openPw(){var f=F('pwForm');if(!f)return;f.hidden=false;F('pw-new').focus()}
+  function savePw(){var p1=F('pw-new').value,p2=F('pw-new2').value,er=F('pwErr');
+    if(p1.length<8){er.textContent='Almeno 8 caratteri.';er.hidden=false;return}if(p1!==p2){er.textContent='Le due password non coincidono.';er.hidden=false;return}
+    sb.auth.updateUser({password:p1}).then(function(r){if(r.error){er.textContent='Non è stato possibile cambiarla: esci, rientra e riprova.';er.hidden=false;return}
+      er.hidden=true;F('pwForm').hidden=true;F('pw-new').value='';F('pw-new2').value='';pwRecovery=false;flash('Password aggiornata')})}
+  // account staff (solo amministratore)
+  function tmpPw(){var a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',s='';var r=new Uint32Array(12);crypto.getRandomValues(r);for(var i=0;i<12;i++)s+=a[r[i]%a.length];return s}
+  function dbInvite(n,em,role){var er=F('accErr'),pw=tmpPw();
+    sb.from('staff').insert({email:em,name:n,role:role,status:'invited'}).then(function(r){if(r.error)throw r.error;
+      var c2=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'pn-tmp'}});
+      return c2.auth.signUp({email:em,password:pw}).then(function(s){var exists=s.error&&/registered|exists/i.test(s.error.message||'');if(s.error&&!exists)throw s.error;
+        U.push({id:em,name:n,email:em,role:role,status:'invited',mfa:role==='admin'});renderAcc();
+        er.className='slg-ok';er.innerHTML=exists?'<b>'+esc(n)+'</b> aveva già un accesso: ora può entrare nell’area staff con la sua password.':'Account creato per <b>'+esc(n)+'</b>. Password provvisoria: <code style="font-size:1.05em;user-select:all">'+pw+'</code><br>Comunicala a voce o su WhatsApp: al primo accesso potrà cambiarla dal pulsante “Password”.';er.hidden=false})
+    }).catch(function(e){er.className='slg-err';er.textContent=/duplicate|unique/i.test(e.message||'')?'Questa email ha già un account.':'Non è stato possibile creare l’account: '+(e.message||'errore');er.hidden=false})}
+  function dbStaffUpd(u,patch,msg){sb.from('staff').update(patch).eq('email',u.email).then(function(r){if(r.error){flash('Modifica non salvata');loadStaff().then(renderAcc);return}Object.assign(u,patch,{mfa:(patch.role||u.role)==='admin'});renderAcc();if(msg)flash(msg)})}
+  function dbStaffDel(u){sb.from('staff').delete().eq('email',u.email).then(function(r){if(r.error){flash('Account non eliminato');return}U=U.filter(function(x){return x!==u});renderAcc();flash('Account eliminato')})}
+  function dbBoot(){if(!DBON)return;
+    var n=document.querySelector('#staffLogin .slg-note');if(n)n.hidden=true;
+    var mf=F('slgMfa'),p=mf.querySelector('.slg-txt');if(p)p.id='slgMfaTxt';var q=document.createElement('div');q.id='slgQr';q.className='slg-qr';q.hidden=true;mf.insertBefore(q,p.nextSibling);
+    var me=F('meBar');var pf=document.createElement('form');pf.id='pwForm';pf.className='pw-form';pf.hidden=true;pf.setAttribute('novalidate','');
+    pf.innerHTML='<b>Nuova password</b><input id="pw-new" type="password" autocomplete="new-password" placeholder="Almeno 8 caratteri"><input id="pw-new2" type="password" autocomplete="new-password" placeholder="Ripeti la password"><p class="slg-err" id="pwErr" hidden></p><div><button class="btn red sm" type="submit">Salva</button> <button class="btn ghost-d sm" type="button" id="pwCancel">Annulla</button></div>';
+    me.parentNode.insertBefore(pf,me.nextSibling);
+    pf.addEventListener('submit',function(e){e.preventDefault();savePw()});F('pwCancel').addEventListener('click',function(){pf.hidden=true});
+    var cs=document.createElement('style');cs.textContent='.slg-qr{display:grid;justify-items:center;gap:10px;margin:6px 0 14px}.slg-qr img{width:190px;height:190px;background:#fff;padding:8px;border-radius:10px}.slg-qr small{font-size:.8rem;text-align:center;opacity:.8;word-break:break-all}'+
+      '.pw-form{display:grid;gap:8px;max-width:340px;margin:0 0 18px auto;padding:16px;border-radius:12px;background:rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.08)}.pw-form input{padding:10px 12px;border-radius:8px;border:1px solid rgba(0,0,0,.2);font:inherit}'+
+      '.db-st{font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:99px;background:#E7F5EC;color:#1F7A44}.db-st.err{background:#FDE8E8;color:#B42318}.slg-ok code{background:#fff;padding:2px 6px;border-radius:6px}';
+    document.head.appendChild(cs);
+    dbStart()}
+
   fillNt();
 
   renderQuote();renderGallery();renderInstr();renderZA();
@@ -4076,6 +4240,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   defaults();
 
   refresh();updateLD();
+  if(DBON){dbBoot();F('f-cf').addEventListener('input',pubPre);F('f-gift').addEventListener('input',pubGift)}
   if(location.hash==='#staff')showStaff();
 })();
 </script>
