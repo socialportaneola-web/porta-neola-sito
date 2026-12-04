@@ -3005,7 +3005,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     F('accList').innerHTML=U.map(function(u){var me=ME&&u.id===ME.id,st=u.status==='invited'?['invited','Invito inviato']:u.status==='off'?['off','Disattivato']:['active','Attivo'];
       return '<div class="acc-row"><div class="who"><b>'+esc(u.name)+(me?' (tu)':'')+'</b><span>'+esc(u.email)+(u.mfa&&u.role==='admin'?' · verifica in due passaggi':'')+'</span></div><div class="acts"><span class="acc-st '+st[0]+'">'+st[1]+'</span>'+
         '<select data-arole="'+u.id+'" aria-label="Ruolo di '+esc(u.name)+'"'+(me?' disabled':'')+'><option value="seg"'+(u.role==='seg'?' selected':'')+'>Segreteria</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>Amministratore</option></select>'+
-        (u.status==='invited'?'<button class="mini-btn" type="button" data-ainv="'+u.id+'">Reinvia invito</button>':'')+
+        (DBON?(me?'':'<button class="mini-btn" type="button" data-apw="'+u.id+'">Nuova password</button>'):(u.status==='invited'?'<button class="mini-btn" type="button" data-ainv="'+u.id+'">Reinvia invito</button>':''))+
         (me?'':'<button class="mini-btn" type="button" data-aoff="'+u.id+'">'+(u.status==='off'?'Riattiva':'Disattiva')+'</button><button class="mini-btn del" type="button" data-adel="'+u.id+'">Elimina</button>')+'</div></div>'}).join('')}
   staff.querySelector('.seg').addEventListener('click',function(e){var b=e.target.closest('[data-view]');if(!b)return;viewAcc.hidden=b.dataset.view!=='acc';renderAcc()});
   F('accForm').addEventListener('submit',function(e){e.preventDefault();var n=F('ac-name').value.trim(),em=F('ac-email').value.trim().toLowerCase(),er=F('accErr');
@@ -3015,6 +3015,9 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   viewAcc.addEventListener('change',function(e){var t=e.target;if(!t.dataset.arole)return;var u=U.find(function(x){return x.id===t.dataset.arole});
     if(u.role==='admin'&&t.value!=='admin'&&admins()<=1){t.value='admin';flash('Serve almeno un amministratore');return}if(DBON){dbStaffUpd(u,{role:t.value},'Ruolo aggiornato');return}u.role=t.value;u.mfa=u.role==='admin';renderAcc();flash('Ruolo aggiornato')});
   viewAcc.addEventListener('click',function(e){var t=e.target;
+    if(t.dataset.apw){var up=U.find(function(x){return x.id===t.dataset.apw});if(!up)return;
+      if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro?';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Nuova password'}},3000);return}
+      dbResetPw(up);return}
     if(t.dataset.ainv){flash(DBON?'Se ha perso la password, reimpostala da Supabase → Authentication → Users':'Invito inviato di nuovo');return}
     if(t.dataset.aoff){var u=U.find(function(x){return x.id===t.dataset.aoff});if(u.status!=='off'&&u.role==='admin'&&admins()<=1){flash('Serve almeno un amministratore');return}if(DBON){var ns2=u.status==='off'?'active':'off';dbStaffUpd(u,{status:ns2},ns2==='off'?'Account disattivato':'Account riattivato');return}u.status=u.status==='off'?'active':'off';renderAcc();flash(u.status==='off'?'Account disattivato':'Account riattivato');return}
     if(t.dataset.adel){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro?';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Elimina'}},3000);return}
@@ -4267,6 +4270,10 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         U.push({id:em,name:n,email:em,role:role,status:'invited',mfa:role==='admin'});renderAcc();
         er.className='slg-ok';er.innerHTML=exists?'<b>'+esc(n)+'</b> aveva già un accesso: ora può entrare nell’area staff con la sua password.':'Account creato per <b>'+esc(n)+'</b>. Password provvisoria: <code style="font-size:1.05em;user-select:all">'+pw+'</code><br>Comunicala a voce o su WhatsApp: al primo accesso potrà cambiarla dal pulsante “Password”.';er.hidden=false})
     }).catch(function(e){er.className='slg-err';er.textContent=/duplicate|unique/i.test(e.message||'')?'Questa email ha già un account.':'Non è stato possibile creare l’account: '+(e.message||'errore');er.hidden=false})}
+  function dbResetPw(u){var er=F('accErr'),pw=tmpPw();
+    rpc('admin_set_password',{p_email:u.email,p_password:pw}).then(function(ok){if(!ok)throw new Error('account non trovato: deve prima aver ricevuto l’invito');
+      er.className='slg-ok';er.innerHTML='Nuova password provvisoria per <b>'+esc(u.name)+'</b>: <code style="font-size:1.05em;user-select:all">'+pw+'</code><br>Comunicala a voce o su WhatsApp: entrando potrà cambiarla dal pulsante “Password”. Quella vecchia non funziona più.';er.hidden=false;renderAcc();er.scrollIntoView({block:'nearest'})
+    }).catch(function(e){er.className='slg-err';er.textContent='Password non cambiata: '+(/NON_AUTORIZZATO/.test(e.message||'')?'serve l’accesso da amministratore.':(e.message||'errore'));er.hidden=false})}
   function dbStaffUpd(u,patch,msg){sb.from('staff').update(patch).eq('email',u.email).then(function(r){if(r.error){flash('Modifica non salvata');loadStaff().then(renderAcc);return}Object.assign(u,patch,{mfa:(patch.role||u.role)==='admin'});renderAcc();if(msg)flash(msg)})}
   function dbStaffDel(u){sb.from('staff').delete().eq('email',u.email).then(function(r){if(r.error){flash('Account non eliminato');return}U=U.filter(function(x){return x!==u});renderAcc();flash('Account eliminato')})}
   function dbBoot(){if(!DBON)return;

@@ -344,3 +344,17 @@ revoke execute on function public.cron_reminders() from public, anon, authentica
 
 select cron.unschedule('promemoria-corsi') where exists (select 1 from cron.job where jobname = 'promemoria-corsi');
 select cron.schedule('promemoria-corsi', '0 * * * *', 'select public.cron_reminders()');
+-- l'amministratore può dare una nuova password provvisoria a un account dello staff
+create extension if not exists pgcrypto with schema extensions;
+create or replace function public.admin_set_password(p_email text, p_password text) returns boolean
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not public.is_admin() then raise exception 'NON_AUTORIZZATO'; end if;
+  if length(coalesce(p_password, '')) < 8 then raise exception 'PASSWORD_CORTA'; end if;
+  if not exists (select 1 from public.staff where email = lower(p_email)) then raise exception 'NON_STAFF'; end if;
+  update auth.users set encrypted_password = extensions.crypt(p_password, extensions.gen_salt('bf')), updated_at = now()
+  where lower(email) = lower(p_email);
+  return found;
+end $$;
+revoke execute on function public.admin_set_password(text, text) from public, anon;
+grant execute on function public.admin_set_password(text, text) to authenticated;
