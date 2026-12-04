@@ -4,6 +4,8 @@
 //   RESEND_API_KEY     (segreta) chiave "re_…" di resend.com
 //   MAIL_FROM          mittente, es. "Porta Neola <info@aspnroma.com>" (senza dominio verificato: "Porta Neola <onboarding@resend.dev>")
 //   MAIL_TEST_TO       durante la prova tutte le email vanno solo qui. Toglierla per il sito ufficiale.
+//   GMAIL_USER / GMAIL_APP_PASSWORD (segreta): se presenti le email partono dalla Gmail del club (SMTP) invece che da Resend
+//   MAIL_FROM_NAME     nome del mittente (predefinito "Campo di Tiro Porta Neola")
 //   MAIL_CRON_SECRET   (segreta) uguale al valore 'cron_secret' della tabella app_config: autorizza i promemoria automatici
 //
 // Richieste accettate:
@@ -12,6 +14,8 @@
 //  {cron, items}        promemoria del giorno prima, inviati dal database alle 9:00
 //  {staff:true, to, subject, text, attachments?}  messaggio della segreteria, con eventuale PDF (serve l'accesso staff)
 //  {test:true}          email di prova (serve l'accesso staff)
+
+import { connect } from 'cloudflare:sockets';
 
 const SB_URL = 'https://exumwpbdamnlakgjzlhv.supabase.co';
 const SB_KEY = 'sb_publishable_WyuctP1-Vq4AXVbwU0U0zw_Um54c2Je';
@@ -47,6 +51,10 @@ async function send(env, to, subject, html, replyTo, attachments) {
   const list = String(to).split(',').map(s => s.trim()).filter(Boolean);
   let rcpt = list, subj = String(subject || 'Porta Neola').slice(0, 200);
   if (env.MAIL_TEST_TO) { subj = `[PROVA → ${list.join(', ')}] ${subj}`; rcpt = [env.MAIL_TEST_TO]; }
+  if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD) {
+    return smtpSend({ user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD, name: env.MAIL_FROM_NAME || 'Campo di Tiro Porta Neola',
+      to: rcpt, replyTo: replyTo || env.MAIL_REPLY_TO || env.GMAIL_USER, subject: subj, html: clean(html), attachments: attachments || [] });
+  }
   const body = { from: env.MAIL_FROM || 'Porta Neola <onboarding@resend.dev>', to: rcpt, subject: subj, html: clean(html) };
   body.reply_to = replyTo || env.MAIL_REPLY_TO || 'info@aspnroma.com';
   if (attachments && attachments.length) body.attachments = attachments;
@@ -56,6 +64,49 @@ async function send(env, to, subject, html, replyTo, attachments) {
   const out = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error('Resend: ' + (out.message || r.status));
   return out.id;
+}
+
+// ---------- invio tramite Gmail (SMTP su porta 465, TLS) ----------
+const enc = new TextEncoder(), dec = new TextDecoder();
+function b64(str) { const b = typeof str === 'string' ? enc.encode(str) : str; let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+const wrap76 = s => s.replace(/.{1,76}/g, '$&\r\n');
+const hdr = t => /^[\x20-\x7e]*$/.test(t) ? t : '=?UTF-8?B?' + b64(t) + '?=';
+function mime({ user, name, to, replyTo, subject, html, attachments }) {
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2), B1 = 'pn-mix-' + id, dom = user.split('@')[1] || 'localhost';
+  const head = ['From: ' + hdr(name) + ' <' + user + '>', 'To: ' + to.join(', '), 'Reply-To: ' + replyTo, 'Subject: ' + hdr(subject),
+    'Date: ' + new Date().toUTCString().replace('GMT', '+0000'), 'Message-ID: <' + id + '@' + dom + '>', 'MIME-Version: 1.0'];
+  const htmlPart = 'Content-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n' + wrap76(b64(html));
+  if (!attachments.length) return head.join('\r\n') + '\r\n' + htmlPart;
+  let out = head.join('\r\n') + '\r\nContent-Type: multipart/mixed; boundary="' + B1 + '"\r\n\r\n--' + B1 + '\r\n' + htmlPart;
+  for (const a of attachments) out += '\r\n--' + B1 + '\r\nContent-Type: application/pdf; name="' + a.filename + '"\r\nContent-Disposition: attachment; filename="' + a.filename + '"\r\nContent-Transfer-Encoding: base64\r\n\r\n' + wrap76(a.content.replace(/\s+/g, ''));
+  return out + '\r\n--' + B1 + '--\r\n';
+}
+async function smtpSend(m, opts = {}) {
+  const sock = (opts.connect || connect)({ hostname: opts.host || 'smtp.gmail.com', port: opts.port || 465 }, { secureTransport: opts.tls === false ? 'off' : 'on' });
+  const w = sock.writable.getWriter(), r = sock.readable.getReader();
+  let buf = '';
+  async function resp() {
+    for (;;) {
+      const lines = buf.split('\r\n');
+      if (lines.length > 1) { const done = lines.slice(0, -1), last = done[done.length - 1]; if (/^\d{3} /.test(last)) { buf = lines[lines.length - 1]; return { code: +last.slice(0, 3), text: done.join(' ') }; } }
+      const { value, done } = await r.read(); if (done) throw new Error('SMTP: connessione chiusa');
+      buf += dec.decode(value, { stream: true });
+    }
+  }
+  async function cmd(line, ok) { if (line != null) await w.write(enc.encode(line + '\r\n')); const x = await resp(); if (!ok.includes(x.code)) throw new Error('Gmail ' + x.code + ': ' + x.text.slice(0, 160)); return x; }
+  try {
+    await cmd(null, [220]);
+    await cmd('EHLO porta-neola-sito.pages.dev', [250]);
+    try { await cmd('AUTH PLAIN ' + b64('\0' + m.user + '\0' + m.pass.replace(/\s+/g, '')), [235]); } catch (e) { throw new Error('Gmail non accetta l’accesso: controlla GMAIL_USER e la password per le app (' + e.message + ')'); }
+    await cmd('MAIL FROM:<' + m.user + '>', [250]);
+    for (const t of m.to) await cmd('RCPT TO:<' + t + '>', [250, 251]);
+    await cmd('DATA', [354]);
+    const body = mime(m).replace(/\r\n\./g, '\r\n..');
+    await w.write(enc.encode(body + '\r\n.\r\n'));
+    await cmd(null, [250]);
+    try { await cmd('QUIT', [221]); } catch (e) { /* ok */ }
+    return 'gmail';
+  } finally { try { sock.close(); } catch (e) { /* ok */ } }
 }
 
 // ---------- modelli delle email ai clienti (stessa grafica del sito) ----------
