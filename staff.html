@@ -3219,7 +3219,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       var p=t.dataset.rm.split('|'),id=p[0],k=+p[1];
       if(taken(id,k))return;
       var label=dt(C[id].s[k][0]);
-      C[id].s.splice(k,1);B.forEach(function(b){if(b.c===id&&b.i>k)b.i--});
+      C[id].s.splice(k,1);B.forEach(function(b){if(b.c===id&&b.i>k)b.i--});W=W.filter(function(w){return !(w.c===id&&w.i===k)});W.forEach(function(w){if(w.c===id&&w.i>k)w.i--});
       refresh();renderCal();flash('Data eliminata: '+label);
     }
   });
