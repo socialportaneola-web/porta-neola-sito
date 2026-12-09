@@ -4610,36 +4610,47 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 </style>
 <script>
 (function(){
-  var STAFF=false,KEY='pn-inst-no',DAYS=7,ev=null,box=null;
+  var STAFF=false,DAYS={staff:7,pub:30},ev=null,box=null,boxWho=null,pubT=null;
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),mobile=ios||/Android/.test(ua);
   function installed(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
-  function snoozed(){try{return Date.now()-(+localStorage.getItem(KEY)||0)<DAYS*864e5}catch(e){return false}}
-  function snooze(){try{localStorage.setItem(KEY,Date.now())}catch(e){}}
-  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  function key(w){return 'pn-inst-no-'+w}
+  function snoozed(w){try{return Date.now()-(+localStorage.getItem(key(w))||0)<DAYS[w]*864e5}catch(e){return false}}
+  function snooze(w){try{localStorage.setItem(key(w),Date.now())}catch(e){}}
   var share='<svg class="sh" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
-  function hide(){document.body.style.paddingBottom='';if(box){box.classList.remove('on');var b=box;box=null;setTimeout(function(){b.remove()},400)}}
-  function cookieUp(){var c=document.getElementById('cookie');return !!(c&&!c.hidden&&c.getClientRects().length)}
-  function show(mode){
-    if(box||installed()||snoozed())return;
-    if(cookieUp()){setTimeout(function(){show(mode)},1000);return}
-    box=document.createElement('div');box.id='pnInst';box.setAttribute('role','dialog');box.setAttribute('aria-label','Installa l’app');
-    var txt,act;
-    if(mode==='prompt'){txt='Aggiungila alla schermata Home: si apre con un tocco, a schermo intero.';act='<button class="go" type="button" data-i="go">Installa</button>'}
-    else if(mode==='ios'){txt='Tocca '+share+' <b style="display:inline">Condividi</b>, poi <b style="display:inline">Aggiungi alla schermata Home</b>.';act=''}
-    else {txt='Apri la versione staff e aggiungila alla schermata Home.';act='<a class="go" href="/staff.html#staff">Apri PN Staff</a>'}
-    box.innerHTML='<img src="/icons/'+'staff-192'+'.png" alt=""><div style="flex:1"><b>Installa l’app PN Staff</b><p>'+txt+'</p><div class="r">'+act+'<button class="no" type="button" data-i="no">'+(mode==='ios'?'Ho capito':'Non ora')+'</button></div></div>';
-    document.body.appendChild(box);requestAnimationFrame(function(){requestAnimationFrame(function(){if(box){box.classList.add('on');document.body.style.paddingBottom=(box.offsetHeight+24)+'px'}})});
-    box.addEventListener('click',function(e){var t=e.target.closest('[data-i]');if(!t)return;
-      if(t.dataset.i==='go'&&ev){ev.prompt();ev.userChoice.then(function(c){if(c.outcome!=='accepted')snooze()});ev=null;hide()}
-      else if(t.dataset.i==='no'){snooze();hide()}});
-  }
+  function hide(){document.body.style.paddingBottom='';if(box){box.classList.remove('on');var b=box;box=null;boxWho=null;setTimeout(function(){b.remove()},400)}}
+  function busy(){var c=document.getElementById('cookie');return !!(c&&!c.hidden&&c.getClientRects().length)||!!document.querySelector('dialog[open]')}
   function inStaff(){return STAFF||/^#staff/.test(location.hash)}
-  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(STAFF)setTimeout(function(){show('prompt')},1500)});
-  addEventListener('appinstalled',function(){snooze();hide()});
-  function check(){if(installed()||snoozed())return;
-    if(STAFF){if(ios)show('ios');return}
-    if(inStaff()&&(ios||/Android/.test(ua)))show('link')}
+  function show(who,mode){
+    if(installed()||snoozed(who))return;
+    if(box){if(boxWho===who)return;hide()}
+    if(busy()){setTimeout(function(){if((who==='staff')===inStaff())show(who,mode)},1500);return}
+    var staff=who==='staff',txt,act='';
+    if(mode==='prompt')txt=staff?'Aggiungila alla schermata Home: si apre con un tocco, a schermo intero.':'Corsi, date ed eventi del campo sempre a portata di mano, con un tocco.';
+    if(mode==='prompt')act='<button class="go" type="button" data-i="go">Installa</button>';
+    else if(mode==='ios')txt=(staff?'':'Corsi, date ed eventi sempre a portata di mano. ')+'Tocca '+share+' <b style="display:inline">Condividi</b>, poi <b style="display:inline">Aggiungi alla schermata Home</b>.';
+    else {txt='Apri la versione staff e aggiungila alla schermata Home.';act='<a class="go" href="/staff.html#staff">Apri PN Staff</a>'}
+    box=document.createElement('div');boxWho=who;box.id='pnInst';box.setAttribute('role','dialog');box.setAttribute('aria-label','Installa l’app');
+    box.innerHTML='<img src="/icons/'+(staff?'staff-192':'icon-192')+'.png" alt=""><div style="flex:1"><b>Installa l’app '+(staff?'PN Staff':'Porta Neola')+'</b><p>'+txt+'</p><div class="r">'+act+'<button class="no" type="button" data-i="no">'+(mode==='ios'?'Ho capito':'Non ora')+'</button></div></div>';
+    document.body.appendChild(box);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){if(box){box.classList.add('on');document.body.style.paddingBottom=(box.offsetHeight+24)+'px'}})});
+    box.addEventListener('click',function(e){var t=e.target.closest('[data-i]');if(!t)return;
+      if(t.dataset.i==='go'&&ev){ev.prompt();ev.userChoice.then(function(c){if(c.outcome!=='accepted')snooze(who)});ev=null;hide()}
+      else if(t.dataset.i==='no'){snooze(who);hide()}});
+  }
+  function check(){
+    if(installed())return;
+    if(inStaff()){clearTimeout(pubT);
+      if(STAFF){if(ev)show('staff','prompt');else if(ios)show('staff','ios')}
+      else if(mobile)show('staff','link');
+      return}
+    if(boxWho==='staff')hide();
+    if(!mobile||snoozed('pub'))return;
+    clearTimeout(pubT);pubT=setTimeout(function(){if(!inStaff()){if(ev)show('pub','prompt');else if(ios)show('pub','ios')}},8000);
+  }
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;check()});
+  addEventListener('appinstalled',function(){snooze(STAFF?'staff':'pub');hide()});
   addEventListener('load',function(){setTimeout(check,1500)});
-  addEventListener('hashchange',function(){if(inStaff())setTimeout(check,800);else hide()});
+  addEventListener('hashchange',function(){setTimeout(check,800)});
 })();
 </script>
 </body>
