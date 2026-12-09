@@ -4596,5 +4596,51 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   })();
 })();
 </script>
+<style>
+#pnInst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;max-width:460px;margin:0 auto;background:#0B1628;color:#fff;border-radius:18px;padding:14px 14px 14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:flex;gap:12px;align-items:flex-start;font:15px/1.4 system-ui,-apple-system,sans-serif;transform:translateY(140%);transition:transform .35s ease}
+#pnInst.on{transform:none}
+#pnInst img{width:44px;height:44px;border-radius:11px;flex:none}
+#pnInst b{display:block;font-size:15.5px;margin-bottom:2px}
+#pnInst p{margin:0;color:rgba(255,255,255,.8);font-size:13.5px}
+#pnInst .r{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#pnInst button,#pnInst a.go{border:0;border-radius:999px;padding:8px 16px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+#pnInst .go{background:#C8102E;color:#fff}
+#pnInst .no{background:rgba(255,255,255,.12);color:#fff}
+#pnInst .sh{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin:0 2px}
+</style>
+<script>
+(function(){
+  var STAFF=true,KEY='pn-inst-no',DAYS=7,ev=null,box=null;
+  function installed(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+  function snoozed(){try{return Date.now()-(+localStorage.getItem(KEY)||0)<DAYS*864e5}catch(e){return false}}
+  function snooze(){try{localStorage.setItem(KEY,Date.now())}catch(e){}}
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  var share='<svg class="sh" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  function hide(){document.body.style.paddingBottom='';if(box){box.classList.remove('on');var b=box;box=null;setTimeout(function(){b.remove()},400)}}
+  function cookieUp(){var c=document.getElementById('cookie');return !!(c&&!c.hidden&&c.getClientRects().length)}
+  function show(mode){
+    if(box||installed()||snoozed())return;
+    if(cookieUp()){setTimeout(function(){show(mode)},1000);return}
+    box=document.createElement('div');box.id='pnInst';box.setAttribute('role','dialog');box.setAttribute('aria-label','Installa l’app');
+    var txt,act;
+    if(mode==='prompt'){txt='Aggiungila alla schermata Home: si apre con un tocco, a schermo intero.';act='<button class="go" type="button" data-i="go">Installa</button>'}
+    else if(mode==='ios'){txt='Tocca '+share+' <b style="display:inline">Condividi</b>, poi <b style="display:inline">Aggiungi alla schermata Home</b>.';act=''}
+    else {txt='Apri la versione staff e aggiungila alla schermata Home.';act='<a class="go" href="/staff.html#staff">Apri PN Staff</a>'}
+    box.innerHTML='<img src="/icons/'+'staff-192'+'.png" alt=""><div style="flex:1"><b>Installa l’app PN Staff</b><p>'+txt+'</p><div class="r">'+act+'<button class="no" type="button" data-i="no">'+(mode==='ios'?'Ho capito':'Non ora')+'</button></div></div>';
+    document.body.appendChild(box);requestAnimationFrame(function(){requestAnimationFrame(function(){if(box){box.classList.add('on');document.body.style.paddingBottom=(box.offsetHeight+24)+'px'}})});
+    box.addEventListener('click',function(e){var t=e.target.closest('[data-i]');if(!t)return;
+      if(t.dataset.i==='go'&&ev){ev.prompt();ev.userChoice.then(function(c){if(c.outcome!=='accepted')snooze()});ev=null;hide()}
+      else if(t.dataset.i==='no'){snooze();hide()}});
+  }
+  function inStaff(){return STAFF||/^#staff/.test(location.hash)}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(STAFF)setTimeout(function(){show('prompt')},1500)});
+  addEventListener('appinstalled',function(){snooze();hide()});
+  function check(){if(installed()||snoozed())return;
+    if(STAFF){if(ios)show('ios');return}
+    if(inStaff()&&(ios||/Android/.test(ua)))show('link')}
+  addEventListener('load',function(){setTimeout(check,1500)});
+  addEventListener('hashchange',function(){if(inStaff())setTimeout(check,800);else hide()});
+})();
+</script>
 </body>
 </html>

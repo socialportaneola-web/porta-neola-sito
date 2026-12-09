@@ -11,7 +11,10 @@ def page(manifest, theme, apple, title):
             '<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
             f'<meta name="apple-mobile-web-app-title" content="{title}">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n'
             "<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})</script>")
-    return src.replace('<head>', tags, 1)
+    out = src.replace('<head>', tags, 1)
+    snip = open('install.snippet.html', encoding='utf-8').read().replace('__STAFF__', 'true' if manifest.startswith('staff') else 'false')
+    i = out.rindex('</body>')
+    return out[:i] + snip + out[i:]
 open('index.html', 'w', encoding='utf-8').write(page('manifest.webmanifest', '#ffffff', 'apple-touch-icon', 'Porta Neola'))
 open('staff.html', 'w', encoding='utf-8').write(page('staff.webmanifest', '#0B1628', 'staff-apple-touch-icon', 'PN Staff'))
 print('ok')
