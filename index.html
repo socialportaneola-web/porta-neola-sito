@@ -4645,7 +4645,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       return}
     if(boxWho==='staff')hide();
     if(!mobile||snoozed('pub'))return;
-    clearTimeout(pubT);pubT=setTimeout(function(){if(!inStaff()){if(ev)show('pub','prompt');else if(ios)show('pub','ios')}},8000);
+    clearTimeout(pubT);pubT=setTimeout(function(){if(!inStaff()){if(ev)show('pub','prompt');else if(ios)show('pub','ios')}},2000);
   }
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;check()});
   addEventListener('appinstalled',function(){snooze(STAFF?'staff':'pub');hide()});
