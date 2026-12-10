@@ -1328,6 +1328,13 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 @media(max-width:700px){.zv .v-top .za-v{height:2.2rem}.zv .v-by img{display:none}.za-mini .za-home{height:2.8rem}.za-band .za-band-l{height:3.6rem}}
 
 @media (max-width:700px){.za-band{grid-template-columns:1fr;padding:22px}.za-band .za{font-size:1.9rem}}
+#appStats .tbl{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff;border-radius:12px;overflow:hidden}#appStats .tbl th,#appStats .tbl td{padding:10px 12px;border-bottom:1px solid #E3E8F0;text-align:left}#appStats .tbl th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#5A6B85;background:#F7F9FC}
+[data-app][hidden],#appInvite[hidden]{display:none!important}
+#appInvite{margin-top:18px;text-align:left;background:#0B1628;color:#fff;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+#appInvite img{width:40px;height:40px;border-radius:10px;flex:none}
+#appInvite b{display:block;margin-bottom:2px}
+#appInvite p{margin:0;font-size:.88rem;color:rgba(255,255,255,.82)}
+#appInvite .ai-go{margin-top:10px;border:0;border-radius:999px;padding:8px 16px;font-weight:600;background:#C8102E;color:#fff;cursor:pointer;display:inline-block;text-decoration:none}
 </style>
 
 </head>
@@ -1347,7 +1354,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     </nav>
     <a class="btn red" href="#corsi">Iscriviti a un corso</a>
     <details class="menu"><summary aria-label="Apri menu"><span></span></summary>
-      <nav aria-label="Sezioni"><a href="#top">Home</a><a href="#corsi">Corsi</a><a class="sub" href="#zero-alibi">Accademia Zero Alibi</a><a href="#il-campo">Il campo</a><a href="#eventi">Eventi e gare</a><a href="#soci">Diventa socio</a><span class="mh">Info utili</span><a class="sub" href="#regala">Buono regalo</a><a class="sub" href="#primavolta">Prima volta al campo</a><a class="sub" href="#allenamenti">Allenamenti IPSC e IDPA</a><a class="sub" href="#porto-armi">Porto d’armi</a><a class="sub" href="#armi-norme">Armi e norme</a><a class="sub" href="#club">Il club</a><a class="sub" href="#faq">Domande frequenti</a><a href="#orari">Orari e contatti</a></nav>
+      <nav aria-label="Sezioni"><a href="#top">Home</a><a href="#corsi">Corsi</a><a class="sub" href="#zero-alibi">Accademia Zero Alibi</a><a href="#il-campo">Il campo</a><a href="#eventi">Eventi e gare</a><a href="#soci">Diventa socio</a><span class="mh">Info utili</span><a class="sub" href="#regala">Buono regalo</a><a class="sub" href="#primavolta">Prima volta al campo</a><a class="sub" href="#allenamenti">Allenamenti IPSC e IDPA</a><a class="sub" href="#porto-armi">Porto d’armi</a><a class="sub" href="#armi-norme">Armi e norme</a><a class="sub" href="#club">Il club</a><a class="sub" href="#faq">Domande frequenti</a><a href="#orari">Orari e contatti</a><a href="#app" class="app-dl" data-app hidden>📲 Scarica l’app</a></nav>
     </details>
   </div>
 </header>
@@ -1502,6 +1509,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         <span class="code" id="doneCode"></span>
         <p id="doneText"></p>
         <div id="calBox" hidden><div class="cal-t">Aggiungi al calendario</div><div class="cal-acts"><a class="btn ghost-d sm" id="calG" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Google Calendar</a><button class="btn ghost-d sm" type="button" id="calIcs"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>iPhone / Outlook</button></div></div>
+        <div id="appInvite" hidden></div>
       </div>
     </div>
   </form>
@@ -2380,7 +2388,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       <div id="trStaff"></div>
     </div>
     <div id="viewCt" hidden>
-      <div class="ct-nav tabs" id="ctNav" role="tablist" aria-label="Contenuti"><button type="button" data-ct="orari" aria-selected="true">Orari</button><button type="button" data-ct="quote" aria-selected="false">Quote</button><button type="button" data-ct="galleria" aria-selected="false">Galleria foto</button><button type="button" data-ct="istr" aria-selected="false">Istruttori</button><button type="button" data-ct="noleggio" aria-selected="false">Noleggio armi</button><button type="button" data-ct="notifiche" aria-selected="false">Notifiche email</button></div>
+      <div class="ct-nav tabs" id="ctNav" role="tablist" aria-label="Contenuti"><button type="button" data-ct="orari" aria-selected="true">Orari</button><button type="button" data-ct="quote" aria-selected="false">Quote</button><button type="button" data-ct="galleria" aria-selected="false">Galleria foto</button><button type="button" data-ct="istr" aria-selected="false">Istruttori</button><button type="button" data-ct="noleggio" aria-selected="false">Noleggio armi</button><button type="button" data-ct="notifiche" aria-selected="false">Notifiche email</button><button type="button" data-ct="app" aria-selected="false">App</button></div>
 
       <form class="inline-form ct-pane" data-pane-ct="orari" id="hoursForm" novalidate>
         <h3>Orari di apertura</h3>
@@ -2417,6 +2425,11 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         <div class="list2" id="rentStaff"></div>
       </div>
 
+      <div class="ct-pane" data-pane-ct="app" hidden>
+        <h3>Web app Porta Neola</h3>
+        <p class="hint-s">Quante persone vedono l’invito a installare l’app sul telefono e quante la installano. Si contano solo numeri, nessun dato personale.</p>
+        <div id="appStats"><p class="hint-s">I numeri sono disponibili sul sito online.</p></div>
+      </div>
       <div class="ct-pane" data-pane-ct="notifiche" hidden>
         <form class="inline-form" id="ntForm" novalidate>
           <h3>Notifiche email allo staff</h3>
@@ -2653,7 +2666,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 <footer>
   <div class="wrap">
     <div class="f"><img src="data:image/webp;base64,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" alt=""><span>A.S.D. Porta Neola<br>Roma Shooting Club</span></div>
-    <nav aria-label="Pagine del sito" class="fmap"><a href="#corsi">Corsi</a><a href="#zero-alibi">Zero Alibi</a><a href="#regala">Buono regalo</a><a href="#faq">Domande frequenti</a><a href="#il-campo">Il campo</a><a href="#eventi">Eventi e gare</a><a href="#allenamenti">Allenamenti</a><a href="#soci">Diventa socio</a><a href="#primavolta">Prima volta</a><a href="#club">Il club</a><a href="#orari">Orari e contatti</a></nav>
+    <nav aria-label="Pagine del sito" class="fmap"><a href="#corsi">Corsi</a><a href="#zero-alibi">Zero Alibi</a><a href="#regala">Buono regalo</a><a href="#faq">Domande frequenti</a><a href="#il-campo">Il campo</a><a href="#eventi">Eventi e gare</a><a href="#allenamenti">Allenamenti</a><a href="#soci">Diventa socio</a><a href="#primavolta">Prima volta</a><a href="#club">Il club</a><a href="#orari">Orari e contatti</a><a href="#app" data-app hidden>Scarica l’app</a></nav>
     <nav aria-label="Partner"><a href="#porto-armi">Guida porto d’armi</a><a href="#armi-norme">Armi e norme</a><a href="https://www.anfp.it/convenzione-con-il-campo-di-tiro-porta-neola" target="_blank" rel="noopener">ANFP</a><a href="https://www.idpa.com/" target="_blank" rel="noopener">IDPA</a><a href="https://www.fitds.it/" target="_blank" rel="noopener">FITDS</a><a href="https://search.google.com/local/writereview?placeid=ChIJ1adw99B4LxMRgwYq55b6LVs" target="_blank" rel="noopener">Recensioni Google</a><a href="#staff" class="staff-link" id="staffLink">Area staff</a></nav>
   </div>
   <div class="wrap">
@@ -2954,10 +2967,10 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       document.getElementById('doneCode').textContent=code;
       document.getElementById('doneTitle').textContent=mode==='req'?'Richiesta inviata':'Posto prenotato';
       var lastB=B[B.length-1];if(mode!=='req')setCal(lastB);else F('calBox').hidden=true;
-      if(curGift&&mode!=='req'){document.getElementById('doneTitle').textContent='Posto confermato';document.getElementById('doneText').textContent='Il tuo buono regalo copre la quota del corso: non devi pagare nulla ora. Ti abbiamo inviato una mail con il riepilogo.'+(curRent?' Il noleggio dell’arma ('+eur(curRent.price)+') si paga al campo.':'')+' Ricordati il porto d’armi!';show(4);refresh();return}
-      if(mode==='req'){document.getElementById('doneText').textContent='Il posto è bloccato per te per 48 ore. La segreteria controlla il tuo corso basico e ti risponde via email: se la richiesta è approvata ricevi IBAN e causale per l’acconto di '+eur(c.dep)+'.';show(4);refresh();return}
+      if(curGift&&mode!=='req'){document.getElementById('doneTitle').textContent='Posto confermato';document.getElementById('doneText').textContent='Il tuo buono regalo copre la quota del corso: non devi pagare nulla ora. Ti abbiamo inviato una mail con il riepilogo.'+(curRent?' Il noleggio dell’arma ('+eur(curRent.price)+') si paga al campo.':'')+' Ricordati il porto d’armi!';show(4);refresh();if(window.PNInvite)PNInvite('done');return}
+      if(mode==='req'){document.getElementById('doneText').textContent='Il posto è bloccato per te per 48 ore. La segreteria controlla il tuo corso basico e ti risponde via email: se la richiesta è approvata ricevi IBAN e causale per l’acconto di '+eur(c.dep)+'.';show(4);refresh();if(window.PNInvite)PNInvite('done');return}
       document.getElementById('doneText').textContent='Ti abbiamo inviato una mail con IBAN, causale e riepilogo. Il posto resta bloccato per 48 ore: invia il bonifico di '+eur(c.dep)+' con il codice qui sopra in causale. Appena arriva l’accredito ti confermiamo il posto via email. Il saldo di '+eur(c.price-c.dep+(curRent?curRent.price:0))+(curRent?' (noleggio arma compreso)':'')+' si paga al campo.';
-      show(4);return;
+      show(4);if(window.PNInvite)PNInvite('done');return;
     }
     closeD(dlg);form.reset();
   });
@@ -3564,7 +3577,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   F('ctNav').addEventListener('click',function(e){var b=e.target.closest('[data-ct]');if(!b)return;
     F('ctNav').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
     viewCt.querySelectorAll('.ct-pane').forEach(function(p){p.hidden=p.dataset.paneCt!==b.dataset.ct});renderCt()});
-  function renderCt(){fillHours();fillQuote();renderGalStaff();renderInstrStaff();renderRentStaff();if(typeof fillNt==='function')renderNtLog()}
+  function renderCt(){fillHours();fillQuote();renderGalStaff();renderInstrStaff();renderRentStaff();if(typeof fillNt==='function')renderNtLog();if(window.PN_appStats)PN_appStats()}
   // --- orari
   var SN={pa:['Primavera e autunno','apr–giu · set–ott'],inv:['Inverno','nov–mar'],est:['Estate','lug–ago']};
   function fillHours(){var H=window.PN_HOURS;
@@ -4130,6 +4143,18 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     function(){if(STAFFDB){syncCourses();renderGift();segGift();segCount();renderTrStaff();renderEvStaff();renderAvStaff();renderAcc()}}].forEach(function(f){try{f()}catch(e){}})}
   function applyContent(rows){rows.forEach(function(r){var k=CKEYS[r.key];if(!k||r.data==null)return;k[1](r.data);SAVED.c[r.key]=js(k[0]());if(r.updated_at>remCur.c)remCur.c=r.updated_at})}
   function rpc(fn,args){return sb.rpc(fn,args).then(function(r){if(r.error)throw r.error;return r.data})}
+  window.PN_appStats=function(){var box=F('appStats');if(!box)return;
+    if(!STAFFDB||!sb){box.innerHTML='<p class="hint-s">I numeri sono disponibili sul sito online, dopo l’accesso.</p>';return}
+    box.innerHTML='<p class="hint-s">Carico i numeri…</p>';
+    var since=new Date(Date.now()-29*864e5).toISOString().slice(0,10);
+    sb.from('app_stats').select('day,event,n').then(function(r){
+      if(r.error){box.innerHTML='<p class="hint-s">Contatore non ancora attivo: manca il comando SQL su Supabase.</p>';return}
+      var tot={},m30={};(r.data||[]).forEach(function(x){tot[x.event]=(tot[x.event]||0)+x.n;if(x.day>=since)m30[x.event]=(m30[x.event]||0)+x.n});
+      var L=[['first_open','Installazioni (prima apertura dall’icona, anche iPhone)'],['app_open','Aperture dell’app (telefoni diversi al giorno)'],['pub_shown','Invito mostrato appena si apre il sito'],['done_shown','Invito mostrato dopo un’iscrizione'],['inapp_shown','Invito “apri nel browser” dentro Instagram o Facebook'],['link_click','Tocchi su “Scarica l’app”'],['installed','Installazioni confermate da Android o computer'],['install_click','Tocchi su “Installa” (Android)'],['pub_later','“Non ora” o “Ho capito”']];
+      box.innerHTML='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Cosa</th><th style="text-align:right">Ultimi 30 giorni</th><th style="text-align:right">Totale</th></tr></thead><tbody>'+
+        L.map(function(l){return '<tr><td>'+l[1]+'</td><td style="text-align:right"><b>'+(m30[l[0]]||0)+'</b></td><td style="text-align:right">'+(tot[l[0]]||0)+'</td></tr>'}).join('')+'</tbody></table></div>'+
+        '<p class="hint-s" style="margin-top:10px">Su iPhone l’installazione non si può contare direttamente: la contiamo alla prima apertura dall’icona sulla schermata Home.</p>'});
+  };
   var ERR={PIENO:'Posto appena esaurito: scegli un’altra data.',NOLEGGIO:'L’arma a noleggio non è più disponibile per questa data.',PREREQ:'Per questo corso serve prima superare il corso basico.',BUONO:'Il buono regalo non è valido per questo corso o è già stato usato.',
     CF:'Codice fiscale non valido.',DATI:'Mancano dei dati obbligatori.',DATA:'Questa data non è più disponibile.',CORSO:'Il corso non è più disponibile.',TURNO:'Questo turno non è più disponibile.'};
   function errMsg(e){var m=String(e&&e.message||'');var k=Object.keys(ERR).find(function(x){return m.indexOf(x)>=0});return k?ERR[k]:'Connessione non riuscita: riprova tra poco o chiamaci al 351 856 3614.'}
@@ -4606,50 +4631,88 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 #pnInst button,#pnInst a.go{border:0;border-radius:999px;padding:8px 16px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none}
 #pnInst .go{background:#C8102E;color:#fff}
 #pnInst .no{background:rgba(255,255,255,.12);color:#fff}
-#pnInst .sh{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin:0 2px}
+#pnInst .sh,#appInvite .sh{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin:0 2px}
 </style>
 <script>
 (function(){
   var STAFF=false,DAYS={staff:7,pub:30},ev=null,box=null,boxWho=null,pubT=null;
-  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),mobile=ios||/Android/.test(ua);
+  var SB='https://exumwpbdamnlakgjzlhv.supabase.co',KEY='sb_publishable_WyuctP1-Vq4AXVbwU0U0zw_Um54c2Je';
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),mobile=ios||android;
+  var inapp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|TikTok|musical_ly|Bytedance|Line\/|Snapchat|LinkedInApp/i.test(ua);
+  var inappName=/Instagram/i.test(ua)?'Instagram':/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua)?'Facebook':/TikTok|musical_ly|Bytedance/i.test(ua)?'TikTok':'questa app';
   function installed(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
-  function key(w){return 'pn-inst-no-'+w}
-  function snoozed(w){try{return Date.now()-(+localStorage.getItem(key(w))||0)<DAYS[w]*864e5}catch(e){return false}}
-  function snooze(w){try{localStorage.setItem(key(w),Date.now())}catch(e){}}
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  function snoozed(w){return Date.now()-(+ls('pn-inst-no-'+w)||0)<DAYS[w]*864e5}
+  function snooze(w){ls('pn-inst-no-'+w,Date.now())}
+  function stat(e){if(STAFF)return;try{fetch(SB+'/rest/v1/rpc/pub_stat',{method:'POST',keepalive:true,headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_event:e})}).catch(function(){})}catch(x){}}
   var share='<svg class="sh" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  var B='<b style="display:inline">',_B='</b>';
+  function chromeIntent(){return 'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end'}
+  function content(staff,mode,ctx){
+    var t,act='';
+    if(mode==='prompt'){t=staff?'Aggiungila alla schermata Home: si apre con un tocco, a schermo intero.':(ctx==='done'?'Data, orari e indicazioni per arrivare sempre a portata di mano.':'Corsi, date ed eventi del campo sempre a portata di mano, con un tocco.');act='<button class="go" type="button" data-i="go">Installa</button>'}
+    else if(mode==='ios'){t=(staff?'':(ctx==='done'?'Data, orari e indicazioni sempre a portata di mano. ':'Corsi, date ed eventi sempre a portata di mano. '))+'Tocca '+share+' '+B+'Condividi'+_B+', poi '+B+'Aggiungi alla schermata Home'+_B+'.'}
+    else if(mode==='inapp'){
+      if(android){t='Sei nel browser di '+inappName+': da qui l’app non si installa. Apri il sito in Chrome e installala da lì.';act='<a class="go" href="'+chromeIntent()+'">Apri in Chrome</a>'}
+      else t='Sei nel browser di '+inappName+': da qui l’app non si installa. Tocca '+B+'⋯'+_B+' in alto a destra, poi '+B+'Apri nel browser'+_B+' e installala da Safari.'}
+    else if(mode==='link'){t='Apri la versione staff e aggiungila alla schermata Home.';act='<a class="go" href="/staff.html#staff">Apri PN Staff</a>'}
+    else if(mode==='desk'){t='Apri questo sito dal telefono e tocca '+B+'Scarica l’app'+_B+' nel menu.'}
+    else if(mode==='done-already'){t='L’app è già installata su questo dispositivo.'}
+    return {t:t,act:act};
+  }
   function hide(){document.body.style.paddingBottom='';if(box){box.classList.remove('on');var b=box;box=null;boxWho=null;setTimeout(function(){b.remove()},400)}}
   function busy(){var c=document.getElementById('cookie');return !!(c&&!c.hidden&&c.getClientRects().length)||!!document.querySelector('dialog[open]')}
   function inStaff(){return STAFF||/^#staff/.test(location.hash)}
-  function show(who,mode){
-    if(installed()||snoozed(who))return;
-    if(box){if(boxWho===who)return;hide()}
-    if(busy()){setTimeout(function(){if((who==='staff')===inStaff())show(who,mode)},1500);return}
-    var staff=who==='staff',txt,act='';
-    if(mode==='prompt')txt=staff?'Aggiungila alla schermata Home: si apre con un tocco, a schermo intero.':'Corsi, date ed eventi del campo sempre a portata di mano, con un tocco.';
-    if(mode==='prompt')act='<button class="go" type="button" data-i="go">Installa</button>';
-    else if(mode==='ios')txt=(staff?'':'Corsi, date ed eventi sempre a portata di mano. ')+'Tocca '+share+' <b style="display:inline">Condividi</b>, poi <b style="display:inline">Aggiungi alla schermata Home</b>.';
-    else {txt='Apri la versione staff e aggiungila alla schermata Home.';act='<a class="go" href="/staff.html#staff">Apri PN Staff</a>'}
+  function doInstall(who){if(!ev)return;stat('install_click');ev.prompt();ev.userChoice.then(function(c){if(c.outcome!=='accepted')snooze(who)});ev=null}
+  function show(who,mode,force){
+    if(!force&&(installed()||snoozed(who)))return;
+    if(box){if(boxWho===who&&!force)return;hide()}
+    if(!force&&busy()){setTimeout(function(){if((who==='staff')===inStaff())show(who,mode)},1500);return}
+    var staff=who==='staff',c=content(staff,mode,'');
     box=document.createElement('div');boxWho=who;box.id='pnInst';box.setAttribute('role','dialog');box.setAttribute('aria-label','Installa l’app');
-    box.innerHTML='<img src="/icons/'+(staff?'staff-192':'icon-192')+'.png" alt=""><div style="flex:1"><b>Installa l’app '+(staff?'PN Staff':'Porta Neola')+'</b><p>'+txt+'</p><div class="r">'+act+'<button class="no" type="button" data-i="no">'+(mode==='ios'?'Ho capito':'Non ora')+'</button></div></div>';
+    var title=mode==='inapp'?'Vuoi l’app Porta Neola?':'Installa l’app '+(staff?'PN Staff':'Porta Neola');
+    box.innerHTML='<img src="/icons/'+(staff?'staff-192':'icon-192')+'.png" alt=""><div style="flex:1"><b>'+title+'</b><p>'+c.t+'</p><div class="r">'+c.act+'<button class="no" type="button" data-i="no">'+(c.act?'Non ora':'Ho capito')+'</button></div></div>';
     document.body.appendChild(box);
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(box){box.classList.add('on');document.body.style.paddingBottom=(box.offsetHeight+24)+'px'}})});
     box.addEventListener('click',function(e){var t=e.target.closest('[data-i]');if(!t)return;
-      if(t.dataset.i==='go'&&ev){ev.prompt();ev.userChoice.then(function(c){if(c.outcome!=='accepted')snooze(who)});ev=null;hide()}
-      else if(t.dataset.i==='no'){snooze(who);hide()}});
+      if(t.dataset.i==='go'){doInstall(who);hide()}
+      else if(t.dataset.i==='no'){if(!force){snooze(who);stat('pub_later')}hide()}});
+    if(!staff&&!force)stat(mode==='inapp'?'inapp_shown':'pub_shown');
   }
+  function pubMode(){if(installed())return null;if(inapp&&mobile)return 'inapp';if(ev)return 'prompt';if(ios)return 'ios';return null}
   function check(){
     if(installed())return;
     if(inStaff()){clearTimeout(pubT);
-      if(STAFF){if(ev)show('staff','prompt');else if(ios)show('staff','ios')}
+      if(STAFF){if(ev)show('staff','prompt');else if(ios&&!inapp)show('staff','ios')}
       else if(mobile)show('staff','link');
       return}
     if(boxWho==='staff')hide();
     if(!mobile||snoozed('pub'))return;
-    clearTimeout(pubT);pubT=setTimeout(function(){if(!inStaff()){if(ev)show('pub','prompt');else if(ios)show('pub','ios')}},2000);
+    clearTimeout(pubT);pubT=setTimeout(function(){if(!inStaff()){var m=pubMode();if(m)show('pub',m)}},2000);
   }
+  // invito dentro la conferma d'iscrizione
+  window.PNInvite=function(ctx){
+    if(ctx==='done'){var el=document.getElementById('appInvite');if(!el)return;var m=pubMode();
+      if(!m||STAFF){el.hidden=true;return}
+      var c=content(false,m,'done');
+      el.innerHTML='<img src="/icons/icon-192.png" alt=""><div><b>'+(m==='inapp'?'Vuoi l’app Porta Neola?':'Installa l’app Porta Neola')+'</b><p>'+c.t+'</p>'+(c.act?c.act.replace('class="go"','class="ai-go"'):'')+'</div>';
+      el.hidden=false;stat('done_shown');
+      var g=el.querySelector('[data-i="go"]');if(g)g.addEventListener('click',function(){doInstall('pub');el.hidden=true});
+      return}
+    if(ctx==='link'){stat('link_click');
+      if(installed())return show('pub','done-already',true);
+      if(inStaff()&&!STAFF&&mobile)return show('staff','link',true);
+      var m=pubMode()||'desk';if(STAFF)m=ev?'prompt':ios?'ios':'desk';
+      show(STAFF?'staff':'pub',m,true)}
+  };
+  function links(){var on=!installed();document.querySelectorAll('[data-app]').forEach(function(a){a.hidden=!on})}
+  document.addEventListener('click',function(e){var a=e.target.closest('[data-app]');if(!a)return;e.preventDefault();var d=a.closest('details');if(d)d.open=false;PNInvite('link')},true);
+  // conteggio installazioni e aperture dall'icona (anche iPhone)
+  function opens(){if(STAFF||!installed())return;if(!ls('pn-first-open')){ls('pn-first-open',Date.now());stat('first_open')}
+    var d=new Date().toISOString().slice(0,10);if(ls('pn-open-day')!==d){ls('pn-open-day',d);stat('app_open')}}
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;check()});
-  addEventListener('appinstalled',function(){snooze(STAFF?'staff':'pub');hide()});
-  addEventListener('load',function(){setTimeout(check,1500)});
+  addEventListener('appinstalled',function(){snooze(STAFF?'staff':'pub');if(!STAFF)stat('installed');hide();links()});
+  addEventListener('load',function(){links();opens();setTimeout(check,1500)});
   addEventListener('hashchange',function(){setTimeout(check,800)});
 })();
 </script>
