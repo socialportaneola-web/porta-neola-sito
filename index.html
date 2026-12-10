@@ -2429,6 +2429,22 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         <h3>Web app Porta Neola</h3>
         <p class="hint-s">Quante persone vedono l’invito a installare l’app sul telefono e quante la installano. Si contano solo numeri, nessun dato personale.</p>
         <div id="appStats"><p class="hint-s">I numeri sono disponibili sul sito online.</p></div>
+        <form class="inline-form" id="bcForm" novalidate style="margin-top:22px">
+          <h3>Invia una notifica ai clienti</h3>
+          <p class="hint-s" id="bcInfo">Arriva sul telefono di chi ha attivato le notifiche del Porta Neola. Usala per novità importanti (nuove date, gare, chiusure): poche e utili, altrimenti le disattivano.</p>
+          <div class="g4">
+            <div class="fld span2"><label for="bc-title">Titolo <i>*</i></label><input id="bc-title" required maxlength="60" placeholder="es. Nuove date del corso Basico"><span class="err"></span></div>
+            <div class="fld span2"><label for="bc-url">Quando la toccano apre</label><select id="bc-url"><option value="/">La home del sito</option><option value="/#corsi">I corsi</option><option value="/#eventi">Eventi e gare</option><option value="/#allenamenti">Allenamenti</option><option value="/#orari">Orari e contatti</option></select></div>
+            <div class="fld full"><label for="bc-body">Testo <i>*</i></label><input id="bc-body" required maxlength="180" placeholder="es. Sono aperte le iscrizioni per gennaio: posti limitati, prenota dal sito."><span class="err"></span></div>
+          </div>
+          <div class="addfoot"><p class="hint-s" id="bcMsg"></p><button class="btn red sm" type="submit" id="bcSend">Invia notifica</button></div>
+        </form>
+        <div class="inline-form" id="vapidBox" hidden style="margin-top:22px">
+          <h3>Attivazione delle notifiche (una volta sola)</h3>
+          <p class="hint-s">Per inviare notifiche servono due chiavi. Premi il pulsante: le chiavi vengono create qui nel tuo browser e non passano da nessun altro posto. Poi copiale su Cloudflare (Settings → Variables and Secrets) e rifai il deploy.</p>
+          <div class="msg-acts"><button class="btn red sm" type="button" id="vapidGen">Crea le chiavi</button></div>
+          <div id="vapidOut" hidden style="margin-top:12px"></div>
+        </div>
       </div>
       <div class="ct-pane" data-pane-ct="notifiche" hidden>
         <form class="inline-form" id="ntForm" novalidate>
@@ -2445,6 +2461,12 @@ a.za-home-l{display:inline-flex;text-decoration:none}
           </div>
           <div class="addfoot"><div class="msg-acts"><button class="btn ghost-d sm" type="button" id="ntPrevCourse">Anteprima iscrizione</button><button class="btn ghost-d sm" type="button" id="ntPrevTrain">Anteprima allenamento</button><button class="btn ghost-d sm" type="button" id="ntPrevSum">Anteprima riepilogo</button><button class="btn ghost-d sm" type="button" id="ntPrevRem">Anteprima promemoria</button><button class="btn ghost-d sm" type="button" id="ntFull">Scarica backup completo</button></div><button class="btn red sm" type="submit">Salva</button></div>
         </form>
+        <div class="inline-form" id="pushStaff">
+          <h3>Notifiche sul telefono</h3>
+          <p class="hint-s">Ricevi una notifica su questo telefono o computer quando arriva una nuova iscrizione, un buono o una prenotazione (le stesse delle email qui sopra). Va attivata su ogni dispositivo. Su iPhone funziona solo dall’app PN Staff installata.</p>
+          <div class="msg-acts"><button class="btn red sm" type="button" id="pushOn">Attiva su questo dispositivo</button><button class="btn ghost-d sm" type="button" id="pushTest" hidden>Invia una prova</button><button class="btn ghost-d sm" type="button" id="pushOff" hidden>Disattiva</button></div>
+          <p class="hint-s" id="pushMsg" style="margin-top:10px">Disponibile sul sito online.</p>
+        </div>
         <h3 style="margin:6px 0 12px">Ultime notifiche</h3>
         <p class="hint-s" style="margin-bottom:12px">Nell’anteprima le email non partono davvero: qui vedi quelle che il sito avrebbe inviato.</p>
         <div class="nt-log" id="ntLog"></div>
@@ -2967,10 +2989,10 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       document.getElementById('doneCode').textContent=code;
       document.getElementById('doneTitle').textContent=mode==='req'?'Richiesta inviata':'Posto prenotato';
       var lastB=B[B.length-1];if(mode!=='req')setCal(lastB);else F('calBox').hidden=true;
-      if(curGift&&mode!=='req'){document.getElementById('doneTitle').textContent='Posto confermato';document.getElementById('doneText').textContent='Il tuo buono regalo copre la quota del corso: non devi pagare nulla ora. Ti abbiamo inviato una mail con il riepilogo.'+(curRent?' Il noleggio dell’arma ('+eur(curRent.price)+') si paga al campo.':'')+' Ricordati il porto d’armi!';show(4);refresh();if(window.PNInvite)PNInvite('done');return}
-      if(mode==='req'){document.getElementById('doneText').textContent='Il posto è bloccato per te per 48 ore. La segreteria controlla il tuo corso basico e ti risponde via email: se la richiesta è approvata ricevi IBAN e causale per l’acconto di '+eur(c.dep)+'.';show(4);refresh();if(window.PNInvite)PNInvite('done');return}
+      if(curGift&&mode!=='req'){document.getElementById('doneTitle').textContent='Posto confermato';document.getElementById('doneText').textContent='Il tuo buono regalo copre la quota del corso: non devi pagare nulla ora. Ti abbiamo inviato una mail con il riepilogo.'+(curRent?' Il noleggio dell’arma ('+eur(curRent.price)+') si paga al campo.':'')+' Ricordati il porto d’armi!';show(4);refresh();if(window.PNInvite)PNInvite('done',code);return}
+      if(mode==='req'){document.getElementById('doneText').textContent='Il posto è bloccato per te per 48 ore. La segreteria controlla il tuo corso basico e ti risponde via email: se la richiesta è approvata ricevi IBAN e causale per l’acconto di '+eur(c.dep)+'.';show(4);refresh();if(window.PNInvite)PNInvite('done',code);return}
       document.getElementById('doneText').textContent='Ti abbiamo inviato una mail con IBAN, causale e riepilogo. Il posto resta bloccato per 48 ore: invia il bonifico di '+eur(c.dep)+' con il codice qui sopra in causale. Appena arriva l’accredito ti confermiamo il posto via email. Il saldo di '+eur(c.price-c.dep+(curRent?curRent.price:0))+(curRent?' (noleggio arma compreso)':'')+' si paga al campo.';
-      show(4);if(window.PNInvite)PNInvite('done');return;
+      show(4);if(window.PNInvite)PNInvite('done',code);return;
     }
     closeD(dlg);form.reset();
   });
@@ -3577,7 +3599,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   F('ctNav').addEventListener('click',function(e){var b=e.target.closest('[data-ct]');if(!b)return;
     F('ctNav').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
     viewCt.querySelectorAll('.ct-pane').forEach(function(p){p.hidden=p.dataset.paneCt!==b.dataset.ct});renderCt()});
-  function renderCt(){fillHours();fillQuote();renderGalStaff();renderInstrStaff();renderRentStaff();if(typeof fillNt==='function')renderNtLog();if(window.PN_appStats)PN_appStats()}
+  function renderCt(){fillHours();fillQuote();renderGalStaff();renderInstrStaff();renderRentStaff();if(typeof fillNt==='function')renderNtLog();if(window.PN_appStats)PN_appStats();if(window.PN_pushStaff)PN_pushStaff();if(window.PN_pushApp)PN_pushApp()}
   // --- orari
   var SN={pa:['Primavera e autunno','apr–giu · set–ott'],inv:['Inverno','nov–mar'],est:['Estate','lug–ago']};
   function fillHours(){var H=window.PN_HOURS;
@@ -4143,6 +4165,33 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     function(){if(STAFFDB){syncCourses();renderGift();segGift();segCount();renderTrStaff();renderEvStaff();renderAvStaff();renderAcc()}}].forEach(function(f){try{f()}catch(e){}})}
   function applyContent(rows){rows.forEach(function(r){var k=CKEYS[r.key];if(!k||r.data==null)return;k[1](r.data);SAVED.c[r.key]=js(k[0]());if(r.updated_at>remCur.c)remCur.c=r.updated_at})}
   function rpc(fn,args){return sb.rpc(fn,args).then(function(r){if(r.error)throw r.error;return r.data})}
+  function tokenP(){return sb.auth.getSession().then(function(r){return r.data&&r.data.session&&r.data.session.access_token})}
+  function postPush(o){return tokenP().then(function(t){return fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify(o)})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||'Errore '+r.status);return j})})}
+  window.PN_pushStaff=function(){var msg=F('pushMsg'),on=F('pushOn'),off=F('pushOff'),tst=F('pushTest');if(!msg)return;
+    if(!STAFFDB||!window.PNPush){on.hidden=true;msg.textContent='Disponibile sul sito online.';return}
+    var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+    PNPush.state().then(function(st){on.hidden=st!=='off';off.hidden=tst.hidden=st!=='on';
+      msg.textContent=st==='on'?'Attive su questo dispositivo ✅':st==='denied'?'Le notifiche sono bloccate per questo sito: riattivale dalle impostazioni del browser o del telefono.':st==='off-server'?'Non ancora configurate: completa l’attivazione nella sezione Contenuti → App.':st==='no'?(ios?'Su iPhone apri l’app PN Staff installata sulla schermata Home e attivale da lì.':'Questo browser non supporta le notifiche.'):'Non attive su questo dispositivo.';
+      if(st==='no'||st==='off-server')on.hidden=true})};
+  F('pushOn').addEventListener('click',function(){var b=this;b.disabled=true;F('pushMsg').textContent='Attivo…';
+    PNPush.subscribe().then(function(s){var j=PNPush.json(s);return rpc('staff_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.p256dh,p_auth:j.auth})}).then(function(){b.disabled=false;PN_pushStaff()},function(e){b.disabled=false;F('pushMsg').textContent=Notification.permission==='denied'?'Hai bloccato le notifiche: riattivale dalle impostazioni.':'Non riuscito: '+(e.message||e)})});
+  F('pushOff').addEventListener('click',function(){PNPush.sub().then(function(s){if(!s)return;var ep=s.endpoint;return s.unsubscribe().then(function(){return rpc('staff_push_unsub',{p_endpoint:ep})})}).then(PN_pushStaff,PN_pushStaff)});
+  F('pushTest').addEventListener('click',function(){var b=this;b.disabled=true;F('pushMsg').textContent='Invio…';postPush({test:true}).then(function(j){b.disabled=false;F('pushMsg').textContent=j.sent?'Notifica di prova inviata ✅ Dovrebbe arrivare tra qualche secondo.':'Nessun dispositivo raggiunto: riprova a disattivare e attivare.'},function(e){b.disabled=false;F('pushMsg').textContent=e.message})});
+  function bcInfo(){if(!STAFFDB||!sb)return;rpc('staff_push_count',{}).then(function(c){F('bcSend').textContent='Invia a '+c.news+(c.news===1?' telefono':' telefoni');F('bcSend').dataset.n=c.news},function(){F('bcSend').textContent='Invia notifica'})}
+  var bcArm=0;
+  F('bcForm').addEventListener('submit',function(e){e.preventDefault();var t=F('bc-title').value.trim(),x=F('bc-body').value.trim(),m=F('bcMsg');
+    if(!STAFFDB){m.textContent='Disponibile sul sito online.';return}
+    if(!t||!x){m.textContent='Scrivi titolo e testo.';return}
+    if(Date.now()-bcArm>5000){bcArm=Date.now();m.textContent='Premi di nuovo per confermare l’invio.';return}
+    bcArm=0;m.textContent='Invio…';postPush({broadcast:{title:t,body:x,url:F('bc-url').value}}).then(function(j){m.textContent='Inviata a '+j.sent+(j.sent===1?' telefono':' telefoni')+' ✅';F('bc-title').value='';F('bc-body').value='';bcInfo()},function(er){m.textContent=er.message})});
+  window.PN_pushApp=function(){if(!STAFFDB){F('vapidBox').hidden=true;return}bcInfo();
+    fetch('/api/push',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){F('vapidBox').hidden=!!j.ready;F('bcForm').hidden=!j.ready},function(){})};
+  F('vapidGen').addEventListener('click',function(){var out=F('vapidOut');
+    crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']).then(function(k){return Promise.all([crypto.subtle.exportKey('raw',k.publicKey),crypto.subtle.exportKey('jwk',k.privateKey)])}).then(function(r){
+      var a=new Uint8Array(r[0]),bin='';for(var i=0;i<a.length;i++)bin+=String.fromCharCode(a[i]);var pub=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      function row(n,v,sec){return '<div class="fld full" style="margin-bottom:10px"><label>'+n+(sec?' <span class="hint-s">(tipo <b>Secret</b>)</span>':' <span class="hint-s">(tipo <b>Text</b>)</span>')+'</label><div style="display:flex;gap:8px"><input readonly value="'+v+'" style="flex:1;font-family:monospace;font-size:.8rem"><button class="btn ghost-d sm" type="button" data-copy="'+v+'">Copia</button></div></div>'}
+      out.innerHTML=row('VAPID_PUBLIC_KEY',pub,false)+row('VAPID_PRIVATE_KEY',r[1].d,true)+'<p class="hint-s">La chiave privata non viene salvata da nessuna parte: copiala adesso su Cloudflare. Se chiudi la pagina prima, premi di nuovo “Crea le chiavi” e usa le nuove.</p>';out.hidden=false})});
+  F('vapidOut').addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='Copiata ✓'})});
   window.PN_appStats=function(){var box=F('appStats');if(!box)return;
     if(!STAFFDB||!sb){box.innerHTML='<p class="hint-s">I numeri sono disponibili sul sito online, dopo l’accesso.</p>';return}
     box.innerHTML='<p class="hint-s">Carico i numeri…</p>';
@@ -4635,7 +4684,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 </style>
 <script>
 (function(){
-  var STAFF=false,DAYS={staff:7,pub:30},ev=null,box=null,boxWho=null,pubT=null;
+  var STAFF=false,DAYS={staff:7,pub:30,push:30},ev=null,box=null,boxWho=null,pubT=null;
   var SB='https://exumwpbdamnlakgjzlhv.supabase.co',KEY='sb_publishable_WyuctP1-Vq4AXVbwU0U0zw_Um54c2Je';
   var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),mobile=ios||android;
   var inapp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|TikTok|musical_ly|Bytedance|Line\/|Snapchat|LinkedInApp/i.test(ua);
@@ -4645,6 +4694,18 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function snoozed(w){return Date.now()-(+ls('pn-inst-no-'+w)||0)<DAYS[w]*864e5}
   function snooze(w){ls('pn-inst-no-'+w,Date.now())}
   function stat(e){if(STAFF)return;try{fetch(SB+'/rest/v1/rpc/pub_stat',{method:'POST',keepalive:true,headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_event:e})}).catch(function(){})}catch(x){}}
+  // --- notifiche push
+  var VKEY=null;
+  function pushOk(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+  function u8(k){k=k.replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';var b=atob(k),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+  function vkey(){return VKEY?Promise.resolve(VKEY):fetch('/api/push',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.key||!j.ready)throw new Error('off');VKEY=j.key;return VKEY})}
+  function getSub(){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()})}
+  function subscribe(){return vkey().then(function(k){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription().then(function(s){return s||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k)})})})})}
+  function subJSON(s){var j=s.toJSON();return {endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth}}
+  function pubSave(s,code,news){var j=subJSON(s);return fetch(SB+'/rest/v1/rpc/pub_push_sub',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_endpoint:j.endpoint,p_p256dh:j.p256dh,p_auth:j.auth,p_code:code||null,p_news:news!==false})}).then(function(r){if(!r.ok)throw new Error('db')})}
+  window.PNPush={ok:pushOk,key:vkey,sub:getSub,subscribe:subscribe,json:subJSON,
+    state:function(){if(!pushOk())return Promise.resolve('no');if(Notification.permission==='denied')return Promise.resolve('denied');return vkey().then(function(){return getSub().then(function(s){return s&&Notification.permission==='granted'?'on':'off'})},function(){return 'off-server'})},
+    pub:function(code,news){return subscribe().then(function(s){return pubSave(s,code,news)})}};
   var share='<svg class="sh" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   var B='<b style="display:inline">',_B='</b>';
   function chromeIntent(){return 'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end'}
@@ -4658,6 +4719,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     else if(mode==='link'){t='Apri la versione staff e aggiungila alla schermata Home.';act='<a class="go" href="/staff.html#staff">Apri PN Staff</a>'}
     else if(mode==='desk'){t='Apri questo sito dal telefono e tocca '+B+'Scarica l’app'+_B+' nel menu.'}
     else if(mode==='done-already'){t='L’app è già installata su questo dispositivo.'}
+    else if(mode==='push'){t='Ti avvisiamo il giorno prima del tuo corso e quando escono nuove date, gare ed eventi.';act='<button class="go" type="button" data-i="push">Attiva</button>'}
     return {t:t,act:act};
   }
   function hide(){document.body.style.paddingBottom='';if(box){box.classList.remove('on');var b=box;box=null;boxWho=null;setTimeout(function(){b.remove()},400)}}
@@ -4665,23 +4727,26 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function inStaff(){return STAFF||/^#staff/.test(location.hash)}
   function doInstall(who){if(!ev)return;stat('install_click');ev.prompt();ev.userChoice.then(function(c){if(c.outcome!=='accepted')snooze(who)});ev=null}
   function show(who,mode,force){
-    if(!force&&(installed()||snoozed(who)))return;
+    if(!force&&((installed()&&mode!=='push')||snoozed(who)))return;
     if(box){if(boxWho===who&&!force)return;hide()}
     if(!force&&busy()){setTimeout(function(){if((who==='staff')===inStaff())show(who,mode)},1500);return}
     var staff=who==='staff',c=content(staff,mode,'');
     box=document.createElement('div');boxWho=who;box.id='pnInst';box.setAttribute('role','dialog');box.setAttribute('aria-label','Installa l’app');
-    var title=mode==='inapp'?'Vuoi l’app Porta Neola?':'Installa l’app '+(staff?'PN Staff':'Porta Neola');
+    var title=mode==='push'?'Attiva le notifiche':mode==='inapp'?'Vuoi l’app Porta Neola?':'Installa l’app '+(staff?'PN Staff':'Porta Neola');
     box.innerHTML='<img src="/icons/'+(staff?'staff-192':'icon-192')+'.png" alt=""><div style="flex:1"><b>'+title+'</b><p>'+c.t+'</p><div class="r">'+c.act+'<button class="no" type="button" data-i="no">'+(c.act?'Non ora':'Ho capito')+'</button></div></div>';
     document.body.appendChild(box);
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(box){box.classList.add('on');document.body.style.paddingBottom=(box.offsetHeight+24)+'px'}})});
     box.addEventListener('click',function(e){var t=e.target.closest('[data-i]');if(!t)return;
       if(t.dataset.i==='go'){doInstall(who);hide()}
-      else if(t.dataset.i==='no'){if(!force){snooze(who);stat('pub_later')}hide()}});
-    if(!staff&&!force)stat(mode==='inapp'?'inapp_shown':'pub_shown');
+      else if(t.dataset.i==='push'){t.disabled=true;PNPush.pub(null,true).then(function(){if(box){box.querySelector('p').textContent='Notifiche attive ✅';box.querySelector('.r').hidden=true}setTimeout(hide,1600)},function(){snooze('push');box&&(box.querySelector('p').textContent=Notification.permission==='denied'?'Notifiche bloccate: puoi attivarle dalle impostazioni del telefono.':'Non è stato possibile attivarle ora, riprova più tardi.');setTimeout(hide,3000)})}
+      else if(t.dataset.i==='no'){if(!force){snooze(who);if(who==='pub')stat('pub_later')}hide()}});
+    if(!staff&&!force&&mode!=='push')stat(mode==='inapp'?'inapp_shown':'pub_shown');
   }
   function pubMode(){if(installed())return null;if(inapp&&mobile)return 'inapp';if(ev)return 'prompt';if(ios)return 'ios';return null}
+  function pushAsk(){if(STAFF||inStaff()||!pushOk()||Notification.permission!=='default'||snoozed('push'))return;
+    clearTimeout(pubT);pubT=setTimeout(function(){vkey().then(function(){if(!inStaff())show('push','push')},function(){})},2500)}
   function check(){
-    if(installed())return;
+    if(installed()){pushAsk();return}
     if(inStaff()){clearTimeout(pubT);
       if(STAFF){if(ev)show('staff','prompt');else if(ios&&!inapp)show('staff','ios')}
       else if(mobile)show('staff','link');
@@ -4691,13 +4756,16 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     clearTimeout(pubT);pubT=setTimeout(function(){if(!inStaff()){var m=pubMode();if(m)show('pub',m)}},2000);
   }
   // invito dentro la conferma d'iscrizione
-  window.PNInvite=function(ctx){
-    if(ctx==='done'){var el=document.getElementById('appInvite');if(!el)return;var m=pubMode();
-      if(!m||STAFF){el.hidden=true;return}
-      var c=content(false,m,'done');
-      el.innerHTML='<img src="/icons/icon-192.png" alt=""><div><b>'+(m==='inapp'?'Vuoi l’app Porta Neola?':'Installa l’app Porta Neola')+'</b><p>'+c.t+'</p>'+(c.act?c.act.replace('class="go"','class="ai-go"'):'')+'</div>';
-      el.hidden=false;stat('done_shown');
-      var g=el.querySelector('[data-i="go"]');if(g)g.addEventListener('click',function(){doInstall('pub');el.hidden=true});
+  window.PNInvite=function(ctx,code){
+    if(ctx==='done'){var el=document.getElementById('appInvite');if(!el)return;el.hidden=true;if(STAFF)return;var m=pubMode(),html='';
+      if(m){var c=content(false,m,'done');html='<b>'+(m==='inapp'?'Vuoi l’app Porta Neola?':'Installa l’app Porta Neola')+'</b><p>'+c.t+'</p>'+(c.act?c.act.replace('class="go"','class="ai-go"'):'');stat('done_shown')}
+      var draw=function(extra){if(!html&&!extra)return;el.innerHTML='<img src="/icons/icon-192.png" alt=""><div>'+html+(extra?'<div class="ai-push"'+(html?' style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)"':'')+'>'+extra+'</div>':'')+'</div>';el.hidden=false;
+        var g=el.querySelector('[data-i="go"]');if(g)g.addEventListener('click',function(){doInstall('pub');g.remove()});
+        var pb=el.querySelector('[data-i="push"]');if(pb)pb.addEventListener('click',function(){pb.disabled=true;PNPush.pub(code,true).then(function(){el.querySelector('.ai-push').innerHTML='<p>🔔 Fatto: ti avviseremo il giorno prima del corso.</p>'},function(){el.querySelector('.ai-push').innerHTML='<p>'+(Notification.permission==='denied'?'Notifiche bloccate: puoi attivarle dalle impostazioni del telefono.':'Non è stato possibile attivare le notifiche, riprova più tardi.')+'</p>'})})};
+      draw('');
+      if(pushOk()&&code)PNPush.state().then(function(st){
+        if(st==='on')return getSub().then(function(s){return pubSave(s,code,true)}).then(function(){draw('<p>🔔 Ti avviseremo con una notifica il giorno prima del corso.</p>')},function(){});
+        if(st==='off')draw('<b style="font-size:.95rem">Vuoi un promemoria sul telefono?</b><p>Ti mandiamo una notifica il giorno prima del corso.</p><button class="ai-go" type="button" data-i="push">🔔 Avvisami</button>')});
       return}
     if(ctx==='link'){stat('link_click');
       if(installed())return show('pub','done-already',true);

@@ -28,3 +28,8 @@ Fase di prova: pubblicato su Cloudflare Pages a un indirizzo `*.pages.dev`, in p
 
 ### Invio dalla Gmail del club (soluzione ponte fino al lancio)
 Finché aspnroma.com è su Jimdo non si possono aggiungere i record DNS che servono a Resend. Nel frattempo, se su Cloudflare ci sono `GMAIL_USER` e `GMAIL_APP_PASSWORD` (password per le app di Google), le email partono via SMTP da quella Gmail. Al lancio: dominio su Cloudflare, verifica su Resend, si tolgono le due variabili.
+
+## Notifiche sul telefono (push)
+- SQL: `supabase/push.sql` (tabella `push_subs` + funzioni). Contatore installazioni: `supabase/stats.sql`.
+- Chiavi: area staff → Contenuti → App → “Crea le chiavi”, poi su Cloudflare `VAPID_PUBLIC_KEY` (Text) e `VAPID_PRIVATE_KEY` (Secret) e nuovo deploy.
+- Invio: `lib/webpush.js` (WebCrypto, aes128gcm + VAPID). `functions/api/push.js` per prova e notifiche ai clienti; `functions/api/mail.js` aggiunge la notifica allo staff per ogni nuova iscrizione e il promemoria del giorno prima al cliente.

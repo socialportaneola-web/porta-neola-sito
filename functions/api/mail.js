@@ -7,6 +7,7 @@
 //   GMAIL_USER / GMAIL_APP_PASSWORD (segreta): se presenti le email partono dalla Gmail del club (SMTP) invece che da Resend
 //   MAIL_FROM_NAME     nome del mittente (predefinito "Campo di Tiro Porta Neola")
 //   MAIL_CRON_SECRET   (segreta) uguale al valore 'cron_secret' della tabella app_config: autorizza i promemoria automatici
+//   VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY (segreta): se presenti partono anche le notifiche sul telefono (vedi lib/webpush.js)
 //
 // Richieste accettate:
 //  {id, subject, html}  avviso allo staff per un record appena creato (destinatari decisi dal database)
@@ -16,6 +17,7 @@
 //  {test:true}          email di prova (serve l'accesso staff)
 
 import { connect } from 'cloudflare:sockets';
+import { pushTo } from '../../lib/webpush.js';
 
 const SB_URL = 'https://exumwpbdamnlakgjzlhv.supabase.co';
 const SB_KEY = 'sb_publishable_WyuctP1-Vq4AXVbwU0U0zw_Um54c2Je';
@@ -199,6 +201,7 @@ export async function onRequestPost({ request, env }) {
         if (!it.b || !it.c || !it.c.s || !it.c.s[it.b.i]) continue;
         const m = reminderMail(it.b, it.c);
         try { await send(env, it.b.email, m.subject, m.html); sent++; } catch (e) { /* continua con gli altri */ }
+        try { const t0 = times(it.c, it.c.s[it.b.i])[0]; await pushTo(env, 'code', it.b.code, { title: 'Domani hai il corso', body: (it.c.short || it.c.name || 'Corso') + ' alle ' + t0.sh + ' al Porta Neola. Ricordati il porto d’armi!', url: '/', tag: 'rem-' + it.b.code }); } catch (e) { /* facoltativo */ }
       }
       return json({ ok: true, sent });
     }
@@ -225,6 +228,7 @@ export async function onRequestPost({ request, env }) {
     if (!b.id || typeof b.id !== 'string') return json({ error: 'Manca il riferimento' }, 400);
     const to = await rpc('mail_claim', { p_id: b.id });
     if (!to) return json({ ok: true, skipped: true });
+    try { await pushTo(env, 'staff', null, { title: String(b.subject || 'Novità dal sito').slice(0, 80), body: 'Apri l’area staff per i dettagli', url: '/staff.html#staff', tag: 'st-' + b.id, icon: '/icons/staff-192.png' }); } catch (e) { /* facoltativo */ }
     return json({ ok: true, id: await send(env, to, b.subject, b.html) });
   } catch (e) {
     return json({ error: String(e.message || e) }, 502);
