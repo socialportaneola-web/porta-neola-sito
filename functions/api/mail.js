@@ -15,6 +15,8 @@
 //  {cron, items}        promemoria del giorno prima, inviati dal database alle 9:00
 //  {staff:true, to, subject, text, attachments?}  messaggio della segreteria, con eventuale PDF (serve l'accesso staff)
 //  {test:true}          email di prova (serve l'accesso staff)
+//  {cron, summary}      riepilogo con copia dei dati (backup), chiesto dal database alle 23 o il lunedì alle 7
+//  {summaryNow:true}    lo stesso riepilogo subito (serve l'accesso staff)
 
 import { connect } from 'cloudflare:sockets';
 import { pushTo } from '../../lib/webpush.js';
@@ -80,7 +82,7 @@ function mime({ user, name, to, replyTo, subject, html, attachments }) {
   const htmlPart = 'Content-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n' + wrap76(b64(html));
   if (!attachments.length) return head.join('\r\n') + '\r\n' + htmlPart;
   let out = head.join('\r\n') + '\r\nContent-Type: multipart/mixed; boundary="' + B1 + '"\r\n\r\n--' + B1 + '\r\n' + htmlPart;
-  for (const a of attachments) out += '\r\n--' + B1 + '\r\nContent-Type: application/pdf; name="' + a.filename + '"\r\nContent-Disposition: attachment; filename="' + a.filename + '"\r\nContent-Transfer-Encoding: base64\r\n\r\n' + wrap76(a.content.replace(/\s+/g, ''));
+  for (const a of attachments) out += '\r\n--' + B1 + '\r\nContent-Type: ' + (a.type || 'application/pdf') + '; name="' + a.filename + '"\r\nContent-Disposition: attachment; filename="' + a.filename + '"\r\nContent-Transfer-Encoding: base64\r\n\r\n' + wrap76(a.content.replace(/\s+/g, ''));
   return out + '\r\n--' + B1 + '--\r\n';
 }
 async function smtpSend(m, opts = {}) {
@@ -184,6 +186,58 @@ function staffTextMail(text) {
   return wrap('Campo di Tiro Porta Neola', '', body, 'Messaggio inviato dalla segreteria. Per qualsiasi cosa rispondi a questa email o chiamaci.');
 }
 
+// ---------- riepilogo con copia dei dati (backup) ----------
+const romeDate = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+const GS = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], MS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+const dShort = iso => { const d = new Date(iso + 'T12:00:00Z'); return GS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MS[d.getUTCMonth()]; };
+const STATO = { ok: 'Confermato', req: 'Da approvare', wait: 'Attesa bonifico' }, ESITO = { ok: 'Superato', ko: 'Non superato', abs: 'Assente' };
+function table(head, rows) {
+  return '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px"><tr>' + head.map(h => '<th style="text-align:left;padding:8px;border-bottom:2px solid #DCE3EE;color:#55627A;font-size:11px;text-transform:uppercase;letter-spacing:1px">' + h + '</th>').join('') + '</tr>' +
+    rows.map(r => '<tr>' + r.map(c => '<td style="padding:8px;border-bottom:1px solid #EEF2F7">' + c + '</td>').join('') + '</tr>').join('') + '</table>';
+}
+export function summaryMail(d, kind) {
+  const C = d.courses || {}, TS = Array.isArray(d.trainings) ? d.trainings : [], recs = d.records || [];
+  const by = k => recs.filter(r => r.kind === k);
+  const B = by('booking'), TB = by('trbooking'), W = by('waitlist'), H = by('history'), V = by('voucher');
+  const today = romeDate(), weekly = kind === 'weekly', since = Date.now() - (weekly ? 7 : 1) * 864e5;
+  const fresh = [...B, ...TB, ...V].filter(r => Date.parse(r.created_at) >= since);
+  const wait = B.filter(r => r.data.status === 'wait'), dep = wait.reduce((a, r) => a + ((C[r.data.c] || {}).dep || 0), 0);
+  const up = [];
+  for (const id of Object.keys(C)) (C[id].s || []).forEach((x, i) => { if (x[0] >= today) up.push([x[0], dShort(x[0]), esc(C[id].short || C[id].name), B.filter(r => r.data.c === id && r.data.i === i).length + '/' + x[2]]); });
+  TS.filter(x => x.date >= today).forEach(x => up.push([x.date, dShort(x.date), 'Allenamento ' + esc(x.disc), TB.filter(r => r.data.slot === x.id).length + '/' + x.cap]));
+  up.sort((a, b) => a[0].localeCompare(b[0]));
+  const freshRows = fresh.map(r => { const b = r.data, c = C[b.c] || {};
+    if (r.kind === 'booking') { const x = (c.s || [])[b.i] || []; return [esc((b.nome || '') + ' ' + (b.cognome || '')), esc(c.short || c.name || ''), x[0] ? dShort(x[0]) : '', STATO[b.status] || '']; }
+    if (r.kind === 'trbooking') { const x = TS.find(z => z.id === b.slot) || {}; return [esc((b.nome || '') + ' ' + (b.cognome || '')), 'Allenamento ' + esc(x.disc || b.disc || ''), x.date ? dShort(x.date) : '', 'Prenotato']; }
+    return [esc((b.dest || '') + ' ' + (b.destCog || '')), 'Buono regalo · ' + esc(c.short || (b.c || '').replace('soc-', 'socio ')), '', b.status === 'ok' ? 'Emesso' : 'Da emettere']; });
+  // file per Excel (separatore ;) senza codici fiscali
+  const q = v => { v = String(v == null ? '' : v); return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const rows = [['Tipo', 'Codice', 'Corso o turno', 'Data', 'Orario', 'Nome', 'Cognome', 'Telefono', 'Email', 'Stato', 'Pagamento', 'Noleggio arma', 'Tessera', 'Disciplina', 'Creato il']];
+  const when = r => r.created_at ? new Date(r.created_at).toLocaleString('it-IT', { timeZone: 'Europe/Rome' }) : '';
+  B.forEach(r => { const b = r.data, c = C[b.c]; if (!c || !(c.s || [])[b.i]) return; const x = c.s[b.i];
+    rows.push(['Corso', b.code, c.name, x[0], x[1], b.nome, b.cognome, b.tel, b.email || '', STATO[b.status] || b.status || '', b.pay === 'cash' ? 'Contanti' : b.pay === 'gift' ? 'Buono regalo' : 'Bonifico', b.rent ? b.rent.name + ' (' + eur(b.rent.price) + ')' : '', '', '', when(r)]); });
+  TB.forEach(r => { const b = r.data, x = TS.find(z => z.id === b.slot); if (!x) return; rows.push(['Allenamento', b.code, 'Allenamento ' + (x.disc || ''), x.date, x.time, b.nome, b.cognome, b.tel, b.email || '', 'Prenotato', '', '', b.card || '', b.disc || '', when(r)]); });
+  W.forEach(r => { const w = r.data, c = C[w.c]; if (!c || !(c.s || [])[w.i]) return; const x = c.s[w.i]; rows.push(['Lista d’attesa', '', c.name, x[0], x[1], w.nome, w.cognome, w.tel, w.email || '', 'In lista d’attesa', '', '', '', '', when(r)]); });
+  V.forEach(r => { const g = r.data, c = C[g.c]; rows.push(['Buono regalo', g.code, c ? c.name : (g.c || ''), g.exp ? new Date(g.exp).toISOString().slice(0, 10) : '', '', g.dest || '', g.destCog || '', g.tel || '', g.email || '', g.used ? 'Usato' : g.status === 'ok' ? 'Emesso' : 'Da emettere', g.pay === 'cash' ? 'Contanti' : g.pay || '', '', '', '', when(r)]); });
+  H.forEach(r => { const h = r.data, c = C[h.course]; rows.push(['Storico allievi', '', c ? c.name : (h.course || ''), h.date || '', '', h.nome, h.cognome, '', '', ESITO[h.esito] || h.esito || '', h.src === 'manuale' ? 'Inserito a mano' : h.src === 'approvata' ? 'Approvato dalla segreteria' : '', '', '', '', when(r)]); });
+  const csv = '﻿' + rows.map(l => l.map(q).join(';')).join('\r\n');
+  const name = 'porta-neola-backup-' + today + '.csv';
+  const html = wrap(weekly ? 'Riepilogo della settimana' : 'Riepilogo di oggi',
+    'In allegato trovi <b>' + name + '</b>: la copia di iscrizioni, prenotazioni, liste d’attesa, buoni regalo e storico allievi, senza codici fiscali. Si apre con Excel: conservala come backup.',
+    box([[weekly ? 'Nuove negli ultimi 7 giorni' : 'Nuove nelle ultime 24 ore', String(fresh.length)], ['Acconti in attesa', wait.length + (wait.length ? ' · ' + eur(dep) : '')], ['Iscritti ai corsi in totale', String(B.length)], ['Prenotazioni allenamenti', String(TB.length)], ['Allievi nello storico', String(H.length)]]) +
+    (freshRows.length ? '<div style="font-weight:bold;margin:0 0 8px">' + (weekly ? 'Novità della settimana' : 'Novità di oggi') + '</div>' + table(['Nome', 'Cosa', 'Data', 'Stato'], freshRows.slice(0, 40)) : '') +
+    '<div style="font-weight:bold;margin:0 0 8px">Prossime date</div>' + (up.length ? table(['Data', 'Corso o turno', 'Posti'], up.slice(0, 14).map(r => r.slice(1))) : '<p style="font-size:14px;color:#55627A">Nessuna data in programma.</p>'),
+    'Email automatica per lo staff dal sito Porta Neola. Per cambiarla: Area staff → Contenuti → Notifiche email.');
+  return { subject: (weekly ? 'Riepilogo settimanale' : 'Riepilogo giornaliero') + ' · ' + dShort(today), html, attachments: [{ filename: name, content: b64(csv), type: 'text/csv; charset=UTF-8' }] };
+}
+async function sendSummary(env, kind) {
+  const d = await rpc('cron_dump', { p_secret: env.MAIL_CRON_SECRET });
+  const to = d && d.ns && d.ns.to;
+  if (!to) return { skipped: 'nessun destinatario' };
+  const m = summaryMail(d, kind || (d.ns.sum === 'weekly' ? 'weekly' : 'daily'));
+  return { id: await send(env, to, m.subject, m.html, null, m.attachments), to };
+}
+
 async function staffMe(request) {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   return token ? rpc('whoami', {}, token) : null;
@@ -196,6 +250,7 @@ export async function onRequestPost({ request, env }) {
   try {
     if (b.cron) {
       if (!env.MAIL_CRON_SECRET || b.cron !== env.MAIL_CRON_SECRET) return json({ error: 'Non autorizzato' }, 401);
+      if (b.summary) return json({ ok: true, ...(await sendSummary(env, b.summary === 'weekly' ? 'weekly' : 'daily')) });
       let sent = 0;
       for (const it of (b.items || []).slice(0, 90)) {
         if (!it.b || !it.c || !it.c.s || !it.c.s[it.b.i]) continue;
@@ -211,9 +266,10 @@ export async function onRequestPost({ request, env }) {
       const m = confirmMail(r.b, r.c);
       return json({ ok: true, id: await send(env, r.b.email, m.subject, m.html) });
     }
-    if (b.staff || b.test) {
+    if (b.staff || b.test || b.summaryNow) {
       const me = await staffMe(request);
       if (!me) return json({ error: 'Serve l’accesso allo staff' }, 401);
+      if (b.summaryNow) return json({ ok: true, ...(await sendSummary(env)) });
       if (b.test) {
         const id = await send(env, me.email, 'Email di prova dal sito', staffTextMail('Ciao ' + me.name + ',\nse leggi questa email, l’invio dal sito Porta Neola funziona. ✅'));
         return json({ ok: true, id });
