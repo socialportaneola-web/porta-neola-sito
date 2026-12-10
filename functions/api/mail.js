@@ -200,11 +200,14 @@ export function cancelMails(r) {
     '<p style="margin:0 0 12px;font-size:14px;line-height:1.5">' + (b.early ? (b.pay === 'gift' ? 'Il tuo buono regalo è di nuovo valido: puoi usarlo per un’altra data.' : b.status === 'ok' ? 'Ti rimborsiamo l’acconto di <b>' + eur(c.dep) + '</b> nei prossimi giorni.' : 'Non avevi ancora versato l’acconto: non devi fare nulla.')
       : 'Mancavano meno di 7 giorni al corso, quindi l’acconto non si rimborsa: puoi usarlo per un’altra data dello stesso corso. Scrivici o chiamaci per sceglierla.') + '</p>' +
     btn(SITE + '/#corso-' + encodeURIComponent(b.c), 'Vedi le altre date', true)) });
-  for (const w of (r.waitlist || []).slice(0, 30)) out.push({ to: w.email, subject: 'Si è liberato un posto · ' + (b.courseName || c.name || '') + ' · ' + date, html: wrap('Si è liberato un posto!',
-    'Ciao <b>' + esc(w.nome) + '</b>, si è liberato un posto al <b>' + esc(b.courseName || c.name || '') + '</b> di <b>' + date + '</b>, la data per cui eri in lista d’attesa.',
-    '<p style="margin:0 0 14px;font-size:14px;line-height:1.5">Abbiamo avvisato tutte le persone in lista: il posto va a chi si iscrive per primo dal sito.</p>' + btn(SITE + '/#corso-' + encodeURIComponent(b.c), 'Prenota il posto', true),
-    'Ricevi questa email perché ti eri messo in lista d’attesa sul sito del Porta Neola.') });
+  for (const w of (r.waitlist || []).slice(0, 30)) out.push(waitMail(w, b.courseName || c.name || '', date, b.c));
   return out;
+}
+function waitMail(w, courseName, date, cid) {
+  return { to: w.email, subject: 'Si è liberato un posto · ' + courseName + ' · ' + date, html: wrap('Si è liberato un posto!',
+    'Ciao <b>' + esc(w.nome) + '</b>, si è liberato un posto al <b>' + esc(courseName) + '</b> di <b>' + date + '</b>, la data per cui eri in lista d’attesa.',
+    '<p style="margin:0 0 14px;font-size:14px;line-height:1.5">Abbiamo avvisato tutte le persone in lista: il posto va a chi si iscrive per primo dal sito.</p>' + btn(SITE + '/#corso-' + encodeURIComponent(cid), 'Prenota il posto', true),
+    'Ricevi questa email perché ti eri messo in lista d’attesa sul sito del Porta Neola.') };
 }
 
 export function giftMail(r) {
@@ -316,10 +319,26 @@ export async function onRequestPost({ request, env }) {
       const m = confirmMail(r.b, r.c, r.id, r.tok);
       return json({ ok: true, id: await send(env, r.b.email, m.subject, m.html) });
     }
-    if (b.staff || b.test || b.summaryNow) {
+    if (b.staff || b.test || b.summaryNow || b.waitNotify) {
       const me = await staffMe(request);
       if (!me) return json({ error: 'Serve l’accesso allo staff' }, 401);
       if (b.summaryNow) return json({ ok: true, ...(await sendSummary(env)) });
+      if (b.waitNotify) {
+        const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+        const cid = String(b.waitNotify.c || ''), i = parseInt(b.waitNotify.i, 10);
+        if (!/^[\w-]{1,60}$/.test(cid) || !(i >= 0)) return json({ error: 'Richiesta non valida' }, 400);
+        const h = { apikey: SB_KEY, authorization: 'Bearer ' + token };
+        const [wr, cr] = await Promise.all([
+          fetch(`${SB_URL}/rest/v1/records?select=data&kind=eq.waitlist&data->>c=eq.${encodeURIComponent(cid)}&data->>i=eq.${i}&order=created_at`, { headers: h }),
+          fetch(`${SB_URL}/rest/v1/content?select=data&key=eq.courses`, { headers: h })]);
+        if (!wr.ok || !cr.ok) return json({ error: 'Lettura non riuscita' }, 502);
+        const ws = (await wr.json()).map(x => x.data).filter(w => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(w.email || ''));
+        const c = (((await cr.json())[0] || {}).data || {})[cid];
+        if (!c || !c.s || !c.s[i]) return json({ error: 'Data non trovata' }, 404);
+        let sent = 0;
+        for (const w of ws.slice(0, 30)) { const m = waitMail(w, c.name, dLong(c.s[i][0]), cid); try { await send(env, m.to, m.subject, m.html); sent++; } catch (e) { /* continua */ } }
+        return json({ ok: true, sent, total: ws.length });
+      }
       if (b.test) {
         const id = await send(env, me.email, 'Email di prova dal sito', staffTextMail('Ciao ' + me.name + ',\nse leggi questa email, l’invio dal sito Porta Neola funziona. ✅'));
         return json({ ok: true, id });

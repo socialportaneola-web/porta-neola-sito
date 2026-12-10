@@ -3498,7 +3498,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function waitHtml(id,i){
     var ws=W.filter(function(w){return w.c===id&&w.i===i});if(!ws.length)return '';
     var fr=free(id,i);
-    return '<div class="wl"><div class="wl-h">Lista d’attesa · '+ws.length+'</div>'+ws.map(function(w,k){
+    var em=ws.filter(function(w){return w.email}).length;
+    return '<div class="wl"><div class="wl-h" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Lista d’attesa · '+ws.length+'</span>'+(DBON&&fr>0&&em?'<button class="mini-btn go" type="button" data-wall="'+id+'|'+i+'">Avvisa via email '+(em===1?'la persona':'tutte le '+em+' persone')+'</button>':'')+'</div>'+ws.map(function(w,k){
       var txt='Ciao '+w.nome+', si è liberato un posto al '+C[id].name+' di '+dt(C[id].s[i][0])+'. Se ti interessa rispondi a questo messaggio entro 24 ore e ti iscriviamo. Staff Porta Neola';
       return '<div class="srow"><div class="who"><b>'+(k+1)+'. '+esc(w.nome+' '+w.cognome)+'</b><span>in lista dal '+dt(w.ts)+'</span></div><div class="ct">'+esc(w.tel)+(w.email?'<br>'+esc(w.email):'')+'</div><div></div>'+
         '<div class="acts"><a class="mini-btn" style="text-decoration:none" href="https://wa.me/'+waNum(w.tel)+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Avvisa</a><button class="mini-btn go" type="button" data-wpromo="'+w.id+'"'+(fr>0?'':' disabled title="Nessun posto libero"')+'>Iscrivi</button><button class="mini-btn" type="button" data-wmove="'+w.id+'">Altra data</button><button class="mini-btn del" type="button" data-wdel="'+w.id+'">Rimuovi</button></div></div>'}).join('')+'</div>';
@@ -4250,6 +4251,12 @@ a.za-home-l{display:inline-flex;text-decoration:none}
           function(e){go.disabled=false;go.textContent='Disdici l’iscrizione';F('cnErr').textContent=/PASSATO/.test(e.message||'')?'Il corso si è già svolto.':/LINK/.test(e.message||'')?'Iscrizione non trovata: forse è già stata disdetta.':'Connessione non riuscita: riprova tra poco o chiamaci.'})});
     },function(e){bd.innerHTML='<p>'+(/LINK/.test(e&&e.message||'')?'Questo link non è valido oppure l’iscrizione è già stata cancellata.':'Connessione non riuscita: riprova tra poco.')+'</p>'+help})}
   addEventListener('hashchange',function(){if(DBON&&/^#disdici=/.test(location.hash))cnOpen()});
+  document.addEventListener('click',function(e){var t=e.target.closest('[data-wall]');if(!t||!DBON)return;
+    if(!t.classList.contains('arm')){t.classList.add('arm');t.dataset.l=t.textContent;t.textContent='Confermi? Premi di nuovo';setTimeout(function(){if(t.isConnected&&t.classList.contains('arm')){t.classList.remove('arm');t.textContent=t.dataset.l}},4000);return}
+    t.classList.remove('arm');t.disabled=true;t.textContent='Invio…';var p=t.dataset.wall.split('|');
+    sb.auth.getSession().then(function(r){var tk=r.data&&r.data.session&&r.data.session.access_token;
+      return fetch('/api/mail',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify({waitNotify:{c:p[0],i:+p[1]}})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+      if(r.ok){t.textContent='Avvisate ✓';flash(j.sent===1?'Email inviata alla persona in lista d’attesa':'Email inviate a '+j.sent+' persone in lista d’attesa')}else{t.disabled=false;t.textContent=t.dataset.l;flash('Email non inviate: '+(j.error||r.status))}})},function(){t.disabled=false;t.textContent=t.dataset.l;flash('Email non inviate: controlla la connessione')})});
   function sumNow(btn){btn.disabled=true;var l=btn.textContent;btn.textContent='Preparo il riepilogo…';Promise.resolve(dbReady).then(function(){return sb.auth.getSession()}).then(function(r){var t=r.data&&r.data.session&&r.data.session.access_token;
       return fetch('/api/mail',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({summaryNow:true})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
       flash(r.ok&&j.id?'Riepilogo inviato a '+j.to+' con il file di backup':r.ok?'Riepilogo non inviato: salva prima l’indirizzo in “Invia a”':'Riepilogo non inviato: '+(j.error||r.status))})}).catch(function(){flash('Riepilogo non inviato: controlla la connessione')}).then(function(){btn.disabled=false;btn.textContent=l})}
