@@ -1329,6 +1329,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 
 @media (max-width:700px){.za-band{grid-template-columns:1fr;padding:22px}.za-band .za{font-size:1.9rem}}
 #appStats .tbl{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff;border-radius:12px;overflow:hidden}#appStats .tbl th,#appStats .tbl td{padding:10px 12px;border-bottom:1px solid #E3E8F0;text-align:left}#appStats .tbl th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#5A6B85;background:#F7F9FC}
+.pagc{display:inline-flex;flex-wrap:wrap;gap:4px;margin:4px 0}.pagc span{font-size:.74rem;font-weight:700;padding:2px 8px;border-radius:99px}.pagc .si{background:#E7F5EC;color:#1F7A44}.pagc .no{background:#FDE8E8;color:#B42318}.pagc .nd{background:#EEF2F7;color:#5A6B85}
+.pg-rows{display:grid;gap:10px}.pg-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line,#E3E8F0);border-radius:12px}.pg-seg{display:inline-flex;gap:6px}.pg-seg label{cursor:pointer}.pg-seg input{position:absolute;opacity:0;pointer-events:none}.pg-seg span{display:inline-block;padding:7px 14px;border-radius:99px;border:1.5px solid var(--line,#DCE3EE);font-weight:600;font-size:.88rem}.pg-seg input:checked+span{background:#0F1F3A;color:#fff;border-color:#0F1F3A}.pg-seg input[value=no]:checked+span{background:#B42318;border-color:#B42318}
 .cn-box{display:grid;gap:6px;background:var(--bg-2,#F3F6FA);border-radius:12px;padding:12px 14px;font-size:.92rem}.cn-box div{display:flex;justify-content:space-between;gap:12px}.cn-box span{color:var(--muted,#5A6B85)}
 [data-app][hidden],#appInvite[hidden]{display:none!important}
 #appInvite{margin-top:18px;text-align:left;background:#0B1628;color:#fff;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
@@ -2311,13 +2313,13 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       <div class="st-tools">
         <div class="fld"><label for="st-q">Cerca</label><input id="st-q" placeholder="Nome, cognome o codice fiscale"></div>
         <div class="fld"><label for="st-c">Corso</label><select id="st-c"></select></div>
-        <div class="fld"><label for="st-e">Esito</label><select id="st-e"><option value="">Tutti</option><option value="ok">Superato</option><option value="ko">Non superato</option><option value="abs">Assente</option></select></div>
+        <div class="fld"><label for="st-e">Esito</label><select id="st-e"><option value="">Tutti</option><option value="ok">Superato</option><option value="ko">Non superato</option><option value="abs">Assente</option><option value="dyn">Abilitati al dinamico</option><option value="pag">Pagelle da compilare</option></select></div>
       </div>
       <div class="st-kpi" id="stHKpi"></div>
       <div class="list2" id="stHList" style="margin-bottom:22px"></div>
       <form class="inline-form" id="stAdd" novalidate>
         <h3>Aggiungi allievo allo storico</h3>
-        <p class="hint-s">Per chi ha fatto il corso basico da voi prima del nuovo sito. Gli esiti dei nuovi corsi si segnano direttamente in “Iscrizioni”.</p>
+        <p class="hint-s">Per chi ha fatto il basico o l’avanzato da voi prima del nuovo sito. Per l’avanzato, dopo averlo aggiunto premi “Compila pagella”. Gli esiti dei nuovi corsi si segnano direttamente in “Iscrizioni”.</p>
         <div class="g4">
           <div class="fld"><label for="sa-nome">Nome <i>*</i></label><input id="sa-nome" required><span class="err"></span></div>
           <div class="fld"><label for="sa-cognome">Cognome <i>*</i></label><input id="sa-cognome" required><span class="err"></span></div>
@@ -2520,6 +2522,20 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   <div class="dlg-foot"><button class="btn ghost-d sm" type="button" data-close="gfWalkDlg">Annulla</button><button class="btn red sm" type="button" id="gwSave">Crea buono</button></div>
 </dialog>
 
+<dialog id="pgDlg" class="dlg mini" aria-labelledby="pgTitle">
+  <div class="dlg-head"><div class="dlg-top"><div><h3 id="pgTitle">Pagella</h3><p id="pgWho"></p></div><button class="x" type="button" data-close="pgDlg" aria-label="Chiudi">×</button></div></div>
+  <form class="dlg-body" id="pgForm" novalidate>
+    <p class="hint-s" style="margin-top:0">Cosa può fare l’allievo dopo il corso avanzato. Si può aggiornare in qualsiasi momento, per esempio dopo qualche allenamento in più.</p>
+    <div class="pg-rows">
+      <div class="pg-row"><b>Linee di dinamico</b><span class="pg-seg"><label><input type="radio" name="pg-dyn" value="si"><span>Sì</span></label><label><input type="radio" name="pg-dyn" value="no"><span>Non ancora</span></label></span></div>
+      <div class="pg-row"><b>Corso Bronzo</b><span class="pg-seg"><label><input type="radio" name="pg-bronzo" value="si"><span>Sì</span></label><label><input type="radio" name="pg-bronzo" value="no"><span>Non ancora</span></label></span></div>
+      <div class="pg-row"><b>Gare di club</b><span class="pg-seg"><label><input type="radio" name="pg-gare" value="si"><span>Sì</span></label><label><input type="radio" name="pg-gare" value="no"><span>Non ancora</span></label></span></div>
+    </div>
+    <div class="fld" style="margin-top:14px"><label for="pg-note">Note dell’istruttore</label><textarea id="pg-note" rows="3" maxlength="400" placeholder="es. Rivedere il maneggio in sicurezza nei cambi caricatore"></textarea></div>
+    <p class="hint-s" id="pgBy"></p><p id="pgErr" style="color:#B42318;font-weight:600;margin:6px 0 0"></p>
+  </form>
+  <div class="dlg-foot"><button class="btn ghost-d sm" type="button" data-close="pgDlg">Annulla</button><button class="btn red sm" type="button" id="pgSave">Salva pagella</button></div>
+</dialog>
 <dialog id="cnDlg" class="dlg mini" aria-labelledby="cnTitle">
   <div class="dlg-head"><div class="dlg-top"><div><h3 id="cnTitle">La tua iscrizione</h3><p>Disdici o cambia data</p></div><button class="x" type="button" data-close="cnDlg" aria-label="Chiudi">×</button></div></div>
   <div class="dlg-body" id="cnBody"></div>
@@ -2832,6 +2848,11 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     var od={0:1,1:0,2:5,3:7,4:9,5:13,6:15,7:17,8:19,9:21,A:1,B:0,C:5,D:7,E:9,F:13,G:15,H:17,I:19,J:21,K:2,L:4,M:18,N:20,O:11,P:3,Q:6,R:8,S:12,T:14,U:16,V:10,W:22,X:25,Y:24,Z:23},sum=0;
     for(var i=0;i<15;i++){var ch=v[i];sum+=i%2===0?od[ch]:(/[0-9]/.test(ch)?+ch:ch.charCodeAt(0)-65)}return String.fromCharCode(65+sum%26)===v[15]}
   function hasPassed(cf,pre){cf=normCF(cf);return H.some(function(h){return h.cf===cf&&h.course===pre&&h.esito==='ok'})}
+  var PAG={'avanzato-pistola':1},PV=[['dyn','Linee di dinamico'],['bronzo','Corso Bronzo'],['gare','Gare di club']];
+  function pagOf(cf){cf=normCF(cf);var hs=H.filter(function(h){return h.cf===cf});if(hs.some(function(h){return h.pag&&h.pag.bronzo==='si'}))return 'si';if(hs.some(function(h){return PAG[h.course]&&h.esito==='ok'}))return 'no';return ''}
+  function pagChips(h){if(!h||!PAG[h.course]||h.esito!=='ok')return '';var p=h.pag||{};
+    return '<span class="pagc">'+PV.map(function(v){var x=p[v[0]];return '<span class="'+(x==='si'?'si':x==='no'?'no':'nd')+'">'+(x==='si'?'✓ ':x==='no'?'✗ ':'? ')+v[1]+'</span>'}).join('')+'</span>'}
+  function pagBtn(h){if(!h||!PAG[h.course]||h.esito!=='ok')return '';return '<button class="mini-btn'+(h.pag?'':' go')+'" type="button" data-pag="'+h.id+'">'+(h.pag?'Pagella':'Compila pagella')+'</button>'}
   function hasFailed(cf,pre){cf=normCF(cf);return !hasPassed(cf,pre)&&H.some(function(h){return h.cf===cf&&h.course===pre&&h.esito==='ko'})}
   function leftTxt(n){return n===0?'Completo':n===1?'Ultimo posto':n<=3?'Ultimi '+n+' posti':n+' posti liberi'}
   function todayIso(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -2965,6 +2986,10 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         F('preMsg').innerHTML='<span>Dal nostro archivio il <b>'+esc(C[prq].name)+'</b> risulta da ripetere. Per accedere a questo corso serve prima superarlo.</span>'+(up2.length?'<button class="btn red sm" type="button" data-enroll="'+prq+'">Vedi le date del basico</button>':'<span>Chiamaci al 351 856 3614 per le prossime date.</span>');
         F('preMsg').hidden=false;F('preMsg').scrollIntoView&&F('preMsg').scrollIntoView({block:'center'});return}
       if(prq&&!hasPassed(cfv,prq)){mode='req';F('reqPre').textContent=C[prq].name}
+      if(cur==='bronzo'){var pgv=pagOf(cfv);
+        if(pgv==='no'){F('preMsg').innerHTML='<span>Per il <b>Livello Bronzo</b> serve il via libera dell’istruttore dopo il corso avanzato, e per te non è ancora arrivato. Passa in segreteria o chiamaci al 351 856 3614: ti diciamo cosa allenare per arrivarci.</span>';
+          F('preMsg').hidden=false;F('preMsg').scrollIntoView&&F('preMsg').scrollIntoView({block:'center'});return}
+        if(pgv===''&&C['avanzato-pistola']){mode='req';F('reqPre').textContent=C['avanzato-pistola'].name}}
       curGift=null;var gEl=F('f-gift'),gv=gEl.value.trim().toUpperCase();gEl.value=gv;
       if(gv){var gr=giftCheck(gv,cur);if(!gr.ok){gEl.classList.add('bad');gEl.closest('.fld').querySelector('.err').textContent=gr.msg;gEl.focus();return}curGift=gr.g}
       var c=C[cur],x=c.s[sel];code=newCode(v(form,'nome'),v(form,'cognome'),x[0]);curRent=F('rentBox').hidden?null:rentSnap(F('f-arma').value);var rc=curRent?curRent.price:0;
@@ -3089,7 +3114,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
           '<div class="acts"><button class="mini-btn ig" type="button" data-story="c|'+id+'|'+i+'">Storia IG</button><button class="mini-btn" type="button" data-rem="'+id+'|'+i+'"'+(rows.some(function(b){return b.status==='ok'})?'':' disabled')+'>Promemoria</button><button class="mini-btn" type="button" data-walk="'+id+'|'+i+'"'+(t>=tot?' disabled':'')+'>+ In sede</button></div></div><div class="rows">'+
           (rows.length?rows.map(function(b){
             return '<div class="srow"><div class="who"><b>'+esc(b.nome+' '+b.cognome)+'</b><span class="mono">'+b.code+(b.fresh?' · nuova':'')+'</span></div>'+
-              '<div class="ct">'+esc(b.tel)+(b.email?'<br>'+esc(b.email):'')+(b.cf?'<br><span class="mono">'+esc(b.cf)+'</span>':'')+(showEs?'<br>'+esitoHtml(b,id,x[0]):'')+(b.rent?'<br>Noleggio: '+esc(b.rent.name)+' · '+eur(b.rent.price):'')+(noPre(b)?'<br><b style="color:#B42318">⚠ Il '+esc(C[preOf(b.c)].short)+' non risulta nello storico</b>':'')+'</div>'+
+              '<div class="ct">'+esc(b.tel)+(b.email?'<br>'+esc(b.email):'')+(b.cf?'<br><span class="mono">'+esc(b.cf)+'</span>':'')+(showEs?'<br>'+esitoHtml(b,id,x[0]):'')+(b.rent?'<br>Noleggio: '+esc(b.rent.name)+' · '+eur(b.rent.price):'')+(noPre(b)?'<br><b style="color:#B42318">⚠ Il '+esc(C[preOf(b.c)].short)+' non risulta nello storico</b>':'')+(b.c==='bronzo'&&b.cf&&pagOf(b.cf)!=='si'?'<br><b style="color:#B42318">⚠ Pagella: '+(pagOf(b.cf)==='no'?'il Bronzo non è ancora consentito':'avanzato non in archivio')+'</b>':'')+'</div>'+
               '<div class="pills">'+(b.status==='req'?'<span class="pill req">Da approvare</span>':'<span class="pill '+(b.status==='ok'?'ok':'wait')+'">'+(b.status==='ok'?'Confermato':'Attesa bonifico')+'</span>')+'<span class="pill '+b.pay+'">'+(b.pay==='cash'?'Contanti':b.pay==='gift'?'Buono regalo':'Bonifico')+'</span>'+(b.rent?'<span class="pill rent" title="'+esc(b.rent.name)+'">Noleggio arma</span>':'')+'</div>'+
               '<div class="acts">'+(b.status==='req'?'<button class="mini-btn go" type="button" data-approve="'+b.code+'">Approva</button><button class="mini-btn del" type="button" data-reject="'+b.code+'">Rifiuta</button>':b.status==='wait'?'<button class="mini-btn go" type="button" data-paid="'+b.code+'">Acconto ricevuto</button>':'<button class="mini-btn" type="button" data-msg="'+b.code+'">Invia conferma</button>')+
               '<button class="mini-btn del" type="button" data-del="'+b.code+'">Libera posto</button></div></div>';
@@ -3100,7 +3125,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   }
   F('stQ').addEventListener('input',function(){renderStaff()});
   function esitoHtml(b,id,date){if(!b.cf)return '<span class="hint-s">Manca il codice fiscale</span>';var h=H.find(function(z){return z.code===b.code}),e=h?h.esito:'';
-    return '<span class="esito">'+[['ok','Superato'],['ko','Non superato'],['abs','Assente']].map(function(o){return '<button type="button" class="'+o[0]+(e===o[0]?' on':'')+'" data-esito="'+b.code+'|'+o[0]+'">'+o[1]+'</button>'}).join('')+'</span>'}
+    return '<span class="esito">'+[['ok','Superato'],['ko','Non superato'],['abs','Assente']].map(function(o){return '<button type="button" class="'+o[0]+(e===o[0]?' on':'')+'" data-esito="'+b.code+'|'+o[0]+'">'+o[1]+'</button>'}).join('')+'</span>'+(h&&PAG[h.course]&&h.esito==='ok'?'<br>'+pagChips(h)+' '+pagBtn(h):'')}
   function noPre(b){var pr=preOf(b.c);return !!(pr&&C[pr]&&!(b.cf&&hasPassed(b.cf,pr)))}
   function refresh(){renderCards();renderStaff();if(typeof renderRq==='function'){renderRq();renderSt();segCount()}}
   function find(code){return B.find(function(b){return b.code===code})}
@@ -3808,18 +3833,30 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       renderStaff();renderSt();return}
     if(t.dataset.hdel){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro?';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Elimina'}},3000);return}
       H=H.filter(function(z){return z.id!==t.dataset.hdel});renderSt();flash('Voce eliminata dallo storico');return}
+    if(t.dataset.pag){openPag(t.dataset.pag);return}
     if(t.dataset.hset){var p2=t.dataset.hset.split('|'),hh=H.find(function(z){return z.id===p2[0]});if(hh){hh.esito=p2[1];renderSt();flash('Esito aggiornato')}}
   });
   var EL={ok:['Superato','ok'],ko:['Non superato','full'],abs:['Assente','past']};
-  function baseOpts(all){return (all?'<option value="">Tutti i corsi base</option>':'')+Object.keys(C).filter(isBase).map(function(k){return '<option value="'+k+'">'+esc(C[k].name)+'</option>'}).join('')}
+  var pgCur=null;
+  function openPag(id){var h=H.find(function(z){return z.id===id});if(!h)return;pgCur=h;var p=h.pag||{};
+    F('pgWho').textContent=h.nome+' '+h.cognome+' · '+(C[h.course]?C[h.course].short:h.course)+(h.date?' · '+dt(h.date):'');
+    PV.forEach(function(v){F('pgForm').querySelectorAll('input[name="pg-'+v[0]+'"]').forEach(function(r){r.checked=r.value===p[v[0]]})});
+    F('pg-note').value=p.note||'';F('pgErr').textContent='';F('pgBy').textContent=p.at?'Ultima modifica: '+new Date(p.at).toLocaleDateString('it-IT')+(p.by?' · '+p.by:''):'';openD(F('pgDlg'))}
+  F('pgForm').addEventListener('change',function(){F('pgErr').textContent=''});
+  F('pgSave').addEventListener('click',function(){if(!pgCur)return;var p={},miss=[];
+    PV.forEach(function(v){var r=F('pgForm').querySelector('input[name="pg-'+v[0]+'"]:checked');if(r)p[v[0]]=r.value;else miss.push(v[1])});
+    if(miss.length){F('pgErr').textContent='Scegli Sì o Non ancora per: '+miss.join(', ');return}
+    p.note=F('pg-note').value.trim();p.at=Date.now();p.by=(typeof ME!=='undefined'&&ME&&ME.name)||'';pgCur.pag=p;closeD(F('pgDlg'));
+    renderSt();renderStaff();flash('Pagella salvata')});
+  function baseOpts(all){return (all?'<option value="">Tutti i corsi</option>':'')+Object.keys(C).filter(function(k){return isBase(k)||PAG[k]}).map(function(k){return '<option value="'+k+'">'+esc(C[k].name)+'</option>'}).join('')}
   function renderSt(){if(staff.hidden||viewSt.hidden)return;
     ['st-c','sa-c','si-c'].forEach(function(id,k){var el=F(id),kv=el.value;el.innerHTML=baseOpts(k===0);if(kv&&el.querySelector('option[value="'+kv+'"]'))el.value=kv});
     var q=F('st-q').value.trim().toLowerCase(),fc=F('st-c').value,fe=F('st-e').value;
-    var list=H.filter(function(h){return (!fc||h.course===fc)&&(!fe||h.esito===fe)&&(!q||(h.nome+' '+h.cognome+' '+h.cognome+' '+h.nome+' '+h.cf).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
-    F('stHKpi').innerHTML='<div class="ok"><b>'+H.filter(function(h){return h.esito==='ok'}).length+'</b><span>basici superati</span></div><div><b>'+H.filter(function(h){return h.esito==='ko'}).length+'</b><span>da ripetere</span></div><div><b>'+H.filter(function(h){return h.esito==='abs'}).length+'</b><span>assenti</span></div>';
+    var list=H.filter(function(h){return (!fc||h.course===fc)&&(!fe||(fe==='dyn'?h.pag&&h.pag.dyn==='si':fe==='pag'?PAG[h.course]&&h.esito==='ok'&&!h.pag:h.esito===fe))&&(!q||(h.nome+' '+h.cognome+' '+h.cognome+' '+h.nome+' '+h.cf).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
+    F('stHKpi').innerHTML='<div class="ok"><b>'+H.filter(function(h){return h.esito==='ok'}).length+'</b><span>corsi superati</span></div><div><b>'+H.filter(function(h){return h.esito==='ko'}).length+'</b><span>da ripetere</span></div><div><b>'+H.filter(function(h){return h.esito==='abs'}).length+'</b><span>assenti</span></div><div><b>'+H.filter(function(h){return h.pag&&h.pag.dyn==='si'}).length+'</b><span>abilitati al dinamico</span></div>'+(function(n){return n?'<div style="background:#FFF4E5"><b>'+n+'</b><span>pagelle da compilare</span></div>':''})(H.filter(function(h){return PAG[h.course]&&h.esito==='ok'&&!h.pag}).length);
     F('stHList').innerHTML=list.length?list.slice(0,60).map(function(h){var c=C[h.course];
-      return '<div class="item2"><div><b>'+esc(h.cognome+' '+h.nome)+'</b><span class="m"><span class="mono">'+esc(h.cf)+'</span> · '+esc(c?c.short:h.course)+(h.date?' · '+dt(h.date)+' '+h.date.slice(0,4):'')+(h.src==='approvata'?' · approvato dalla segreteria':h.src==='manuale'?' · inserito a mano':'')+'</span></div>'+
-        '<div class="acts"><span class="pill '+EL[h.esito][1]+'">'+EL[h.esito][0]+'</span>'+(h.esito!=='ok'?'<button class="mini-btn" type="button" data-hset="'+h.id+'|ok">Segna superato</button>':'<button class="mini-btn" type="button" data-hset="'+h.id+'|ko">Segna da ripetere</button>')+'<button class="mini-btn del" type="button" data-hdel="'+h.id+'">Elimina</button></div></div>'}).join('')+(list.length>60?'<div class="hint-s">… e altri '+(list.length-60)+': usa la ricerca.</div>':''):'<div class="ev-empty">Nessun allievo trovato.</div>';
+      return '<div class="item2"><div><b>'+esc(h.cognome+' '+h.nome)+'</b><span class="m"><span class="mono">'+esc(h.cf)+'</span> · '+esc(c?c.short:h.course)+(h.date?' · '+dt(h.date)+' '+h.date.slice(0,4):'')+(h.src==='approvata'?' · approvato dalla segreteria':h.src==='manuale'?' · inserito a mano':'')+'</span>'+(PAG[h.course]&&h.esito==='ok'?'<span class="m">'+pagChips(h)+(h.pag&&h.pag.note?' <i>“'+esc(h.pag.note)+'”</i>':'')+'</span>':'')+'</div>'+
+        '<div class="acts"><span class="pill '+EL[h.esito][1]+'">'+EL[h.esito][0]+'</span>'+pagBtn(h)+(h.esito!=='ok'?'<button class="mini-btn" type="button" data-hset="'+h.id+'|ok">Segna superato</button>':'<button class="mini-btn" type="button" data-hset="'+h.id+'|ko">Segna da ripetere</button>')+'<button class="mini-btn del" type="button" data-hdel="'+h.id+'">Elimina</button></div></div>'}).join('')+(list.length>60?'<div class="hint-s">… e altri '+(list.length-60)+': usa la ricerca.</div>':''):'<div class="ev-empty">Nessun allievo trovato.</div>';
   }
   ['st-q','st-c','st-e'].forEach(function(id){F(id).addEventListener('input',renderSt);F(id).addEventListener('change',renderSt)});
   F('stAdd').addEventListener('submit',function(e){e.preventDefault();var f=F('stAdd');if(!check(f))return;var v2=normCF(F('sa-cf').value);
@@ -4211,7 +4248,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         '<p class="hint-s" style="margin-top:10px">Su iPhone l’installazione non si può contare direttamente: la contiamo alla prima apertura dall’icona sulla schermata Home.</p>'});
   };
   var ERR={PIENO:'Posto appena esaurito: scegli un’altra data.',NOLEGGIO:'L’arma a noleggio non è più disponibile per questa data.',PREREQ:'Per questo corso serve prima superare il corso basico.',BUONO:'Il buono regalo non è valido per questo corso o è già stato usato.',
-    CF:'Codice fiscale non valido.',DATI:'Mancano dei dati obbligatori.',DATA:'Questa data non è più disponibile.',CORSO:'Il corso non è più disponibile.',TURNO:'Questo turno non è più disponibile.'};
+    CF:'Codice fiscale non valido.',PAGELLA:'Per il Livello Bronzo serve il via libera dell’istruttore dopo il corso avanzato: passa in segreteria o chiamaci al 351 856 3614.',DATI:'Mancano dei dati obbligatori.',DATA:'Questa data non è più disponibile.',CORSO:'Il corso non è più disponibile.',TURNO:'Questo turno non è più disponibile.'};
   function errMsg(e){var m=String(e&&e.message||'');var k=Object.keys(ERR).find(function(x){return m.indexOf(x)>=0});return k?ERR[k]:'Connessione non riuscita: riprova tra poco o chiamaci al 351 856 3614.'}
 
   function postMail(o,token){var h={'content-type':'application/json'};if(token)h.authorization='Bearer '+token;var body=JSON.stringify(o);return fetch('/api/mail',{method:'POST',keepalive:!token&&body.length<60000,headers:h,body:body})}
@@ -4287,7 +4324,9 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     PEND.push(p);p.then(function(){PEND=PEND.filter(function(x){return x!==p})})}
   // controlli asincroni prima del passo 2 dell'iscrizione (basico superato, buono regalo)
   var preDone={},giftDone={};
-  function pubPre(){if(!DBON||STAFFDB)return;var pr=preOf(cur),cf=normCF(F('f-cf').value),k=cf+'|'+pr;if(!pr||!cfOk(cf)||preDone[k])return;
+  function pubPre(){if(!DBON||STAFFDB)return;var pr=preOf(cur),cf=normCF(F('f-cf').value),k=cf+'|'+pr;
+    if(cur==='bronzo'&&cfOk(cf)&&!preDone[cf+'|pag']){preDone[cf+'|pag']=Promise.resolve(dbReady).then(function(){return rpc('pub_pagella',{p_cf:cf})}).then(function(r){if(r==='si')H.push({cf:cf,course:'avanzato-pistola',esito:'ok',pag:{bronzo:'si'}});else if(r==='no')H.push({cf:cf,course:'avanzato-pistola',esito:'ok'})},function(){delete preDone[cf+'|pag']})}
+    if(!pr||!cfOk(cf)||preDone[k])return;
     preDone[k]=Promise.resolve(dbReady).then(function(){return rpc('pub_prereq',{p_cf:cf,p_course:pr})}).then(function(r){if(r==='ok'||r==='ko')H.push({cf:cf,course:pr,esito:r})},function(){delete preDone[k]});return preDone[k]}
   function pubGift(){if(!DBON||STAFFDB)return;var v=F('f-gift').value.trim().toUpperCase();if(v.length<8||giftDone[v])return;
     giftDone[v]=Promise.resolve(dbReady).then(function(){return rpc('pub_gift_check',{p_code:v})}).then(function(g){if(g){V=V.filter(function(z){return z.code!==g.code});if(g.exp!=null)g.exp=+g.exp;V.push(g)}F('f-gift').dispatchEvent(new Event('input'))},function(){delete giftDone[v]});return giftDone[v]}
