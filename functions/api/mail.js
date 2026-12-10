@@ -12,6 +12,8 @@
 // Richieste accettate:
 //  {id, subject, html}  avviso allo staff per un record appena creato (destinatari decisi dal database)
 //  {confirm: id}        conferma d'iscrizione al cliente (testo costruito qui, mai dal browser)
+//  {cancelled: id}      dopo una disdetta online: email a segreteria, cliente e lista d'attesa
+//  {gift: id}           buono regalo richiesto: email a chi lo compra con IBAN e causale
 //  {cron, items}        promemoria del giorno prima, inviati dal database alle 9:00
 //  {staff:true, to, subject, text, attachments?}  messaggio della segreteria, con eventuale PDF (serve l'accesso staff)
 //  {test:true}          email di prova (serve l'accesso staff)
@@ -148,37 +150,71 @@ function kit(c) {
 const howTo = '<div style="font-weight:bold;margin:0 0 8px">Come arrivare</div><p style="margin:0 0 12px;font-size:14px;line-height:1.5">A24 uscita Tivoli, poi via Prenestina Polense e bivio per San Vittorino, sotto la Porta di Neola. C’è un grande parcheggio.</p>';
 const balance = (b, c) => { const r = b.rent ? +b.rent.price || 0 : 0; return b.pay === 'gift' ? r : (c.price || 0) - (c.dep || 0) + r; };
 
-function confirmMail(b, c) {
+const cancelUrl = (id, tok) => SITE + '/#disdici=' + encodeURIComponent(id) + '.' + encodeURIComponent(tok);
+const cancelP = (id, tok) => id && tok ? '<p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#55627A">Non puoi più venire? <a href="' + cancelUrl(id, tok) + '" style="color:#D21E1E;font-weight:bold">Disdici o cambia data</a>. Fino a 7 giorni prima del corso l’acconto ti viene rimborsato; dopo puoi usarlo per un’altra data dello stesso corso.</p>' : '';
+
+export function confirmMail(b, c, id, tok) {
   const x = c.s[b.i], nome = esc(b.nome), bal = balance(b, c);
   const rentRow = b.rent ? [['Noleggio arma', esc(b.rent.name) + ' · ' + eur(b.rent.price) + ' (si paga al campo)']] : [];
   if (b.status === 'req') {
     return { subject: 'Richiesta ricevuta · ' + c.name, html: wrap('Richiesta ricevuta',
       'Ciao <b>' + nome + '</b>, abbiamo ricevuto la tua richiesta per il <b>' + esc(c.name) + '</b>. Il posto è bloccato per te per <b>48 ore</b>.',
       box([['Quando', when(c, x)], ['Codice', esc(b.code)]].concat(rentRow)) +
-      '<p style="margin:0 0 12px;font-size:14px;line-height:1.5">La segreteria controlla il tuo corso basico e ti risponde via email. Se la richiesta è approvata ti mandiamo IBAN e causale per l’acconto di <b>' + eur(c.dep) + '</b>.</p>') };
+      '<p style="margin:0 0 12px;font-size:14px;line-height:1.5">La segreteria controlla il tuo corso basico e ti risponde via email. Se la richiesta è approvata ti mandiamo IBAN e causale per l’acconto di <b>' + eur(c.dep) + '</b>.</p>' + cancelP(id, tok)) };
   }
   if (b.status === 'ok') {
     return { subject: 'Posto confermato · ' + c.name + ' · ' + dLong(x[0]), html: wrap('Posto confermato',
       'Ciao <b>' + nome + '</b>, il tuo posto al <b>' + esc(c.name) + '</b> è confermato' + (b.pay === 'gift' ? ': il buono regalo copre la quota del corso.' : '.'),
       box([['Quando', when(c, x)], ['Codice', esc(b.code)], ['Da pagare al campo', bal ? eur(bal) + (b.rent ? ' (noleggio arma)' : '') : 'niente']]) +
       kit(c) + howTo + btn(MAPS, 'Apri in Google Maps', true) + btn(calLink(b, c, x), 'Aggiungi al calendario') +
-      '<p style="margin:14px 0 0;font-size:14px">Ti aspettiamo <b>15 minuti prima</b> per l’accoglienza. Il giorno prima ti mandiamo un promemoria.</p>') };
+      '<p style="margin:14px 0 0;font-size:14px">Ti aspettiamo <b>15 minuti prima</b> per l’accoglienza. Il giorno prima ti mandiamo un promemoria.</p>' + cancelP(id, tok)) };
   }
   return { subject: 'Posto prenotato · ' + c.name + ' · ' + dLong(x[0]), html: wrap('Posto prenotato',
     'Ciao <b>' + nome + '</b>, abbiamo bloccato il tuo posto al <b>' + esc(c.name) + '</b> per <b>48 ore</b>. Per confermarlo fai il bonifico dell’acconto:',
     box([['Importo', eur(c.dep)], ['IBAN', IBAN], ['Intestato a', 'A.S.D. Porta Neola'], ['Causale', 'Acconto ' + esc(b.code)]]) +
     box([['Quando', when(c, x)], ['Codice', esc(b.code)], ['Saldo al campo', eur(bal) + (b.rent ? ' (noleggio arma compreso)' : '')]]) +
     '<p style="margin:0 0 16px;font-size:14px;line-height:1.5">Appena arriva l’accredito ti confermiamo il posto via email. Se il bonifico non arriva entro 48 ore il posto torna libero.</p>' +
-    kit(c) + btn(calLink(b, c, x), 'Aggiungi al calendario', true)) };
+    kit(c) + btn(calLink(b, c, x), 'Aggiungi al calendario', true) + cancelP(id, tok)) };
 }
 
-function reminderMail(b, c) {
+function reminderMail(b, c, id, tok) {
   const x = c.s[b.i], bal = balance(b, c);
   const lunch = (c.chips || []).some(z => /pranzo incluso/i.test(z)) ? 'Il pranzo è incluso nel corso.' : 'Il pranzo è a parte: al campo c’è un furgoncino per colazione, pranzo e snack.';
   return { subject: 'Domani il tuo ' + c.name + ' · Porta Neola', html: wrap('Ci vediamo domani!',
     'Ciao <b>' + esc(b.nome) + '</b>, ti ricordiamo il <b>' + esc(c.name) + '</b>. Ti aspettiamo <b>15 minuti prima</b> per l’accoglienza.',
     box([['Quando', when(c, x)], ['Codice', esc(b.code)], ['Da pagare al campo', bal ? eur(bal) + (b.rent ? ' (noleggio ' + esc(b.rent.name) + ' compreso)' : '') : 'niente, è tutto pagato']]) +
-    kit(c) + howTo + btn(MAPS, 'Apri in Google Maps', true) + btn(calLink(b, c, x), 'Aggiungi al calendario') + '<p style="margin:14px 0 0;font-size:14px">' + lunch + '</p>') };
+    kit(c) + howTo + btn(MAPS, 'Apri in Google Maps', true) + btn(calLink(b, c, x), 'Aggiungi al calendario') + '<p style="margin:14px 0 0;font-size:14px">' + lunch + '</p>' + cancelP(id, tok)) };
+}
+
+export function cancelMails(r) {
+  const b = r.b, c = r.c || {}, date = b.date ? dLong(b.date) : '', paid = b.status === 'ok' && b.pay !== 'gift' && b.pay !== 'cash';
+  const refund = b.early ? (b.pay === 'gift' ? 'Il buono regalo torna valido.' : paid ? 'Rimborso dell’acconto di ' + eur(c.dep) + ' da fare.' : b.status === 'ok' ? 'Acconto pagato in contanti: da restituire.' : 'Nessun acconto ancora versato.') : 'Meno di 7 giorni al corso: l’acconto non si rimborsa (si può usare per un’altra data dello stesso corso).';
+  const out = [];
+  out.push({ to: r.staff, subject: 'Disdetta · ' + (c.short || b.courseName || '') + ' · ' + date, html: wrap('Disdetta online',
+    '<b>' + esc((b.nome || '') + ' ' + (b.cognome || '')) + '</b> ha disdetto da solo la sua iscrizione. Il posto è di nuovo libero sul sito.',
+    box([['Corso', esc(b.courseName || c.name || '')], ['Data', date], ['Codice', esc(b.code)], ['Telefono', esc(b.tel || '')], ['Email', esc(b.email || '—')], ['Giorni al corso', String(b.days)], ['Acconto', refund]]) +
+    (r.waitlist && r.waitlist.length ? '<p style="font-size:14px">' + (r.waitlist.length === 1 ? 'Abbiamo avvisato via email <b>1</b> persona in lista d’attesa' : 'Abbiamo avvisato via email le <b>' + r.waitlist.length + '</b> persone in lista d’attesa') + ' per questa data.</p>' : ''),
+    'Email automatica per lo staff dal sito Porta Neola.') });
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email || '')) out.push({ to: b.email, subject: 'Disdetta confermata · ' + (b.courseName || c.name || ''), html: wrap('Disdetta confermata',
+    'Ciao <b>' + esc(b.nome) + '</b>, abbiamo cancellato la tua iscrizione al <b>' + esc(b.courseName || c.name || '') + '</b> di ' + date + '.',
+    '<p style="margin:0 0 12px;font-size:14px;line-height:1.5">' + (b.early ? (b.pay === 'gift' ? 'Il tuo buono regalo è di nuovo valido: puoi usarlo per un’altra data.' : b.status === 'ok' ? 'Ti rimborsiamo l’acconto di <b>' + eur(c.dep) + '</b> nei prossimi giorni.' : 'Non avevi ancora versato l’acconto: non devi fare nulla.')
+      : 'Mancavano meno di 7 giorni al corso, quindi l’acconto non si rimborsa: puoi usarlo per un’altra data dello stesso corso. Scrivici o chiamaci per sceglierla.') + '</p>' +
+    btn(SITE + '/#corso-' + encodeURIComponent(b.c), 'Vedi le altre date', true)) });
+  for (const w of (r.waitlist || []).slice(0, 30)) out.push({ to: w.email, subject: 'Si è liberato un posto · ' + (b.courseName || c.name || '') + ' · ' + date, html: wrap('Si è liberato un posto!',
+    'Ciao <b>' + esc(w.nome) + '</b>, si è liberato un posto al <b>' + esc(b.courseName || c.name || '') + '</b> di <b>' + date + '</b>, la data per cui eri in lista d’attesa.',
+    '<p style="margin:0 0 14px;font-size:14px;line-height:1.5">Abbiamo avvisato tutte le persone in lista: il posto va a chi si iscrive per primo dal sito.</p>' + btn(SITE + '/#corso-' + encodeURIComponent(b.c), 'Prenota il posto', true),
+    'Ricevi questa email perché ti eri messo in lista d’attesa sul sito del Porta Neola.') });
+  return out;
+}
+
+export function giftMail(r) {
+  const g = r.g;
+  return { subject: 'Buono regalo · come completare l’acquisto', html: wrap('Grazie per il tuo regalo!',
+    'Ciao <b>' + esc(g.nome) + '</b>, abbiamo ricevuto la tua richiesta di buono regalo per <b>' + esc((g.dest || '') + ' ' + (g.destCog || '')) + '</b>. Per completare l’acquisto fai il bonifico:',
+    box([['Importo', eur(r.price)], ['IBAN', IBAN], ['Intestato a', 'A.S.D. Porta Neola'], ['Causale', 'Buono ' + esc(g.code)]]) +
+    box([['Regalo', esc(r.name)], ['Codice del buono', esc(g.code)]]) +
+    '<p style="margin:0;font-size:14px;line-height:1.5">Appena arriva l’accredito ti mandiamo il buono in PDF' + (g.to === 'dest' && g.destMail ? ', e lo inviamo anche a ' + esc(g.destMail) : '') + '. Se preferisci pagare in contanti, passa in segreteria negli orari di apertura.</p>',
+    'Ricevi questa email perché hai chiesto un buono regalo sul sito del Porta Neola. Per qualsiasi cosa rispondi a questa email o chiamaci.') };
 }
 
 function staffTextMail(text) {
@@ -254,16 +290,30 @@ export async function onRequestPost({ request, env }) {
       let sent = 0;
       for (const it of (b.items || []).slice(0, 90)) {
         if (!it.b || !it.c || !it.c.s || !it.c.s[it.b.i]) continue;
-        const m = reminderMail(it.b, it.c);
+        const m = reminderMail(it.b, it.c, it.id, it.tok);
         try { await send(env, it.b.email, m.subject, m.html); sent++; } catch (e) { /* continua con gli altri */ }
         try { const t0 = times(it.c, it.c.s[it.b.i])[0]; await pushTo(env, 'code', it.b.code, { title: 'Domani hai il corso', body: (it.c.short || it.c.name || 'Corso') + ' alle ' + t0.sh + ' al Porta Neola. Ricordati il porto d’armi!', url: '/', tag: 'rem-' + it.b.code }); } catch (e) { /* facoltativo */ }
       }
       return json({ ok: true, sent });
     }
+    if (b.cancelled) {
+      const r = await rpc('cancel_claim', { p_id: String(b.cancelled) });
+      if (!r || !r.b) return json({ ok: true, skipped: true });
+      let sent = 0;
+      for (const m of cancelMails(r)) { if (!m.to) continue; try { await send(env, m.to, m.subject, m.html); sent++; } catch (e) { /* continua */ } }
+      try { await pushTo(env, 'staff', null, { title: 'Disdetta · ' + (r.b.courseName || ''), body: (r.b.nome || '') + ' ' + (r.b.cognome || '') + ' ha liberato il posto' + (r.b.date ? ' del ' + dLong(r.b.date) : ''), url: '/staff.html#staff', tag: 'canc-' + b.cancelled, icon: '/icons/staff-192.png' }); } catch (e) { /* facoltativo */ }
+      return json({ ok: true, sent });
+    }
+    if (b.gift) {
+      const r = await rpc('gift_customer', { p_id: String(b.gift) });
+      if (!r || !r.g) return json({ ok: true, skipped: true });
+      const m = giftMail(r);
+      return json({ ok: true, id: await send(env, r.g.email, m.subject, m.html) });
+    }
     if (b.confirm) {
       const r = await rpc('mail_customer', { p_id: String(b.confirm) });
       if (!r || !r.c || !r.c.s || !r.c.s[r.b.i]) return json({ ok: true, skipped: true });
-      const m = confirmMail(r.b, r.c);
+      const m = confirmMail(r.b, r.c, r.id, r.tok);
       return json({ ok: true, id: await send(env, r.b.email, m.subject, m.html) });
     }
     if (b.staff || b.test || b.summaryNow) {

@@ -1329,6 +1329,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 
 @media (max-width:700px){.za-band{grid-template-columns:1fr;padding:22px}.za-band .za{font-size:1.9rem}}
 #appStats .tbl{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff;border-radius:12px;overflow:hidden}#appStats .tbl th,#appStats .tbl td{padding:10px 12px;border-bottom:1px solid #E3E8F0;text-align:left}#appStats .tbl th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#5A6B85;background:#F7F9FC}
+.cn-box{display:grid;gap:6px;background:var(--bg-2,#F3F6FA);border-radius:12px;padding:12px 14px;font-size:.92rem}.cn-box div{display:flex;justify-content:space-between;gap:12px}.cn-box span{color:var(--muted,#5A6B85)}
 [data-app][hidden],#appInvite[hidden]{display:none!important}
 #appInvite{margin-top:18px;text-align:left;background:#0B1628;color:#fff;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
 #appInvite img{width:40px;height:40px;border-radius:10px;flex:none}
@@ -2519,6 +2520,10 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   <div class="dlg-foot"><button class="btn ghost-d sm" type="button" data-close="gfWalkDlg">Annulla</button><button class="btn red sm" type="button" id="gwSave">Crea buono</button></div>
 </dialog>
 
+<dialog id="cnDlg" class="dlg mini" aria-labelledby="cnTitle">
+  <div class="dlg-head"><div class="dlg-top"><div><h3 id="cnTitle">La tua iscrizione</h3><p>Disdici o cambia data</p></div><button class="x" type="button" data-close="cnDlg" aria-label="Chiudi">×</button></div></div>
+  <div class="dlg-body" id="cnBody"></div>
+</dialog>
 <dialog id="walkDlg" class="dlg mini" aria-labelledby="walkTitle">
   <div class="dlg-head"><div class="dlg-top"><div><h3 id="walkTitle">Prenotazione in sede</h3><p>Occupa un posto per chi si iscrive al campo e paga l’acconto in contanti.</p></div><button class="x" type="button" data-close="walkDlg" aria-label="Chiudi">×</button></div></div>
   <form class="dlg-body" id="walkForm" novalidate>
@@ -4219,6 +4224,32 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function testMail(btn){btn.disabled=true;Promise.resolve(dbReady).then(function(){return sb.auth.getSession()}).then(function(r){var t=r.data&&r.data.session&&r.data.session.access_token;
       return fetch('/api/mail',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({test:true})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
       flash(r.ok?'Email di prova inviata: controlla la posta (anche lo spam)':'Email non inviata: '+(j.error||r.status))})}).catch(function(){flash('Email non inviata: controlla la connessione')}).then(function(){btn.disabled=false})}
+  // --- disdetta dal link dell'email (#disdici=ID.TOKEN)
+  function cnOpen(){var m=/^#disdici=([^.]+)\.(.+)$/.exec(location.hash);if(!m)return;var id=decodeURIComponent(m[1]),tok=decodeURIComponent(m[2]),dlg=F('cnDlg'),bd=F('cnBody');
+    try{history.replaceState(null,'',location.pathname+location.search+'#top')}catch(e){}
+    var tel='351 856 3614',wa=function(code){return 'https://wa.me/393518563614?text='+encodeURIComponent('Ciao, vorrei cambiare data per la mia iscrizione '+code)};
+    var help='<p class="hint-s" style="margin-top:14px">Per qualsiasi dubbio chiamaci al <a href="tel:+393518563614">'+tel+'</a>.</p>';
+    bd.innerHTML='<p>Carico la tua iscrizione…</p>';openD(dlg);
+    Promise.resolve(dbReady).then(function(){return rpc('pub_cancel_info',{p_id:id,p_tok:tok})}).then(function(d){
+      if(d.cancelled){bd.innerHTML='<p>Questa iscrizione è già stata disdetta.</p>'+help;return}
+      var rows='<div class="cn-box"><div><span>Corso</span><b>'+esc(d.course)+'</b></div><div><span>Data</span><b>'+dt(d.date)+(d.hours?' · '+esc(d.hours):'')+'</b></div><div><span>Codice</span><b>'+esc(d.code)+'</b></div></div>';
+      if(d.past){bd.innerHTML='<p>Ciao <b>'+esc(d.nome)+'</b>, questo corso si è già svolto.</p>'+rows+help;return}
+      var paid=d.status==='ok',txt;
+      if(d.early)txt=d.pay==='gift'?'Mancano <b>'+d.days+' giorni</b>: se disdici adesso il tuo buono regalo torna valido e puoi usarlo per un’altra data.':paid?'Mancano <b>'+d.days+' giorni</b>: se disdici adesso ti rimborsiamo l’acconto di <b>'+eur(d.dep)+'</b>.':'Non hai ancora versato l’acconto: puoi disdire senza problemi.';
+      else txt=d.days===0?'Il corso è <b>oggi</b>':'Mancano <b>'+d.days+(d.days===1?' giorno':' giorni')+'</b> al corso';
+      if(!d.early)txt+=(paid?': l’acconto non si rimborsa più, ma puoi usarlo per <b>un’altra data dello stesso corso</b>. Scrivici e la scegliamo insieme.':'.');
+      bd.innerHTML='<p>Ciao <b>'+esc(d.nome)+'</b>, ecco la tua iscrizione.</p>'+rows+'<p style="margin:14px 0">'+txt+'</p>'+
+        '<div class="row4" style="display:flex;flex-wrap:wrap;gap:10px">'+(d.early||!paid?'<button class="btn red sm" type="button" id="cnGo">Disdici l’iscrizione</button><a class="btn ghost-d sm" href="'+wa(d.code)+'" target="_blank" rel="noopener">Preferisco cambiare data</a>':'<a class="btn red sm" href="'+wa(d.code)+'" target="_blank" rel="noopener">Scrivici per cambiare data</a><button class="btn ghost-d sm" type="button" id="cnGo">Disdici comunque</button>')+'</div><p class="err" id="cnErr" style="margin-top:10px"></p>'+help;
+      var go=F('cnGo'),armed=0;go.addEventListener('click',function(){
+        if(Date.now()-armed>5000){armed=Date.now();go.textContent='Confermi? Premi di nuovo';return}
+        go.disabled=true;go.textContent='Disdico…';
+        rpc('pub_cancel',{p_id:id,p_tok:tok}).then(function(r){postMail({cancelled:r.id});
+          bd.innerHTML='<p><b>Fatto: la tua iscrizione è stata disdetta</b> e il posto è di nuovo libero.</p><p>'+(r.early?(d.pay==='gift'?'Il tuo buono regalo è di nuovo valido.':paid?'Ti rimborsiamo l’acconto di <b>'+eur(d.dep)+'</b> nei prossimi giorni.':'Non devi fare nient’altro.'):paid?'L’acconto resta valido per un’altra data dello stesso corso: scrivici per sceglierla.':'Non devi fare nient’altro.')+' Ti abbiamo mandato un’email di conferma.</p><p><a class="btn ghost-d sm" href="#corso-'+encodeURIComponent(d.cid)+'" data-close="cnDlg">Vedi le altre date</a></p>'+help;
+          var a=bd.querySelector('[data-close]');if(a)a.addEventListener('click',function(){closeD(dlg)});
+          if(typeof pubSlots==='function')try{pubSlots()}catch(e){}},
+          function(e){go.disabled=false;go.textContent='Disdici l’iscrizione';F('cnErr').textContent=/PASSATO/.test(e.message||'')?'Il corso si è già svolto.':/LINK/.test(e.message||'')?'Iscrizione non trovata: forse è già stata disdetta.':'Connessione non riuscita: riprova tra poco o chiamaci.'})});
+    },function(e){bd.innerHTML='<p>'+(/LINK/.test(e&&e.message||'')?'Questo link non è valido oppure l’iscrizione è già stata cancellata.':'Connessione non riuscita: riprova tra poco.')+'</p>'+help})}
+  addEventListener('hashchange',function(){if(DBON&&/^#disdici=/.test(location.hash))cnOpen()});
   function sumNow(btn){btn.disabled=true;var l=btn.textContent;btn.textContent='Preparo il riepilogo…';Promise.resolve(dbReady).then(function(){return sb.auth.getSession()}).then(function(r){var t=r.data&&r.data.session&&r.data.session.access_token;
       return fetch('/api/mail',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({summaryNow:true})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
       flash(r.ok&&j.id?'Riepilogo inviato a '+j.to+' con il file di backup':r.ok?'Riepilogo non inviato: salva prima l’indirizzo in “Invia a”':'Riepilogo non inviato: '+(j.error||r.status))})}).catch(function(){flash('Riepilogo non inviato: controlla la connessione')}).then(function(){btn.disabled=false;btn.textContent=l})}
@@ -4242,7 +4273,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   var PKIND={book:'booking',wait:'waitlist',train:'trbooking',gift:'voucher'};
   function pubSend(kind,o,ui){if(!DBON)return;hid(o,'_pend',true);
     var p=Promise.resolve(dbReady).then(function(){return rpc('pub_'+kind,{p:o})}).then(function(d){
-      Object.assign(o,d.data);hid(o,'_id',d.id);o._pend=false;try{if(kind==='book')postMail({confirm:d.id});var mm=kind==='book'?mailCourse(o,'online'):kind==='train'?mailTrain(o):o._mail;if(mm)sendMail(d.id,mm)}catch(x){console.warn('mail',x)}if(STAFFDB)(SAVED.r[PKIND[kind]]=SAVED.r[PKIND[kind]]||{})[d.id]=js(o);
+      Object.assign(o,d.data);hid(o,'_id',d.id);o._pend=false;try{if(kind==='book')postMail({confirm:d.id});if(kind==='gift')postMail({gift:d.id});var mm=kind==='book'?mailCourse(o,'online'):kind==='train'?mailTrain(o):o._mail;if(mm)sendMail(d.id,mm)}catch(x){console.warn('mail',x)}if(STAFFDB)(SAVED.r[PKIND[kind]]=SAVED.r[PKIND[kind]]||{})[d.id]=js(o);
       if(ui&&ui.ok)ui.ok(d);rerender();
     },function(e){var k=KINDS[PKIND[kind]];k[1](k[0]().filter(function(x){return x!==o}));if(kind==='book'&&o.gift){var gg=V.find(function(z){return z.code===o.gift});if(gg){gg.used=null}}
       if(ui&&ui.err)ui.err(errMsg(e));else flash(errMsg(e));rerender()});
@@ -4352,7 +4383,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     }).catch(function(e){er.className='slg-err';er.textContent='Password non cambiata: '+(/NON_AUTORIZZATO/.test(e.message||'')?'serve l’accesso da amministratore.':(e.message||'errore'));er.hidden=false})}
   function dbStaffUpd(u,patch,msg){sb.from('staff').update(patch).eq('email',u.email).then(function(r){if(r.error){flash('Modifica non salvata');loadStaff().then(renderAcc);return}Object.assign(u,patch,{mfa:(patch.role||u.role)==='admin'});renderAcc();if(msg)flash(msg)})}
   function dbStaffDel(u){sb.from('staff').delete().eq('email',u.email).then(function(r){if(r.error){flash('Account non eliminato');return}U=U.filter(function(x){return x!==u});renderAcc();flash('Account eliminato')})}
-  function dbBoot(){if(!DBON)return;
+  function dbBoot(){if(!DBON)return;setTimeout(cnOpen,0);
     var n=document.querySelector('#staffLogin .slg-note');if(n)n.hidden=true;
     var mf=F('slgMfa'),p=mf.querySelector('.slg-txt');if(p)p.id='slgMfaTxt';var q=document.createElement('div');q.id='slgQr';q.className='slg-qr';q.hidden=true;mf.insertBefore(q,p.nextSibling);
     var me=F('meBar');var pf=document.createElement('form');pf.id='pwForm';pf.className='pw-form';pf.hidden=true;pf.setAttribute('novalidate','');
