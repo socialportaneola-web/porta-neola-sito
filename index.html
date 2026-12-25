@@ -1602,8 +1602,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         <figure><figcaption><small>Foto 2</small>L’uliveto</figcaption></figure>
         <figure><figcaption><small>Foto 3</small>Linee carabina 200 m</figcaption></figure>
         <figure><figcaption><small>Foto 4</small>L’armeria</figcaption></figure>
-        <figure><figcaption><small>Foto 5</small>Tiro dinamico</figcaption></figure>
-        <figure class="w2"><figcaption><small>Foto 6</small>Una gara IDPA</figcaption></figure>
+        <figure><figcaption><small>Foto 5</small>Una gara IDPA</figcaption></figure>
       </div>
       <p class="demo-note" id="galNote">Anteprima: gli spazi colorati vanno sostituiti con le foto del campo, dall’area staff → Contenuti.</p>
     </div>
@@ -3644,7 +3643,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       if(k==='break'){el.textContent=Q.fuoco?Math.floor((Q.freq-Q.ord)/Q.fuoco):'—';return}
       el.textContent=Q[k]});
   }
-  var G=[{cap:'Le linee pistola',img:''},{cap:'L’uliveto',img:''},{cap:'Linee carabina 200 m',img:''},{cap:'L’armeria',img:''},{cap:'Tiro dinamico',img:''},{cap:'Una gara IDPA',img:''}];
+  var G=[{cap:'Le linee pistola',img:''},{cap:'L’uliveto',img:''},{cap:'Linee carabina 200 m',img:''},{cap:'L’armeria',img:''},{cap:'Una gara IDPA',img:''}];
+  function fixGal(v){return (v||[]).filter(function(g){return g.img||!/sagoma mobile|^tiro dinamico$/i.test(g.cap||'')}).slice(0,5)}
   function renderGallery(){
     var figs=document.querySelectorAll('#galleryGrid figure');
     G.forEach(function(g,i){var f=figs[i];if(!f)return;
@@ -4241,7 +4241,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   var sb=null,STAFFDB=false,dbReady=null,SAVED={c:{},r:{}},PEND=[],remCur='',polling=null;
   var KINDS={booking:[function(){return B},function(v){B=v}],history:[function(){return H},function(v){H=v}],waitlist:[function(){return W},function(v){W=v}],voucher:[function(){return V},function(v){V=v}],trbooking:[function(){return TB},function(v){TB=v}]};
   var CKEYS={courses:[function(){return C},function(v){C=v}],rentals:[function(){return R},function(v){R=v}],events:[function(){return E},function(v){E=v}],notices:[function(){return N},function(v){N=v}],
-    instructors:[function(){return T},function(v){T=v}],gallery:[function(){return G},function(v){G=v}],prices:[function(){return Q},function(v){Q=v}],trainings:[function(){return TS},function(v){TS=v}],
+    instructors:[function(){return T},function(v){T=v}],gallery:[function(){return G},function(v){G=fixGal(v)}],prices:[function(){return Q},function(v){Q=v}],trainings:[function(){return TS},function(v){TS=v}],
     hours:[function(){return window.PN_HOURS},function(v){var h=window.PN_HOURS;Object.keys(v||{}).forEach(function(k){h[k]=v[k]})}]};
   function hid(o,k,v){Object.defineProperty(o,k,{value:v,enumerable:false,writable:true,configurable:true})}
   function newId(){try{return crypto.randomUUID()}catch(e){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2)}}
