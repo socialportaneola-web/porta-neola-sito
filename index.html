@@ -247,6 +247,15 @@ section{padding-block:96px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .day{background:var(--white);border-radius:18px;padding:18px 14px;box-shadow:0 1px 0 var(--line);display:grid;gap:8px;align-content:start;min-height:130px}
 .day.today{box-shadow:inset 0 0 0 2.5px var(--blue)}
+.sp-tag{font-family:var(--f-mono);font-size:.64rem;color:var(--red);font-weight:700;text-transform:uppercase}
+.feste{margin-top:22px;background:var(--white);border-radius:18px;padding:20px 22px;box-shadow:0 1px 0 var(--line)}
+.feste h3{margin:0 0 12px}
+.feste ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.feste li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.feste li small{display:block;color:var(--muted);font-size:.8rem}
+.feste li b{font-family:var(--f-mono);white-space:nowrap}.feste li.cl b{color:var(--red)}
+.feste p{margin:12px 0 0;color:var(--muted);font-size:.92rem}
+a.notice{text-decoration:none}
 .day h3{font-size:.86rem;text-transform:uppercase}
 .day .today-tag{font-family:var(--f-mono);font-size:.64rem;color:var(--blue);font-weight:700}
 .day .h{font-family:var(--f-mono);font-size:.9rem;font-weight:500}
@@ -2726,8 +2735,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 
   // Ora di Roma
   var p={};
-  try{new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',weekday:'short',month:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});}
-  catch(e){var n=new Date();p={weekday:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n.getDay()],month:String(n.getMonth()+1),hour:String(n.getHours()),minute:String(n.getMinutes())};}
+  try{new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',weekday:'short',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});}
+  catch(e){var n=new Date();p={weekday:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n.getDay()],year:String(n.getFullYear()),day:String(n.getDate()),month:String(n.getMonth()+1),hour:String(n.getHours()),minute:String(n.getMinutes())};}
   var month=+p.month, mins=(+p.hour%24)*60+(+p.minute);
   var dayIdx=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(p.weekday);
   var cur=(month===7||month===8)?'est':(month>=4&&month<=10)?'pa':'inv';
@@ -2743,6 +2752,22 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function slots(s,i){var h=H[s];return parse(i===0?h.mon:i===6?h.sun:i===5?(h.sat!=null?h.sat:h.wk):h.wk)}
   function f(x){return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
   var names=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+  // Giorni con orario speciale (feste): "HH:MM-HH:MM" oppure vuoto = chiuso
+  var SP=window.PN_SPECIAL={
+    '2026-12-24':['09:00-13:00','Vigilia di Natale'],'2026-12-25':['','Natale'],'2026-12-26':['','Santo Stefano'],
+    '2026-12-31':['09:00-13:00','San Silvestro'],'2027-01-01':['','Capodanno'],'2027-01-06':['09:00-13:00','Epifania']
+  };
+  var Y=+p.year,DD=+p.day,MN=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  function dOf(o){return new Date(Date.UTC(Y,month-1,DD+o))}
+  function iso(o){return dOf(o).toISOString().slice(0,10)}
+  function seasonOf(m){return (m===7||m===8)?'est':(m>=4&&m<=10)?'pa':'inv'}
+  function slotsOn(o){var k=iso(o);if(SP[k])return parse(SP[k][0]);var d=dOf(o);return slots(seasonOf(d.getUTCMonth()+1),(d.getUTCDay()+6)%7)}
+  function spDate(k){var d=new Date(k+'T12:00:00Z');return names[(d.getUTCDay()+6)%7]+' '+d.getUTCDate()+' '+MN[d.getUTCMonth()]}
+  function spHours(k){var sl=parse(SP[k][0]);return sl.length?sl.map(function(x){return f(x[0])+'–'+f(x[1])}).join(', '):'chiuso'}
+  function upcoming(days){var a=iso(0),b=iso(days);return Object.keys(SP).filter(function(k){return k>=a&&k<=b}).sort()}
+  window.PN_holidayNotice=function(){var ks=upcoming(14);if(!ks.length)return '';
+    return '<a class="notice warn" href="#orari"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span>Orari delle feste: '+
+      ks.map(function(k){var d=new Date(k+'T12:00:00Z');return d.getUTCDate()+'/'+(d.getUTCMonth()+1)+' '+spHours(k)}).join(' · ')+'</span></a>'};
   var hints={pa:'In vigore da aprile a giugno e a settembre–ottobre.',inv:'In vigore da novembre a marzo.',est:'In vigore a luglio e agosto.'};
 
   function render(s){
@@ -2752,23 +2777,29 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     });
     var html='';
     names.forEach(function(n,i){
-      var sl=slots(s,i), isToday=(s===cur&&i===dayIdx);
-      html+='<div class="day'+(isToday?' today':'')+'"><h3>'+n+'</h3>'+(isToday?'<span class="today-tag">OGGI</span>':'')+
+      var sp=s===cur&&SP[iso(i-dayIdx)], sl=sp?parse(sp[0]):slots(s,i), isToday=(s===cur&&i===dayIdx);
+      html+='<div class="day'+(isToday?' today':'')+(sp?' special':'')+'"><h3>'+n+'</h3>'+(isToday?'<span class="today-tag">OGGI</span>':'')+(sp?'<span class="sp-tag">'+sp[1]+'</span>':'')+
         sl.map(function(x){return '<span class="h">'+f(x[0])+'–'+f(x[1])+'</span>'}).join('')+
         (!sl.length?'<span class="x">chiuso</span>':(sl[sl.length-1][1]<=t(14)?'<span class="x">pomeriggio chiuso</span>':''))+'</div>';
     });
     document.getElementById('days').innerHTML=html;
     document.getElementById('hint').textContent=hints[s]+' Per conferme chiama il 351 856 3614.';
+    var fb=document.getElementById('feste'),ks=upcoming(60);
+    if(!fb){fb=document.createElement('div');fb.id='feste';fb.className='feste';document.getElementById('hint').after(fb)}
+    fb.hidden=!ks.length;
+    fb.innerHTML=ks.length?'<h3>Orari delle feste</h3><ul>'+ks.map(function(k){var c=!parse(SP[k][0]).length;return '<li'+(c?' class="cl"':'')+'><span>'+spDate(k)+'<small>'+SP[k][1]+'</small></span><b>'+spHours(k)+'</b></li>'}).join('')+'</ul><p>Tutti gli altri giorni vale il normale orario invernale.</p>':'';
   }
   document.querySelectorAll('.tabs button[data-s]').forEach(function(b){b.addEventListener('click',function(){render(b.dataset.s)})});
   var shown=cur;
   document.querySelectorAll('.tabs button[data-s]').forEach(function(b){b.addEventListener('click',function(){shown=b.dataset.s})});
   function status(){
-    var today=slots(cur,dayIdx), box=document.getElementById('status'), txt=document.getElementById('statusText');
+    var today=slotsOn(0), box=document.getElementById('status'), txt=document.getElementById('statusText');
     box.classList.remove('open','closed');
     var open=today.find(function(s){return mins>=s[0]&&mins<s[1]});
     if(open){box.classList.add('open');txt.textContent='Aperto ora · fino alle '+f(open[1]);}
-    else{var nx=today.find(function(s){return mins<s[0]});box.classList.add('closed');txt.textContent=nx?'Chiuso ora · apre alle '+f(nx[0]):'Chiuso ora · riapre domani';}
+    else{var nx=today.find(function(s){return mins<s[0]});box.classList.add('closed');if(nx){txt.textContent='Chiuso ora · apre alle '+f(nx[0])}
+      else{var o=1,ns=[];while(o<15&&!(ns=slotsOn(o)).length)o++;
+        txt.textContent=ns.length?'Chiuso ora · riapre '+(o===1?'domani':names[(dayIdx+o)%7].toLowerCase())+' alle '+f(ns[0][0]):'Chiuso ora';}}
   }
   window.PN_refreshHours=function(){render(shown);status()};
   render(cur);status();
@@ -3390,8 +3421,9 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       var range=(nx.end&&nx.end>nx.date)?dt(nx.date)+' – '+dt(nx.end):dt(nx.date);
       teaser='<a class="hero-ev" href="#eventi"><span class="he-date"><b>'+d.getDate()+'</b><span>'+MM[d.getMonth()]+'</span></span><span class="he-txt"><span class="he-kick">'+lbl+'</span><b>'+esc(nx.title)+'</b><small>'+range+' · '+esc(nx.time)+'</small></span><span class="he-go"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>';
     }
-    box.hidden=!act.length&&!teaser;
-    box.innerHTML=teaser+act.map(function(n){return '<div class="notice'+(n.kind==='warn'?' warn':'')+'"><svg viewBox="0 0 24 24">'+(n.kind==='warn'?'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>':'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')+'</svg><span>'+esc(n.text)+'</span></div>'}).join('');
+    var hol=window.PN_holidayNotice?window.PN_holidayNotice():'';
+    box.hidden=!act.length&&!teaser&&!hol;
+    box.innerHTML=teaser+hol+act.map(function(n){return '<div class="notice'+(n.kind==='warn'?' warn':'')+'"><svg viewBox="0 0 24 24">'+(n.kind==='warn'?'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>':'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')+'</svg><span>'+esc(n.text)+'</span></div>'}).join('');
   }
   // ===== EVENTI (pubblico) =====
   function okUrl(u){return /^https:\/\/[^\s"'<>]+$/i.test(u||'')}
