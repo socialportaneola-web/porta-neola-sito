@@ -31,7 +31,7 @@ begin
   if exists (select 1 from public.app_config where key = 'summary_last' and value = today) then return 'già inviato'; end if;
   insert into public.app_config(key, value) values ('summary_last', today) on conflict (key) do update set value = excluded.value;
   perform net.http_post(
-    url := 'https://porta-neola-sito.pages.dev/api/mail',
+    url := 'https://www.aspnroma.com/api/mail',
     body := jsonb_build_object('cron', (select value from public.app_config where key = 'cron_secret'), 'summary', coalesce(ns->>'sum','daily')),
     headers := '{"Content-Type":"application/json"}'::jsonb);
   return 'inviato';

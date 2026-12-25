@@ -25,7 +25,7 @@ import { pushTo } from '../../lib/webpush.js';
 
 const SB_URL = 'https://exumwpbdamnlakgjzlhv.supabase.co';
 const SB_KEY = 'sb_publishable_WyuctP1-Vq4AXVbwU0U0zw_Um54c2Je';
-const SITE = 'https://porta-neola-sito.pages.dev';
+const SITE = 'https://www.aspnroma.com';
 const IBAN = 'IT57 X030 1503 2000 0000 0340 7540';
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=Campo+di+Tiro+Porta+Neola+San+Vittorino+Roma';
 const LOC = 'Campo di Tiro Porta Neola, Via di San Vittorino, 00132 Roma';
@@ -102,7 +102,7 @@ async function smtpSend(m, opts = {}) {
   async function cmd(line, ok) { if (line != null) await w.write(enc.encode(line + '\r\n')); const x = await resp(); if (!ok.includes(x.code)) throw new Error('Gmail ' + x.code + ': ' + x.text.slice(0, 160)); return x; }
   try {
     await cmd(null, [220]);
-    await cmd('EHLO porta-neola-sito.pages.dev', [250]);
+    await cmd('EHLO www.aspnroma.com', [250]);
     try { await cmd('AUTH PLAIN ' + b64('\0' + m.user + '\0' + m.pass.replace(/\s+/g, '')), [235]); } catch (e) { throw new Error('Gmail non accetta l’accesso: controlla GMAIL_USER e la password per le app (' + e.message + ')'); }
     await cmd('MAIL FROM:<' + m.user + '>', [250]);
     for (const t of m.to) await cmd('RCPT TO:<' + t + '>', [250, 251]);

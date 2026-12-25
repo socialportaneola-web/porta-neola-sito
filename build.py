@@ -4,7 +4,8 @@ import sys
 src = open(sys.argv[1], encoding='utf-8').read()
 assert src.count('<head>') == 1
 def page(manifest, theme, apple, title):
-    tags = ('<head>\n<meta name="robots" content="noindex, nofollow">\n'
+    robots = '<meta name="robots" content="noindex, nofollow">\n' if manifest.startswith('staff') else ''
+    tags = ('<head>\n' + robots +
             f'<link rel="manifest" href="/{manifest}">\n<meta name="theme-color" content="{theme}">\n'
             f'<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">\n'
             f'<link rel="apple-touch-icon" href="/icons/{apple}.png">\n'

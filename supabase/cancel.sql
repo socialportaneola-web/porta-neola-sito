@@ -41,7 +41,7 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('id', id, 'tok', token, 'b', b, 'c', c)), '[]'::jsonb), count(*) into items, n from due;
   if n > 0 then
     perform net.http_post(
-      url := 'https://porta-neola-sito.pages.dev/api/mail',
+      url := 'https://www.aspnroma.com/api/mail',
       body := jsonb_build_object('cron', (select value from public.app_config where key = 'cron_secret'), 'items', items),
       headers := '{"Content-Type":"application/json"}'::jsonb);
   end if;

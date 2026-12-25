@@ -1,2 +1,6 @@
 User-agent: *
-Disallow: /
+Disallow: /staff.html
+Disallow: /staff
+Disallow: /api/
+
+Sitemap: https://www.aspnroma.com/sitemap.xml
