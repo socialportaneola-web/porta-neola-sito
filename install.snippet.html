@@ -112,3 +112,29 @@
   addEventListener('hashchange',function(){setTimeout(check,800)});
 })();
 </script>
+<style>
+#pnShare{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:52px;height:52px;border:0;border-radius:50%;background:#0F1F3A;color:#fff;display:grid;place-items:center;box-shadow:0 10px 28px -8px rgba(0,0,0,.55);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s}
+#pnShare:active{transform:scale(.92)}
+#pnShare svg{width:22px;height:22px}
+#pnShareMsg{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:31;background:#0F1F3A;color:#fff;padding:10px 18px;border-radius:999px;font:600 14px system-ui,sans-serif;box-shadow:0 10px 28px -8px rgba(0,0,0,.55)}
+@media print{#pnShare{display:none}}
+</style>
+<script>
+(function(){
+  if(__STAFF__)return;
+  var ua=navigator.userAgent,touch=/iPhone|iPad|iPod|Android/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  var app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(!app&&!touch)return;
+  var b=document.createElement('button');b.id='pnShare';b.type='button';b.setAttribute('aria-label','Condividi questa pagina');b.title='Condividi';
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  function msg(t){var m=document.getElementById('pnShareMsg');if(m)m.remove();m=document.createElement('div');m.id='pnShareMsg';m.textContent=t;document.body.appendChild(m);setTimeout(function(){m.remove()},2200)}
+  function link(){var h=location.hash;return 'https://www.aspnroma.com/'+(h&&h!=='#top'&&h!=='#'?h:'')}
+  b.addEventListener('click',function(){
+    var url=link(),title=document.title||'Campo di Tiro Porta Neola';
+    if(navigator.share){navigator.share({title:title,text:title,url:url}).catch(function(){});return}
+    try{navigator.clipboard.writeText(url).then(function(){msg('Link copiato')},function(){prompt('Copia il link',url)})}catch(e){prompt('Copia il link',url)}
+  });
+  function place(){document.body.appendChild(b)}
+  if(document.body)place();else addEventListener('DOMContentLoaded',place);
+})();
+</script>
