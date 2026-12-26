@@ -199,14 +199,14 @@ export function cancelMails(r) {
     'Ciao <b>' + esc(b.nome) + '</b>, abbiamo cancellato la tua iscrizione al <b>' + esc(b.courseName || c.name || '') + '</b> di ' + date + '.',
     '<p style="margin:0 0 12px;font-size:14px;line-height:1.5">' + (b.early ? (b.pay === 'gift' ? 'Il tuo buono regalo è di nuovo valido: puoi usarlo per un’altra data.' : b.status === 'ok' ? 'Ti rimborsiamo l’acconto di <b>' + eur(c.dep) + '</b> nei prossimi giorni.' : 'Non avevi ancora versato l’acconto: non devi fare nulla.')
       : 'Mancavano meno di 7 giorni al corso, quindi l’acconto non si rimborsa: puoi usarlo per un’altra data dello stesso corso. Scrivici o chiamaci per sceglierla.') + '</p>' +
-    btn(SITE + '/#corso-' + encodeURIComponent(b.c), 'Vedi le altre date', true)) });
+    btn(SITE + '/corsi/' + encodeURIComponent(b.c), 'Vedi le altre date', true)) });
   for (const w of (r.waitlist || []).slice(0, 30)) out.push(waitMail(w, b.courseName || c.name || '', date, b.c));
   return out;
 }
 function waitMail(w, courseName, date, cid) {
   return { to: w.email, subject: 'Si è liberato un posto · ' + courseName + ' · ' + date, html: wrap('Si è liberato un posto!',
     'Ciao <b>' + esc(w.nome) + '</b>, si è liberato un posto al <b>' + esc(courseName) + '</b> di <b>' + date + '</b>, la data per cui eri in lista d’attesa.',
-    '<p style="margin:0 0 14px;font-size:14px;line-height:1.5">Abbiamo avvisato tutte le persone in lista: il posto va a chi si iscrive per primo dal sito.</p>' + btn(SITE + '/#corso-' + encodeURIComponent(cid), 'Prenota il posto', true),
+    '<p style="margin:0 0 14px;font-size:14px;line-height:1.5">Abbiamo avvisato tutte le persone in lista: il posto va a chi si iscrive per primo dal sito.</p>' + btn(SITE + '/corsi/' + encodeURIComponent(cid), 'Prenota il posto', true),
     'Ricevi questa email perché ti eri messo in lista d’attesa sul sito del Porta Neola.') };
 }
 
