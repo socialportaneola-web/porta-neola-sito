@@ -128,7 +128,7 @@
   var b=document.createElement('button');b.id='pnShare';b.type='button';b.setAttribute('aria-label','Condividi questa pagina');b.title='Condividi';
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   function msg(t){var m=document.getElementById('pnShareMsg');if(m)m.remove();m=document.createElement('div');m.id='pnShareMsg';m.textContent=t;document.body.appendChild(m);setTimeout(function(){m.remove()},2200)}
-  function link(){var h=location.hash;return 'https://www.aspnroma.com/'+(h&&h!=='#top'&&h!=='#'?h:'')}
+  function link(){var h=location.hash;return 'https://www.aspnroma.com'+location.pathname.replace(/\.html$/,'').replace(/\/index$/,'/')+(h&&h!=='#top'&&h!=='#'?h:'')}
   b.addEventListener('click',function(){
     var url=link(),title=document.title||'Campo di Tiro Porta Neola';
     if(navigator.share){navigator.share({title:title,text:title,url:url}).catch(function(){});return}

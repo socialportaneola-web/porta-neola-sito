@@ -18,4 +18,6 @@ def page(manifest, theme, apple, title):
     return out[:i] + snip + out[i:]
 open('index.html', 'w', encoding='utf-8').write(page('manifest.webmanifest', '#ffffff', 'apple-touch-icon', 'Porta Neola'))
 open('staff.html', 'w', encoding='utf-8').write(page('staff.webmanifest', '#0B1628', 'staff-apple-touch-icon', 'PN Staff'))
+import routes
+print(len(routes.build(sys.argv[1])), 'indirizzi')
 print('ok')
