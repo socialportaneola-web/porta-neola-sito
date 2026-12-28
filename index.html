@@ -1305,6 +1305,15 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 .zq-fb .btn{margin-top:8px}
 .zq-score{font-family:var(--f-mono);font-size:3.6rem;font-weight:700;color:#7CF29A;line-height:1}.zq-score small{font-size:1.4rem;color:#9FC0EE}
 .zq-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+.trend{background:var(--white,#fff);border-radius:18px;padding:18px 20px 14px;margin:0 0 22px;box-shadow:0 1px 0 var(--line,#e3e8f0);color:var(--ink,#0B1628)}
+.trend svg{width:100%;height:auto;display:block;font:11px var(--f-mono,monospace);fill:currentColor;overflow:visible}
+.trend svg text{fill:currentColor;opacity:.7}
+.tr-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+.tr-head h3{margin:0 0 2px}.tr-head .hint-s{margin:0}
+.tr-seg{display:flex;border:1.5px solid var(--line,#e3e8f0);border-radius:999px;overflow:hidden}
+.tr-seg button{font:inherit;font-size:.85rem;padding:6px 14px;border:0;background:none;cursor:pointer;color:inherit}
+.tr-seg button[aria-pressed="true"]{background:var(--ink,#0B1628);color:#fff}
+.tr-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;margin-top:6px}.tr-leg span{display:flex;align-items:center;gap:6px}.tr-leg i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .zq-again{display:block;margin-top:12px;padding:10px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
 .zq-again:hover{background:rgba(255,255,255,.16)}
 .zq-again small{display:block;font-weight:500;opacity:.75;font-size:.8rem;margin-top:2px}.zq-links a{color:#fff;font-weight:700}
@@ -2332,6 +2341,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     <div id="viewIsc">
     <div class="staff-bar"><div class="tabs" id="stFilter" role="tablist" aria-label="Filtra per corso"></div><input id="stQ" type="search" placeholder="Cerca codice, cognome o telefono" aria-label="Cerca iscrizione" style="font:inherit;padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);min-width:240px;flex:1;max-width:320px"><div class="msg-acts"><button class="btn ghost-d sm" type="button" id="xlsBtn">Copia elenco per Excel</button><button class="btn red sm" type="button" id="walkBtn">+ Prenotazione in sede</button></div></div>
     <div class="st-kpi" id="stKpi"></div>
+    <div class="trend" id="stTrend"></div>
     <div id="stList"></div>
     </div>
     <div id="viewRq" hidden>
@@ -3144,6 +3154,34 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       var d=U.find(function(x){return x.id===t.dataset.adel});if(d.role==='admin'&&admins()<=1){flash('Serve almeno un amministratore');return}if(DBON){dbStaffDel(d);return}U=U.filter(function(x){return x!==d});renderAcc();flash('Account eliminato')}});
   document.getElementById('staffLink').addEventListener('click',function(e){e.preventDefault();showStaff()});
 
+  // ===== GRAFICI (area staff) =====
+  // barre impilate in SVG: labels[], series=[{n:nome,c:colore,v:[valori]}]
+  window.PN_bars=function(labels,series,w){var W=Math.round(Math.max(300,Math.min(1100,w||640))),H=Math.round(Math.max(170,Math.min(240,W*.3))),pl=26,pb=26,pt=14,n=labels.length,bw=(W-pl)/n,
+      tot=labels.map(function(_,i){return series.reduce(function(a,s){return a+(s.v[i]||0)},0)}),mx=Math.max(1,Math.max.apply(null,tot)),
+      st=mx<=4?1:mx<=10?2:mx<=25?5:mx<=50?10:Math.ceil(mx/50)*10,top=Math.ceil(mx/st)*st,y=function(v){return pt+(H-pt-pb)*(1-v/top)};
+    var g='';for(var v=0;v<=top;v+=st)g+='<line x1="'+pl+'" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="currentColor" stroke-opacity=".12"/><text x="'+(pl-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+    var every=Math.ceil(n/Math.max(3,Math.floor(W/62))),b='';
+    labels.forEach(function(l,i){var x=pl+i*bw+bw*.18,w=bw*.64,acc=0,tip=l+': '+series.map(function(s){return s.n+' '+(s.v[i]||0)}).join(', ');
+      series.forEach(function(s){var v=s.v[i]||0;if(!v)return;b+='<rect x="'+x+'" y="'+y(acc+v)+'" width="'+w+'" height="'+(y(acc)-y(acc+v))+'" rx="2" fill="'+s.c+'"><title>'+tip+'</title></rect>';acc+=v});
+      if(tot[i])b+='<text x="'+(x+w/2)+'" y="'+(y(tot[i])-4)+'" text-anchor="middle" font-weight="700">'+tot[i]+'</text>';
+      if(i%every===0||i===n-1)b+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+l+'</text>'});
+    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafico">'+g+b+'</svg>'+
+      (series.length>1?'<div class="tr-leg">'+series.map(function(s){return '<span><i style="background:'+s.c+'"></i>'+s.n+'</span>'}).join('')+'</div>':'')};
+  var trendBy='w';
+  function renderTrend(list){var box=F('stTrend');if(!box)return;
+    var MS=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'],keys=[],labels=[],now=new Date();
+    if(trendBy==='w'){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));
+      for(var k=11;k>=0;k--){var a=new Date(d);a.setDate(a.getDate()-7*k);keys.push(a.getTime());labels.push(a.getDate()+' '+MS[a.getMonth()])}}
+    else{for(var k=11;k>=0;k--){var a=new Date(now.getFullYear(),now.getMonth()-k,1);keys.push(a.getTime());labels.push(MS[a.getMonth()]+(a.getMonth()===0||k===11?' '+String(a.getFullYear()).slice(2):''))}}
+    var on=keys.map(function(){return 0}),off=keys.map(function(){return 0}),out=0;
+    list.forEach(function(b){var t=b.at||(C[b.c]&&C[b.c].s[b.i]?new Date(C[b.c].s[b.i][0]+'T12:00:00').getTime():0);if(!t)return;
+      var j=-1;for(var k=keys.length-1;k>=0;k--){if(t>=keys[k]){j=k;break}}if(j<0){out++;return}(b.pay==='cash'?off:on)[j]++});
+    var sum=on.concat(off).reduce(function(a,x){return a+x},0);
+    box.innerHTML='<div class="tr-head"><div><h3>Andamento iscrizioni</h3><p class="hint-s">'+(trendBy==='w'?'Ultime 12 settimane':'Ultimi 12 mesi')+' · '+sum+' iscrizioni'+(filter!=='all'&&C[filter]?' · '+esc(C[filter].short):'')+'. Conta il giorno in cui arriva l’iscrizione.</p></div>'+
+      '<div class="tr-seg"><button type="button" data-tr="w" aria-pressed="'+(trendBy==='w')+'">Settimane</button><button type="button" data-tr="m" aria-pressed="'+(trendBy==='m')+'">Mesi</button></div></div>'+
+      PN_bars(labels,[{n:'Online',c:'var(--blue,#1B3A6B)',v:on},{n:'In sede',c:'#E3A72F',v:off}],box.clientWidth-40);
+  }
+  document.addEventListener('click',function(e){var t=e.target.closest('[data-tr]');if(!t)return;trendBy=t.dataset.tr;renderStaff()});
   function renderStaff(){
     if(staff.hidden)return;
     var fb=document.getElementById('stFilter');
@@ -3158,6 +3196,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       '<div class="amber"><b>'+wait.length+'</b><span>in attesa di bonifico</span></div>'+
       '<div class="ok"><b>'+ok.length+'</b><span>posti confermati</span></div>'+
       '<div><b>'+eur(cash)+'</b><span>acconti incassati</span></div>';
+    renderTrend(list);
     var html='';
     Object.keys(C).forEach(function(id){
       if(filter!=='all'&&filter!==id)return;
@@ -3259,7 +3298,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     var id=wc.value,i=+wd.value;
     var wcf=normCF(F('w-cf').value);if(!cfOk(wcf)){F('w-cf').classList.add('bad');F('w-cf').closest('.fld').querySelector('.err').textContent='Codice fiscale non valido';return}
     if(isNaN(i)||i<0||free(id,i)===0){var er=wd.closest('.fld').querySelector('.err');er.textContent='Nessun posto libero in questa data';wd.classList.add('bad');return}
-    var b={code:'',c:id,i:i,nome:document.getElementById('w-nome').value.trim(),cognome:document.getElementById('w-cognome').value.trim(),tel:document.getElementById('w-tel').value.trim(),email:document.getElementById('w-email').value.trim(),cf:normCF(F('w-cf').value),status:'ok',pay:'cash',rent:F('w-rentBox').hidden?null:rentSnap(F('w-arma').value)};
+    var b={code:'',c:id,i:i,nome:document.getElementById('w-nome').value.trim(),cognome:document.getElementById('w-cognome').value.trim(),tel:document.getElementById('w-tel').value.trim(),email:document.getElementById('w-email').value.trim(),cf:normCF(F('w-cf').value),status:'ok',pay:'cash',at:Date.now(),rent:F('w-rentBox').hidden?null:rentSnap(F('w-arma').value)};
     if(b.rent&&!rentLeft(rentById(b.rent.id),C[id].s[i][0])){F('w-arma').closest('.fld').querySelector('.err').textContent='Arma esaurita per questa data';return}
     b.code=newCode(b.nome,b.cognome,C[id].s[i][0]);B.push(b);notifyCourse(b,'in sede');closeD(walkDlg);if(filter!=='all'&&filter!==id)filter=id;refresh();flash('Posto occupato: '+b.code);openMsg(b);
   });
@@ -4317,6 +4356,10 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       var L=[['first_open','Installazioni (prima apertura dall’icona, anche iPhone)'],['app_open','Aperture dell’app (telefoni diversi al giorno)'],['pub_shown','Invito mostrato appena si apre il sito'],['done_shown','Invito mostrato dopo un’iscrizione'],['inapp_shown','Invito “apri nel browser” dentro Instagram o Facebook'],['link_click','Tocchi su “Scarica l’app”'],['installed','Installazioni confermate da Android o computer'],['install_click','Tocchi su “Installa” (Android)'],['pub_later','“Non ora” o “Ho capito”']];
       box.innerHTML='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Cosa</th><th style="text-align:right">Ultimi 30 giorni</th><th style="text-align:right">Totale</th></tr></thead><tbody>'+
         L.map(function(l){return '<tr><td>'+l[1]+'</td><td style="text-align:right"><b>'+(m30[l[0]]||0)+'</b></td><td style="text-align:right">'+(tot[l[0]]||0)+'</td></tr>'}).join('')+'</tbody></table></div>'+
+        (function(){var days=[],lab=[],MS=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];for(var k=29;k>=0;k--){var d=new Date(Date.now()-k*864e5),iso=d.toISOString().slice(0,10);days.push(iso);lab.push(d.getDate()+' '+MS[d.getMonth()])}
+          var by={};(r.data||[]).forEach(function(x){by[x.event+'|'+x.day]=(by[x.event+'|'+x.day]||0)+x.n});
+          var inst=days.map(function(d){return by['first_open|'+d]||0}),op=days.map(function(d){return Math.max(0,(by['app_open|'+d]||0)-(by['first_open|'+d]||0))});
+          return '<div class="trend" style="margin-top:16px"><div class="tr-head"><div><h3>Andamento ultimi 30 giorni</h3><p class="hint-s">Per ogni giorno: nuove installazioni e telefoni che hanno riaperto l’app.</p></div></div>'+PN_bars(lab,[{n:'Nuove installazioni',c:'#C8262C',v:inst},{n:'Riaperture',c:'var(--blue,#1B3A6B)',v:op}],box.clientWidth-40)+'</div>'})()+
         '<p class="hint-s" style="margin-top:10px">Su iPhone l’installazione non si può contare direttamente: la contiamo alla prima apertura dall’icona sulla schermata Home.</p>'});
   };
   var ERR={PIENO:'Posto appena esaurito: scegli un’altra data.',NOLEGGIO:'L’arma a noleggio non è più disponibile per questa data.',PREREQ:'Per questo corso serve prima superare il corso basico.',BUONO:'Il buono regalo non è valido per questo corso o è già stato usato.',
