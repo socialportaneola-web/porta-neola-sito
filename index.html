@@ -3156,11 +3156,11 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 
   // ===== GRAFICI (area staff) =====
   // barre impilate in SVG: labels[], series=[{n:nome,c:colore,v:[valori]}]
-  window.PN_bars=function(labels,series){var W=640,H=190,pl=26,pb=26,pt=14,n=labels.length,bw=(W-pl)/n,
+  window.PN_bars=function(labels,series,w){var W=Math.round(Math.max(300,Math.min(1100,w||640))),H=Math.round(Math.max(170,Math.min(240,W*.3))),pl=26,pb=26,pt=14,n=labels.length,bw=(W-pl)/n,
       tot=labels.map(function(_,i){return series.reduce(function(a,s){return a+(s.v[i]||0)},0)}),mx=Math.max(1,Math.max.apply(null,tot)),
       st=mx<=4?1:mx<=10?2:mx<=25?5:mx<=50?10:Math.ceil(mx/50)*10,top=Math.ceil(mx/st)*st,y=function(v){return pt+(H-pt-pb)*(1-v/top)};
     var g='';for(var v=0;v<=top;v+=st)g+='<line x1="'+pl+'" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="currentColor" stroke-opacity=".12"/><text x="'+(pl-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
-    var every=Math.ceil(n/10),b='';
+    var every=Math.ceil(n/Math.max(3,Math.floor(W/62))),b='';
     labels.forEach(function(l,i){var x=pl+i*bw+bw*.18,w=bw*.64,acc=0,tip=l+': '+series.map(function(s){return s.n+' '+(s.v[i]||0)}).join(', ');
       series.forEach(function(s){var v=s.v[i]||0;if(!v)return;b+='<rect x="'+x+'" y="'+y(acc+v)+'" width="'+w+'" height="'+(y(acc)-y(acc+v))+'" rx="2" fill="'+s.c+'"><title>'+tip+'</title></rect>';acc+=v});
       if(tot[i])b+='<text x="'+(x+w/2)+'" y="'+(y(tot[i])-4)+'" text-anchor="middle" font-weight="700">'+tot[i]+'</text>';
@@ -3179,7 +3179,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     var sum=on.concat(off).reduce(function(a,x){return a+x},0);
     box.innerHTML='<div class="tr-head"><div><h3>Andamento iscrizioni</h3><p class="hint-s">'+(trendBy==='w'?'Ultime 12 settimane':'Ultimi 12 mesi')+' · '+sum+' iscrizioni'+(filter!=='all'&&C[filter]?' · '+esc(C[filter].short):'')+'. Conta il giorno in cui arriva l’iscrizione.</p></div>'+
       '<div class="tr-seg"><button type="button" data-tr="w" aria-pressed="'+(trendBy==='w')+'">Settimane</button><button type="button" data-tr="m" aria-pressed="'+(trendBy==='m')+'">Mesi</button></div></div>'+
-      PN_bars(labels,[{n:'Online',c:'var(--blue,#1B3A6B)',v:on},{n:'In sede',c:'#E3A72F',v:off}]);
+      PN_bars(labels,[{n:'Online',c:'var(--blue,#1B3A6B)',v:on},{n:'In sede',c:'#E3A72F',v:off}],box.clientWidth-40);
   }
   document.addEventListener('click',function(e){var t=e.target.closest('[data-tr]');if(!t)return;trendBy=t.dataset.tr;renderStaff()});
   function renderStaff(){
@@ -4359,7 +4359,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         (function(){var days=[],lab=[],MS=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];for(var k=29;k>=0;k--){var d=new Date(Date.now()-k*864e5),iso=d.toISOString().slice(0,10);days.push(iso);lab.push(d.getDate()+' '+MS[d.getMonth()])}
           var by={};(r.data||[]).forEach(function(x){by[x.event+'|'+x.day]=(by[x.event+'|'+x.day]||0)+x.n});
           var inst=days.map(function(d){return by['first_open|'+d]||0}),op=days.map(function(d){return Math.max(0,(by['app_open|'+d]||0)-(by['first_open|'+d]||0))});
-          return '<div class="trend" style="margin-top:16px"><div class="tr-head"><div><h3>Andamento ultimi 30 giorni</h3><p class="hint-s">Per ogni giorno: nuove installazioni e telefoni che hanno riaperto l’app.</p></div></div>'+PN_bars(lab,[{n:'Nuove installazioni',c:'#C8262C',v:inst},{n:'Riaperture',c:'var(--blue,#1B3A6B)',v:op}])+'</div>'})()+
+          return '<div class="trend" style="margin-top:16px"><div class="tr-head"><div><h3>Andamento ultimi 30 giorni</h3><p class="hint-s">Per ogni giorno: nuove installazioni e telefoni che hanno riaperto l’app.</p></div></div>'+PN_bars(lab,[{n:'Nuove installazioni',c:'#C8262C',v:inst},{n:'Riaperture',c:'var(--blue,#1B3A6B)',v:op}],box.clientWidth-40)+'</div>'})()+
         '<p class="hint-s" style="margin-top:10px">Su iPhone l’installazione non si può contare direttamente: la contiamo alla prima apertura dall’icona sulla schermata Home.</p>'});
   };
   var ERR={PIENO:'Posto appena esaurito: scegli un’altra data.',NOLEGGIO:'L’arma a noleggio non è più disponibile per questa data.',PREREQ:'Per questo corso serve prima superare il corso basico.',BUONO:'Il buono regalo non è valido per questo corso o è già stato usato.',
