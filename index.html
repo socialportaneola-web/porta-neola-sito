@@ -1304,7 +1304,10 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 .zq-fb span{color:#C9D6EA;font-size:.95rem;line-height:1.55}
 .zq-fb .btn{margin-top:8px}
 .zq-score{font-family:var(--f-mono);font-size:3.6rem;font-weight:700;color:#7CF29A;line-height:1}.zq-score small{font-size:1.4rem;color:#9FC0EE}
-.zq-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}.zq-links a{color:#fff;font-weight:700}
+.zq-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+.zq-again{display:block;margin-top:12px;padding:10px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.zq-again:hover{background:rgba(255,255,255,.16)}
+.zq-again small{display:block;font-weight:500;opacity:.75;font-size:.8rem;margin-top:2px}.zq-links a{color:#fff;font-weight:700}
 .zq-sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .zq-set{appearance:none;border:1.5px solid rgba(255,255,255,.22);background:transparent;color:#DCE6F5;border-radius:999px;padding:8px 14px;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:background .15s,border-color .15s}
 .zq-set:hover{border-color:#fff}
@@ -4815,13 +4818,22 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       ['Nel tiro dinamico i bersagli possono essere anche in metallo, da abbattere.',1,'Accanto alle sagome di carta ci sono i piatti e i pepper/popper metallici, che cadono quando li colpisci.']]}
     ];
     var cur=0,i=0,ok=0,QQ=[],best={},E=function(id){return document.getElementById(id)};
-    try{best=JSON.parse(localStorage.getItem('pnQuiz')||'{}')||{}}catch(x){}
+    var seen={};try{best=JSON.parse(localStorage.getItem('pnQuiz')||'{}')||{};seen=JSON.parse(localStorage.getItem('pnQuizSeen')||'{}')||{}}catch(x){}
+    function saveSeen(){try{localStorage.setItem('pnQuizSeen',JSON.stringify(seen))}catch(x){}}
     var END=[[5,'Pronto per la linea di tiro.','Cinque su cinque: hai le idee chiare.'],[3,'Buona base, qualche ripasso.','Le risposte sbagliate sono quelle da fissare: con un istruttore diventano automatiche.'],[0,'Niente scuse: si riparte da qui.','Ogni tiratore ha cominciato da zero. Rileggi le spiegazioni e riprova.']];
     function tabs(){E('zqSets').innerHTML=SETS.map(function(t,k){var b=best[t.k];return '<button type="button" role="tab" aria-selected="'+(k===cur)+'" class="zq-set'+(k===cur?' on':'')+'" data-set="'+k+'">'+t.n+(b!=null?'<small>'+b+'/5</small>':'')+'</button>'}).join('')}
     function Q(){return QQ}
     function dots(){var h='';for(var k=0;k<Q().length;k++)h+='<i class="'+(k<i?'d':k===i?'c':'')+'"></i>';E('zqDots').innerHTML=h}
     function show(){E('zqN').textContent=SETS[cur].n+' · '+(i+1)+'/'+Q().length;E('zqQ').textContent=Q()[i][0];E('zqBtns').hidden=false;E('zqFb').hidden=true;box.querySelector('.zq').className='zq';[].forEach.call(box.querySelectorAll('.zq-b'),function(b){b.disabled=false;b.className='zq-b'});dots()}
-    function start(k){cur=k;i=0;ok=0;var a=SETS[k].q.slice();for(var j=a.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[r];a[r]=t}QQ=a.slice(0,5);tabs();show()}
+    function shuf(a){for(var j=a.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[r];a[r]=t}return a}
+    // prima le domande non ancora viste; finite tutte, il giro ricomincia
+    function start(k){cur=k;i=0;ok=0;var t=SETS[k],sk=seen[t.k]||[],all=t.q.map(function(_,n){return n});
+      var nw=shuf(all.filter(function(n){return sk.indexOf(n)<0}));if(!nw.length){sk=[];nw=shuf(all.slice())}
+      var pick=nw.slice(0,5);
+      if(pick.length<5){var fill=shuf(all.filter(function(n){return pick.indexOf(n)<0})).slice(0,5-pick.length);pick=pick.concat(fill);sk=fill}
+      else sk=sk.concat(pick);
+      seen[t.k]=sk;saveSeen();QQ=shuf(pick).map(function(n){return t.q[n]});tabs();show()}
+    function left(k){var t=SETS[k],sk=seen[t.k]||[];return t.q.length-sk.length}
     function answer(v,btn){var q=Q()[i],good=(v===q[1]);if(good)ok++;
       [].forEach.call(box.querySelectorAll('.zq-b'),function(b){b.disabled=true;if(+b.dataset.a===q[1])b.classList.add('right')});
       if(!good)btn.classList.add('wrong');
@@ -4831,10 +4843,13 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     function end(){var r=END.filter(function(x){return ok>=x[0]})[0],t=SETS[cur],nx=SETS[(cur+1)%SETS.length];i=Q().length;dots();E('zqN').textContent=t.n+' · Risultato';
       if(best[t.k]==null||ok>best[t.k]){best[t.k]=ok;try{localStorage.setItem('pnQuiz',JSON.stringify(best))}catch(x){}}tabs();
       E('zqQ').innerHTML='<span class="zq-score" style="color:'+(ok>=5?'#7CF29A':ok>=3?'#F2C230':'#FF8A7A')+'">'+ok+'<small>/'+Q().length+'</small></span>';E('zqBtns').hidden=true;box.querySelector('.zq').className='zq is-end';
-      E('zqFbT').textContent=r[1];E('zqFbX').innerHTML=r[2]+' <span class="zq-links"><a href="#'+t.end[0]+'">'+t.end[1]+' →</a></span>';
+      var lf=left(cur);
+      E('zqFbT').textContent=r[1];E('zqFbX').innerHTML=r[2]+' <span class="zq-links"><a href="#'+t.end[0]+'">'+t.end[1]+' →</a></span>'+
+        '<button type="button" class="zq-again" id="zqAgain">↻ Rifai con altre domande<small>'+(lf>0?(lf===1?'resta 1 domanda nuova':'restano '+lf+' domande nuove')+' in questa serie':'le hai viste tutte: si ricomincia il giro')+'</small></button>';
       E('zqNext').textContent='Prossima serie: '+nx.n+' →';E('zqNext').dataset.nx=(cur+1)%SETS.length;E('zqFb').hidden=false}
     box.addEventListener('click',function(e){var b=e.target.closest('.zq-b');if(b&&!b.disabled){answer(+b.dataset.a,b);return}
       var st=e.target.closest('.zq-set');if(st){start(+st.dataset.set);return}
+      if(e.target.closest('#zqAgain')){start(cur);return}
       if(e.target.closest('#zqNext')){if(i>=Q().length){start(+E('zqNext').dataset.nx)}else{i++;if(i<Q().length)show();else end()}}});
     start(0);
     window.addEventListener('hashchange',function(){if(location.hash==='#zero-alibi')start(0)});
