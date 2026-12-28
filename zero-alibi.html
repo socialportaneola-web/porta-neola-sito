@@ -3168,7 +3168,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     labels.forEach(function(l,i){var x=pl+i*bw+bw*.18,w=bw*.64,acc=0,tip=l+': '+series.map(function(s){return s.n+' '+(s.v[i]||0)}).join(', ');
       series.forEach(function(s){var v=s.v[i]||0;if(!v)return;b+='<rect x="'+x+'" y="'+y(acc+v)+'" width="'+w+'" height="'+(y(acc)-y(acc+v))+'" rx="2" fill="'+s.c+'"><title>'+tip+'</title></rect>';acc+=v});
       if(tot[i])b+='<text x="'+(x+w/2)+'" y="'+(y(tot[i])-4)+'" text-anchor="middle" font-weight="700">'+tot[i]+'</text>';
-      if(i%every===0||i===n-1)b+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+l+'</text>'});
+      if((n-1-i)%every===0)b+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+l+'</text>'});
     return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafico">'+g+b+'</svg>'+
       (series.length>1?'<div class="tr-leg">'+series.map(function(s){return '<span><i style="background:'+s.c+'"></i>'+s.n+'</span>'}).join('')+'</div>':'')};
   function renderStaff(){
