@@ -4818,7 +4818,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       ['Nel tiro dinamico si spara sempre fermi, da una sola postazione.',0,'Ci si muove tra le posizioni, si cambia caricatore e si ingaggiano bersagli diversi.'],
       ['Nel tiro dinamico i bersagli possono essere anche in metallo, da abbattere.',1,'Accanto alle sagome di carta ci sono i piatti e i pepper/popper metallici, che cadono quando li colpisci.']]}
     ];
-    var cur=0,i=0,ok=0,QQ=[],best={},E=function(id){return document.getElementById(id)};
+    var cur=0,i=0,ok=0,QQ=[],QI=[],best={},E=function(id){return document.getElementById(id)};
     var seen={};try{best=JSON.parse(localStorage.getItem('pnQuiz')||'{}')||{};seen=JSON.parse(localStorage.getItem('pnQuizSeen')||'{}')||{}}catch(x){}
     function saveSeen(){try{localStorage.setItem('pnQuizSeen',JSON.stringify(seen))}catch(x){}}
     var END=[[5,'Pronto per la linea di tiro.','Cinque su cinque: hai le idee chiare.'],[3,'Buona base, qualche ripasso.','Le risposte sbagliate sono quelle da fissare: con un istruttore diventano automatiche.'],[0,'Niente scuse: si riparte da qui.','Ogni tiratore ha cominciato da zero. Rileggi le spiegazioni e riprova.']];
@@ -4831,11 +4831,12 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     function start(k){cur=k;i=0;ok=0;var t=SETS[k],sk=seen[t.k]||[],all=t.q.map(function(_,n){return n});
       var nw=shuf(all.filter(function(n){return sk.indexOf(n)<0}));if(!nw.length){sk=[];nw=shuf(all.slice())}
       var pick=nw.slice(0,5);
-      if(pick.length<5){var fill=shuf(all.filter(function(n){return pick.indexOf(n)<0})).slice(0,5-pick.length);pick=pick.concat(fill);sk=fill}
-      else sk=sk.concat(pick);
-      seen[t.k]=sk;saveSeen();QQ=shuf(pick).map(function(n){return t.q[n]});tabs();show()}
+      if(pick.length<5){var fill=shuf(all.filter(function(n){return pick.indexOf(n)<0})).slice(0,5-pick.length);pick=pick.concat(fill);seen[t.k]=[]}
+      else seen[t.k]=sk;
+      QI=shuf(pick);QQ=QI.map(function(n){return t.q[n]});tabs();show()}
     function left(k){var t=SETS[k],sk=seen[t.k]||[];return t.q.length-sk.length}
     function answer(v,btn){var q=Q()[i],good=(v===q[1]);if(good)ok++;
+      var sk=seen[SETS[cur].k]=seen[SETS[cur].k]||[];if(sk.indexOf(QI[i])<0){sk.push(QI[i]);saveSeen()}
       [].forEach.call(box.querySelectorAll('.zq-b'),function(b){b.disabled=true;if(+b.dataset.a===q[1])b.classList.add('right')});
       if(!good)btn.classList.add('wrong');
       box.querySelector('.zq').className='zq '+(good?'is-ok':'is-ko');
