@@ -7,8 +7,8 @@ SITE = 'https://www.aspnroma.com'
 PAGES = [
   ('corsi', 'pg-corsi', 'Corsi di tiro a Roma: pistola, carabina e tiro dinamico | Porta Neola',
    'Corsi di tiro al poligono Porta Neola di Roma Est con istruttori federali: basico e avanzato pistola, carabina tattica, Livello Bronzo FITDS. Da €70, iscrizione online.'),
-  ('il-campo', 'il-campo', 'Il campo: 31 linee di tiro a Roma Est | Poligono Porta Neola',
-   '31 linee di tiro immerse negli ulivi a San Vittorino, Roma Est: pistola a 25 e 30 m, carabina da 50 a 200 m, taratura ottiche a 50 m e area per aria compressa.'),
+  ('il-campo', 'il-campo', 'Il campo: 35 linee di tiro a Roma Est | Poligono Porta Neola',
+   '35 linee di tiro immerse negli ulivi a San Vittorino, Roma Est: pistola a 25 e 30 m, carabina da 50 a 200 m, piazzole per il tiro dinamico e area per aria compressa.'),
   ('eventi', 'pg-eventi', 'Eventi e gare IDPA a Roma | Poligono Porta Neola',
    'Gare IDPA, eventi e giornate aperte al poligono Porta Neola di Roma Est. Calendario aggiornato e iscrizioni.'),
   ('allenamenti', 'pg-allenamenti', 'Allenamenti IPSC e IDPA a Roma | Poligono Porta Neola',
