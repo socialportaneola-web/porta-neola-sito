@@ -1318,6 +1318,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 .ap-kpi div{background:var(--bg,#F3F6FB);border-radius:14px;padding:12px 14px}
 .ap-kpi b{display:block;font-family:var(--f-display,inherit);font-weight:900;font-size:1.8rem;line-height:1;color:var(--ink,#0F1F3A)}
 .ap-kpi span{display:block;font-size:.82rem;margin-top:4px;opacity:.75}
+.saldo-w{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .tr-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;margin-top:6px}.tr-leg span{display:flex;align-items:center;gap:6px}.tr-leg i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .zq-again{display:block;margin-top:12px;padding:10px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
 .zq-again:hover{background:rgba(255,255,255,.16)}
@@ -3201,7 +3202,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
             return '<div class="srow"><div class="who"><b>'+esc(b.nome+' '+b.cognome)+'</b><span class="mono">'+b.code+(b.fresh?' · nuova':'')+'</span></div>'+
               '<div class="ct">'+esc(b.tel)+(b.email?'<br>'+esc(b.email):'')+(b.cf?'<br><span class="mono">'+esc(b.cf)+'</span>':'')+(showEs?'<br>'+esitoHtml(b,id,x[0]):'')+(b.rent?'<br>Noleggio: '+esc(b.rent.name)+' · '+eur(b.rent.price):'')+(noPre(b)?'<br><b style="color:#B42318">⚠ Il '+esc(C[preOf(b.c)].short)+' non risulta nello storico</b>':'')+(b.c==='bronzo'&&b.cf&&pagOf(b.cf)!=='si'?'<br><b style="color:#B42318">⚠ Pagella: '+(pagOf(b.cf)==='no'?'il Bronzo non è ancora consentito':'avanzato non in archivio')+'</b>':'')+'</div>'+
               '<div class="pills">'+(b.status==='req'?'<span class="pill req">Da approvare</span>':'<span class="pill '+(b.status==='ok'?'ok':'wait')+'">'+(b.status==='ok'?'Confermato':'Attesa bonifico')+'</span>')+'<span class="pill '+b.pay+'">'+(b.pay==='cash'?'Contanti':b.pay==='gift'?'Buono regalo':'Bonifico')+'</span>'+(b.full?'<span class="pill ok">Saldato</span>':'')+(b.rent?'<span class="pill rent" title="'+esc(b.rent.name)+'">Noleggio arma</span>':'')+'</div>'+
-              '<div class="acts">'+(b.status==='req'?'<button class="mini-btn go" type="button" data-approve="'+b.code+'">Approva</button><button class="mini-btn del" type="button" data-reject="'+b.code+'">Rifiuta</button>':b.status==='wait'?'<button class="mini-btn go" type="button" data-paid="'+b.code+'">Acconto ricevuto</button>':'<button class="mini-btn" type="button" data-msg="'+b.code+'">Invia conferma</button>')+
+              '<div class="acts">'+(b.status==='req'?'<button class="mini-btn go" type="button" data-approve="'+b.code+'">Approva</button><button class="mini-btn del" type="button" data-reject="'+b.code+'">Rifiuta</button>':b.status==='wait'?'<button class="mini-btn go" type="button" data-paid="'+b.code+'">Acconto ricevuto</button>':'<button class="mini-btn" type="button" data-msg="'+b.code+'">Invia conferma</button>'+(b.status==='ok'&&!b.full&&b.pay!=='gift'?'<span class="saldo-w"><button class="mini-btn go" type="button" data-saldo="'+esc(b.code)+'">Saldo ricevuto</button></span>':''))+
               '<button class="mini-btn del" type="button" data-del="'+esc(b.code||b._id||'')+'">Libera posto</button></div></div>';
           }).join(''):'<div class="empty">Nessuna iscrizione per questa data.</div>')+'</div>'+waitHtml(id,i)+'</div>';
       });
@@ -3221,6 +3222,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     if(t.dataset.paid){var b=find(t.dataset.paid);
       if(noPre(b)&&!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Basico non risulta: confermo?';flash('Attenzione: '+b.nome+' '+b.cognome+' non risulta nello storico con il '+C[preOf(b.c)].short+' superato. Clicca di nuovo per confermare comunque.');setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Acconto ricevuto'}},5000);return}b.status='ok';b.fresh=false;refresh();openMsg(b);return}
     if(t.dataset.msg){openMsg(find(t.dataset.msg));return}
+    if(t.dataset.saldo){var w=t.parentNode;w.innerHTML='<span class="m" style="font-size:.8rem;margin-right:4px">Saldo:</span><button class="mini-btn go" type="button" data-saldok="'+t.dataset.saldo+'|cash">in contanti</button><button class="mini-btn go" type="button" data-saldok="'+t.dataset.saldo+'|bank">con bonifico</button>';return}
+    if(t.dataset.saldok){var q=t.dataset.saldok.split('|'),bs=find(q[0]);if(!bs)return;bs.full=true;bs.saldoPay=q[1];bs.saldoAt=Date.now();refresh();flash('Saldo registrato: '+bs.nome+' '+bs.cognome+' ha pagato tutto il corso ('+(q[1]==='cash'?'contanti':'bonifico')+')');return}
     if(t.dataset.del){
       if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro? Libera';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Libera posto'}},3000);return}
       var gone=B.find(function(b){return (b.code||b._id)===t.dataset.del});if(!gone)return;B=B.filter(function(b){return b!==gone});refresh();
