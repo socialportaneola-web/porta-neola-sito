@@ -3201,7 +3201,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
               '<div class="ct">'+esc(b.tel)+(b.email?'<br>'+esc(b.email):'')+(b.cf?'<br><span class="mono">'+esc(b.cf)+'</span>':'')+(showEs?'<br>'+esitoHtml(b,id,x[0]):'')+(b.rent?'<br>Noleggio: '+esc(b.rent.name)+' · '+eur(b.rent.price):'')+(noPre(b)?'<br><b style="color:#B42318">⚠ Il '+esc(C[preOf(b.c)].short)+' non risulta nello storico</b>':'')+(b.c==='bronzo'&&b.cf&&pagOf(b.cf)!=='si'?'<br><b style="color:#B42318">⚠ Pagella: '+(pagOf(b.cf)==='no'?'il Bronzo non è ancora consentito':'avanzato non in archivio')+'</b>':'')+'</div>'+
               '<div class="pills">'+(b.status==='req'?'<span class="pill req">Da approvare</span>':'<span class="pill '+(b.status==='ok'?'ok':'wait')+'">'+(b.status==='ok'?'Confermato':'Attesa bonifico')+'</span>')+'<span class="pill '+b.pay+'">'+(b.pay==='cash'?'Contanti':b.pay==='gift'?'Buono regalo':'Bonifico')+'</span>'+(b.full?'<span class="pill ok">Saldato</span>':'')+(b.rent?'<span class="pill rent" title="'+esc(b.rent.name)+'">Noleggio arma</span>':'')+'</div>'+
               '<div class="acts">'+(b.status==='req'?'<button class="mini-btn go" type="button" data-approve="'+b.code+'">Approva</button><button class="mini-btn del" type="button" data-reject="'+b.code+'">Rifiuta</button>':b.status==='wait'?'<button class="mini-btn go" type="button" data-paid="'+b.code+'">Acconto ricevuto</button>':'<button class="mini-btn" type="button" data-msg="'+b.code+'">Invia conferma</button>')+
-              '<button class="mini-btn del" type="button" data-del="'+b.code+'">Libera posto</button></div></div>';
+              '<button class="mini-btn del" type="button" data-del="'+esc(b.code||b._id||'')+'">Libera posto</button></div></div>';
           }).join(''):'<div class="empty">Nessuna iscrizione per questa data.</div>')+'</div>'+waitHtml(id,i)+'</div>';
       });
     });
@@ -3222,7 +3222,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     if(t.dataset.msg){openMsg(find(t.dataset.msg));return}
     if(t.dataset.del){
       if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro? Libera';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Libera posto'}},3000);return}
-      var gone=find(t.dataset.del);B=B.filter(function(b){return b.code!==t.dataset.del});refresh();
+      var gone=B.find(function(b){return (b.code||b._id)===t.dataset.del});if(!gone)return;B=B.filter(function(b){return b!==gone});refresh();
       flash(W.some(function(w){return w.c===gone.c&&w.i===gone.i})?'Posto liberato: c’è una lista d’attesa per questa data':'Posto liberato');return;
     }
     if(t.dataset.walk){var p=t.dataset.walk.split('|');openWalk(p[0],+p[1]);return}
