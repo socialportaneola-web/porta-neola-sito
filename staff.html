@@ -3277,7 +3277,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function wHow(){var r=wf.querySelector('input[name="w-how"]:checked');return r?r.value:'cash'}
   function walkSum(){var c=C[wc.value];if(!c)return;var full=wAmt()==='full',bank=wHow()==='bank',rc=F('w-rentBox').hidden?0:((rentById(F('w-arma').value)||{}).price||0);
     F('w-cashTxt').innerHTML=(bank?'Ho ricevuto il bonifico di ':'Ho incassato in contanti ')+'<b>'+eur(full?c.price:c.dep)+'</b>'+(full?' (quota intera del corso)':' (acconto)');
-    var rest=(full?0:c.price-c.dep)+rc;F('w-rest').textContent=rest?'Da pagare il giorno del corso: '+eur(rest)+(rc?' (noleggio arma compreso)':''):'Il giorno del corso non resta niente da pagare.'}
+    var rest=(full?0:c.price-c.dep)+rc;F('w-rest').textContent=rest?'Da pagare il giorno del corso: '+eur(rest)+(rc?(full?' (solo il noleggio arma)':' (noleggio arma compreso)'):''):'Il giorno del corso non resta niente da pagare.'}
   wf.addEventListener('change',function(e){if(e.target.name==='w-amt'||e.target.name==='w-how'||e.target.id==='w-arma')walkSum()});
   function fillWalkRent(){var id=wc.value,i=+wd.value,list=rentFor(id),ok=list.length&&!isNaN(i)&&i>=0&&C[id].s[i];F('w-rentBox').hidden=!ok;F('w-arma').innerHTML=ok?rentOpts(id,i):'';if(typeof walkSum==='function')walkSum()}
   wd.addEventListener('change',fillWalkRent);
