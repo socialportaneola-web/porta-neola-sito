@@ -188,7 +188,7 @@ function reminderMail(b, c, id, tok) {
 
 export function cancelMails(r) {
   const b = r.b, c = r.c || {}, date = b.date ? dLong(b.date) : '', paid = b.status === 'ok' && b.pay !== 'gift' && b.pay !== 'cash';
-  const refund = b.early ? (b.pay === 'gift' ? 'Il buono regalo torna valido.' : paid ? 'Rimborso dell’acconto di ' + eur(c.dep) + ' da fare.' : b.status === 'ok' ? 'Acconto pagato in contanti: da restituire.' : 'Nessun acconto ancora versato.') : 'Meno di 7 giorni al corso: l’acconto non si rimborsa (si può usare per un’altra data dello stesso corso).';
+  const refund = b.full && b.status === 'ok' ? 'Quota intera già pagata (' + (b.pay === 'cash' ? 'contanti' : 'bonifico') + '): da valutare il rimborso' + (b.early ? '.' : ' (meno di 7 giorni al corso: l’acconto non si rimborsa).') : b.early ? (b.pay === 'gift' ? 'Il buono regalo torna valido.' : paid ? 'Rimborso dell’acconto di ' + eur(c.dep) + ' da fare.' : b.status === 'ok' ? 'Acconto pagato in contanti: da restituire.' : 'Nessun acconto ancora versato.') : 'Meno di 7 giorni al corso: l’acconto non si rimborsa (si può usare per un’altra data dello stesso corso).';
   const out = [];
   out.push({ to: r.staff, subject: 'Disdetta · ' + (c.short || b.courseName || '') + ' · ' + date, html: wrap('Disdetta online',
     '<b>' + esc((b.nome || '') + ' ' + (b.cognome || '')) + '</b> ha disdetto da solo la sua iscrizione. Il posto è di nuovo libero sul sito.',
@@ -197,7 +197,7 @@ export function cancelMails(r) {
     'Email automatica per lo staff dal sito Porta Neola.') });
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email || '')) out.push({ to: b.email, subject: 'Disdetta confermata · ' + (b.courseName || c.name || ''), html: wrap('Disdetta confermata',
     'Ciao <b>' + esc(b.nome) + '</b>, abbiamo cancellato la tua iscrizione al <b>' + esc(b.courseName || c.name || '') + '</b> di ' + date + '.',
-    '<p style="margin:0 0 12px;font-size:14px;line-height:1.5">' + (b.early ? (b.pay === 'gift' ? 'Il tuo buono regalo è di nuovo valido: puoi usarlo per un’altra data.' : b.status === 'ok' ? 'Ti rimborsiamo l’acconto di <b>' + eur(c.dep) + '</b> nei prossimi giorni.' : 'Non avevi ancora versato l’acconto: non devi fare nulla.')
+    '<p style="margin:0 0 12px;font-size:14px;line-height:1.5">' + (b.full && b.status === 'ok' ? 'Avevi già pagato la quota intera: la segreteria ti contatta nei prossimi giorni per il rimborso.' : b.early ? (b.pay === 'gift' ? 'Il tuo buono regalo è di nuovo valido: puoi usarlo per un’altra data.' : b.status === 'ok' ? 'Ti rimborsiamo l’acconto di <b>' + eur(c.dep) + '</b> nei prossimi giorni.' : 'Non avevi ancora versato l’acconto: non devi fare nulla.')
       : 'Mancavano meno di 7 giorni al corso, quindi l’acconto non si rimborsa: puoi usarlo per un’altra data dello stesso corso. Scrivici o chiamaci per sceglierla.') + '</p>' +
     btn(SITE + '/corsi/' + encodeURIComponent(b.c), 'Vedi le altre date', true)) });
   for (const w of (r.waitlist || []).slice(0, 30)) out.push(waitMail(w, b.courseName || c.name || '', date, b.c));
