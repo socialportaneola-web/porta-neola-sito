@@ -148,7 +148,7 @@ function kit(c) {
   return '<div style="font-weight:bold;margin:0 0 8px">Cosa portare</div><ul style="margin:0 0 18px;padding-left:18px;font-size:14px;line-height:1.6">' + k + '<li><b>Porto d’armi valido</b></li></ul>';
 }
 const howTo = '<div style="font-weight:bold;margin:0 0 8px">Come arrivare</div><p style="margin:0 0 12px;font-size:14px;line-height:1.5">A24 uscita Tivoli, poi via Prenestina Polense e bivio per San Vittorino, sotto la Porta di Neola. C’è un grande parcheggio.</p>';
-const balance = (b, c) => { const r = b.rent ? +b.rent.price || 0 : 0; return b.pay === 'gift' ? r : (c.price || 0) - (c.dep || 0) + r; };
+const balance = (b, c) => { const r = b.rent ? +b.rent.price || 0 : 0; return b.pay === 'gift' || b.full ? r : (c.price || 0) - (c.dep || 0) + r; };
 
 const cancelUrl = (id, tok) => SITE + '/#disdici=' + encodeURIComponent(id) + '.' + encodeURIComponent(tok);
 const cancelP = (id, tok) => id && tok ? '<p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#55627A">Non puoi più venire? <a href="' + cancelUrl(id, tok) + '" style="color:#D21E1E;font-weight:bold">Disdici o cambia data</a>. Fino a 7 giorni prima del corso l’acconto ti viene rimborsato; dopo puoi usarlo per un’altra data dello stesso corso.</p>' : '';
@@ -172,7 +172,7 @@ export function confirmMail(b, c, id, tok) {
   return { subject: 'Posto prenotato · ' + c.name + ' · ' + dLong(x[0]), html: wrap('Posto prenotato',
     'Ciao <b>' + nome + '</b>, abbiamo bloccato il tuo posto al <b>' + esc(c.name) + '</b> per <b>48 ore</b>. Per confermarlo fai il bonifico dell’acconto:',
     box([['Importo', eur(c.dep)], ['IBAN', IBAN], ['Intestato a', 'A.S.D. Porta Neola'], ['Causale', 'Acconto ' + esc(b.code)]]) +
-    box([['Quando', when(c, x)], ['Codice', esc(b.code)], ['Saldo al campo', eur(bal) + (b.rent ? ' (noleggio arma compreso)' : '')]]) +
+    box([['Quando', when(c, x)], ['Codice', esc(b.code)], ['Saldo al campo', bal ? eur(bal) + (b.rent ? ' (noleggio arma compreso)' : '') : 'niente, è tutto pagato']]) +
     '<p style="margin:0 0 16px;font-size:14px;line-height:1.5">Appena arriva l’accredito ti confermiamo il posto via email. Se il bonifico non arriva entro 48 ore il posto torna libero.</p>' +
     kit(c) + btn(calLink(b, c, x), 'Aggiungi al calendario', true) + cancelP(id, tok)) };
 }
