@@ -4047,25 +4047,38 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     var cv=document.createElement('canvas');cv.width=1080;cv.height=1920;var x=cv.getContext('2d');
     var g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0F1F3A');g.addColorStop(.55,'#1D3A66');g.addColorStop(1,'#4D76AF');x.fillStyle=g;x.fillRect(0,0,1080,1920);
     x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=3;for(var r=120;r<1400;r+=120){x.beginPath();x.arc(540,1060,r,0,Math.PI*2);x.stroke()}
-    
-    var img=document.querySelector(o.idpa?'img.idpa-logo':'img[alt^="Logo A.S. Porta Neola"]');
-    x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=40;x.fillStyle='#fff';x.beginPath();x.arc(540,360,130,0,Math.PI*2);x.fill();x.restore();
-    if(img&&img.complete&&img.naturalWidth){x.save();x.beginPath();x.arc(540,360,122,0,Math.PI*2);x.clip();x.drawImage(img,418,238,244,244);x.restore()}
     x.textAlign='center';x.textBaseline='middle';
-    x.font='800 34px "JetBrains Mono", monospace';var kw=x.measureText(o.kicker).width+70;x.fillStyle='#D21E1E';rr(x,540-kw/2,540,kw,72,36);x.fill();x.fillStyle='#fff';x.fillText(o.kicker,540,578);
-    var T=wrapText(x,o.title.toUpperCase(),920,3,96,56,'900','Unbounded, sans-serif'),y=660+T.size/2;x.fillStyle='#fff';
-    T.lines.forEach(function(l){x.font='900 '+T.size+'px Unbounded, sans-serif';x.fillText(l,540,y);y+=T.size*1.08});
-    var cy=y+20;x.fillStyle='#fff';rr(x,110,cy,860,320,40);x.fill();
-    x.fillStyle='#4D76AF';x.font='800 40px "JetBrains Mono", monospace';x.fillText(o.wday.toUpperCase(),540,cy+64);
-    x.fillStyle='#0F1F3A';var D=wrapText(x,o.date.toUpperCase(),800,1,120,60,'900','Unbounded, sans-serif');x.font='900 '+D.size+'px Unbounded, sans-serif';x.fillText(D.lines[0],540,cy+160);
-    x.fillStyle='#D21E1E';var H=wrapText(x,o.time,800,1,54,30,'700','Figtree, sans-serif');x.font='700 '+H.size+'px Figtree, sans-serif';x.fillText(H.lines[0],540,cy+256);
-    var iy=cy+390;x.fillStyle='rgba(255,255,255,.92)';
-    o.info.forEach(function(t){var I=wrapText(x,t,900,2,46,30,'600','Figtree, sans-serif');I.lines.forEach(function(l){x.font='600 '+I.size+'px Figtree, sans-serif';x.fillText(l,540,iy);iy+=I.size*1.3});iy+=8});
-    if(o.badge){x.font='800 36px "JetBrains Mono", monospace';var bw=x.measureText(o.badge).width+60;x.fillStyle='#FFF1D6';rr(x,540-bw/2,iy+4,bw,68,34);x.fill();x.fillStyle='#8A5300';x.fillText(o.badge,540,iy+39);iy+=96}
-    var by=Math.min(Math.max(iy+20,1380),1460);x.save();x.shadowColor='rgba(210,30,30,.55)';x.shadowBlur=50;x.fillStyle='#D21E1E';rr(x,190,by,700,128,64);x.fill();x.restore();
-    x.fillStyle='#fff';x.font='900 48px Unbounded, sans-serif';x.fillText(o.cta,540,by+66);
-    x.fillStyle='rgba(255,255,255,.85)';x.font='600 36px Figtree, sans-serif';x.fillText('aspnroma.com',540,by+180);
-    x.fillStyle='rgba(255,255,255,.55)';x.font='700 26px "JetBrains Mono", monospace';x.fillText('CAMPO DI TIRO PORTA NEOLA · ROMA',540,1660);
+    // 1) misuro tutto, poi impagino in colonna: niente può sovrapporsi
+    var T=wrapText(x,o.title.toUpperCase(),900,3,92,52,'900','Unbounded, sans-serif'),TL=T.size*1.18;
+    var I=o.info.map(function(t){return wrapText(x,t,900,2,44,30,'600','Figtree, sans-serif')});
+    var hLogo=230,hKick=72,hTitle=T.lines.length*TL,hCard=320,hInfo=I.reduce(function(s,z){return s+z.lines.length*z.size*1.3+10},0),hBadge=o.badge?84:0,hCta=128,hUrl=44,hFoot=30;
+    var G={logo:44,kick:48,title:50,card:44,info:34,cta:44,url:18};
+    var tot=hLogo+G.logo+hKick+G.kick+hTitle+G.title+hCard+G.card+hInfo+hBadge+G.info+hCta+G.cta+hUrl+G.url+hFoot;
+    // zona sicura delle storie: 250 – 1670 (sopra e sotto c'è l'interfaccia di Instagram)
+    var y=Math.max(250,Math.round((1920-tot)/2));
+    var img=document.querySelector(o.idpa?'img.idpa-logo':'img[alt^="Logo A.S. Porta Neola"]'),lc=y+hLogo/2,lr=hLogo/2;
+    x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=40;x.fillStyle='#fff';x.beginPath();x.arc(540,lc,lr,0,Math.PI*2);x.fill();x.restore();
+    if(img&&img.complete&&img.naturalWidth){x.save();x.beginPath();x.arc(540,lc,lr-8,0,Math.PI*2);x.clip();x.drawImage(img,540-(lr-8),lc-(lr-8),2*(lr-8),2*(lr-8));x.restore()}
+    y+=hLogo+G.logo;
+    x.font='800 34px "JetBrains Mono", monospace';var kw=x.measureText(o.kicker).width+70;x.fillStyle='#D21E1E';rr(x,540-kw/2,y,kw,hKick,36);x.fill();x.fillStyle='#fff';x.fillText(o.kicker,540,y+hKick/2+2);
+    y+=hKick+G.kick;
+    x.fillStyle='#fff';x.font='900 '+T.size+'px Unbounded, sans-serif';T.lines.forEach(function(l,k){x.fillText(l,540,y+TL*k+TL/2)});
+    y+=hTitle+G.title;
+    x.fillStyle='#fff';rr(x,110,y,860,hCard,40);x.fill();
+    x.fillStyle='#4D76AF';x.font='800 40px "JetBrains Mono", monospace';x.fillText(o.wday.toUpperCase(),540,y+64);
+    x.fillStyle='#0F1F3A';var D=wrapText(x,o.date.toUpperCase(),780,1,116,56,'900','Unbounded, sans-serif');x.font='900 '+D.size+'px Unbounded, sans-serif';x.fillText(D.lines[0],540,y+162);
+    x.fillStyle='#D21E1E';var H=wrapText(x,o.time,780,1,54,30,'700','Figtree, sans-serif');x.font='700 '+H.size+'px Figtree, sans-serif';x.fillText(H.lines[0],540,y+260);
+    y+=hCard+G.card;
+    x.fillStyle='rgba(255,255,255,.92)';
+    I.forEach(function(z){x.font='600 '+z.size+'px Figtree, sans-serif';z.lines.forEach(function(l){var lh=z.size*1.3;x.fillText(l,540,y+lh/2);y+=lh});y+=10});
+    if(o.badge){x.font='800 36px "JetBrains Mono", monospace';var bw=x.measureText(o.badge).width+60;x.fillStyle='#FFF1D6';rr(x,540-bw/2,y+8,bw,68,34);x.fill();x.fillStyle='#8A5300';x.fillText(o.badge,540,y+43);y+=hBadge}
+    y+=G.info;
+    x.save();x.shadowColor='rgba(210,30,30,.55)';x.shadowBlur=50;x.fillStyle='#D21E1E';rr(x,190,y,700,hCta,64);x.fill();x.restore();
+    x.fillStyle='#fff';var CT=wrapText(x,o.cta,620,1,48,30,'900','Unbounded, sans-serif');x.font='900 '+CT.size+'px Unbounded, sans-serif';x.fillText(CT.lines[0],540,y+hCta/2+2);
+    y+=hCta+G.cta;
+    x.fillStyle='#fff';x.font='700 40px Figtree, sans-serif';x.fillText('aspnroma.com',540,y+hUrl/2);
+    y+=hUrl+G.url;
+    x.fillStyle='rgba(255,255,255,.6)';x.font='700 26px "JetBrains Mono", monospace';x.fillText('CAMPO DI TIRO PORTA NEOLA · ROMA EST',540,y+hFoot/2);
     cv.toBlob(function(b){cb(cv.toDataURL('image/png'),b)},'image/png');
   }
   function storyData(k){var p=k.split('|');
