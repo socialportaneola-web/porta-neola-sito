@@ -4426,7 +4426,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     }).then(function(res){
       if(res[0].error)throw res[0].error;applyContent(res[0].data||[]);
       var sl=res[1]||{b:[],tb:[]};
-      if(!STAFFDB){B=(sl.b||[]).map(function(x){return {c:x.c,i:x.i,status:x.s,rent:x.r?{id:x.r}:null}});TB=(sl.tb||[]).map(function(s){return {slot:s}})}
+      if(!STAFFDB){B=(sl.b||[]).map(function(x){var o={c:x.c,i:x.i,status:x.s,rent:x.r?{id:x.r}:null};hid(o,'_stub',true);return o});TB=(sl.tb||[]).map(function(s){var o={slot:s};hid(o,'_stub',true);return o})}
       rerender();return restoreSession();
     }).catch(function(e){console.warn('DB',e)});
     return dbReady;
@@ -4458,7 +4458,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     Object.keys(CKEYS).forEach(function(k){var j=js(CKEYS[k][0]());if(j===SAVED.c[k])return;var old=SAVED.c[k];SAVED.c[k]=j;undo.push(function(){SAVED.c[k]=old});
       ops.push(sb.from('content').upsert({key:k,data:JSON.parse(j),updated_by:ME&&ME.email}))});
     Object.keys(KINDS).forEach(function(kind){var arr=KINDS[kind][0](),sv=SAVED.r[kind]=SAVED.r[kind]||{},seen={},ups=[];
-      arr.forEach(function(o){if(o._pend)return;if(!o._id)hid(o,'_id',newId());seen[o._id]=1;var j=js(o);if(sv[o._id]!==j){var old=sv[o._id];sv[o._id]=j;undo.push(function(){sv[o._id]=old});ups.push({id:o._id,kind:kind,data:JSON.parse(j)})}});
+      arr.forEach(function(o){if(o._pend||o._stub)return;if(!o._id)hid(o,'_id',newId());seen[o._id]=1;var j=js(o);if(sv[o._id]!==j){var old=sv[o._id];sv[o._id]=j;undo.push(function(){sv[o._id]=old});ups.push({id:o._id,kind:kind,data:JSON.parse(j)})}});
       var dels=Object.keys(sv).filter(function(id){return !seen[id]});dels.forEach(function(id){var old=sv[id];delete sv[id];undo.push(function(){sv[id]=old})});
       if(ups.length)ops.push(sb.from('records').upsert(ups));if(dels.length)ops.push(sb.from('records').delete().in('id',dels))});
     var j2=js(NS);if(j2!==SAVED.ns){var o2=SAVED.ns;SAVED.ns=j2;undo.push(function(){SAVED.ns=o2});ops.push(sb.from('records').upsert({id:'ns',kind:'settings',data:NS}))}
@@ -4480,7 +4480,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     Object.keys(KINDS).forEach(function(k){KINDS[k][1](by[k])})}
   function loadStaff(){if(!ME||ME.role!=='admin'){U=ME?[ME]:[];return Promise.resolve()}
     return sb.from('staff').select('*').order('created_at').then(function(r){if(r.error)throw r.error;U=r.data.map(function(x){return {id:x.email,name:x.name,email:x.email,role:x.role,status:x.status,mfa:x.role==='admin'}})})}
-  function enterStaff(){STAFFDB=true;
+  function enterStaff(){B=B.filter(function(o){return !o._stub});TB=TB.filter(function(o){return !o._stub});STAFFDB=true;
     return Promise.all([loadAll(),sb.from('content').select('key,data,updated_at'),loadStaff()]).then(function(res){
       if(res[1].error)throw res[1].error;applyRecords(res[0],true);applyContent(res[1].data||[]);
       try{fillNt()}catch(e){}rerender();flush();
