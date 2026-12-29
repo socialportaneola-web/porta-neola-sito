@@ -1318,6 +1318,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 .ap-kpi div{background:var(--bg,#F3F6FB);border-radius:14px;padding:12px 14px}
 .ap-kpi b{display:block;font-family:var(--f-display,inherit);font-weight:900;font-size:1.8rem;line-height:1;color:var(--ink,#0F1F3A)}
 .ap-kpi span{display:block;font-size:.82rem;margin-top:4px;opacity:.75}
+.pub-ok{width:58px;height:58px;border-radius:50%;background:#E3F2E6;color:#1E7B3A;display:grid;place-items:center;font-size:1.9rem;font-weight:900;margin:2px 0 12px}.pub-ok.bad{background:#FBE3E1;color:#B3201F}.pub-list{margin:6px 0 12px;padding-left:18px;line-height:1.7}
 .saldo-w{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .tr-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;margin-top:6px}.tr-leg span{display:flex;align-items:center;gap:6px}.tr-leg i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .zq-again{display:block;margin-top:12px;padding:10px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
@@ -2604,6 +2605,11 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   <div class="dlg-foot"><button class="btn ghost-d sm" type="button" data-close="walkDlg">Annulla</button><button class="btn red sm" type="button" id="walkSave">Occupa il posto</button></div>
 </dialog>
 
+<dialog id="pubDlg" class="dlg mini" aria-labelledby="pubTitle">
+  <div class="dlg-head"><div class="dlg-top"><div><h3 id="pubTitle">Data pubblicata</h3></div><button class="x" type="button" data-close="pubDlg" aria-label="Chiudi">×</button></div></div>
+  <div class="dlg-body" id="pubBody"></div>
+</dialog>
+
 <dialog id="typDlg" class="dlg" aria-labelledby="typTitle">
   <div class="dlg-head"><div class="dlg-top"><div><h3 id="typTitle">Nuovo corso</h3><p>Compila la scheda come apparirà sul sito.</p></div><button class="x" type="button" data-close="typDlg" aria-label="Chiudi">×</button></div></div>
   <form class="dlg-body" id="typForm" novalidate>
@@ -3197,7 +3203,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         var ord={req:0,wait:1,ok:2};rows.sort(function(a,b){return (ord[a.status]||0)-(ord[b.status]||0)});var showEs=isBase(id)&&x[0]<=todayIso();
         html+='<div class="sblock"><div class="sb-head"><div class="t"><span class="lv '+c.lv+'">'+c.short+'</span><h3>'+dt(x[0])+' · '+x[1]+'</h3></div>'+
           '<div class="cap"><span><b>'+t+'/'+tot+'</b> posti occupati'+(function(){var n=rows.filter(function(b){return b.rent}).length;return n?' · <b>'+n+'</b> armi a noleggio':''})()+'</span><div class="capbar"><i class="'+(t>=tot?'full':'')+'" style="width:'+pct+'%"></i></div></div>'+
-          '<div class="acts"><button class="mini-btn ig" type="button" data-story="c|'+id+'|'+i+'">Storia IG</button><button class="mini-btn" type="button" data-rem="'+id+'|'+i+'"'+(rows.some(function(b){return b.status==='ok'})?'':' disabled')+'>Promemoria</button><button class="mini-btn" type="button" data-walk="'+id+'|'+i+'"'+(t>=tot?' disabled':'')+'>+ In sede</button></div></div><div class="rows">'+
+          '<div class="acts"><button class="mini-btn ig" type="button" data-story="c|'+id+'|'+i+'">Storia IG</button><button class="mini-btn" type="button" data-rem="'+id+'|'+i+'"'+(rows.some(function(b){return b.status==='ok'})?'':' disabled')+'>Promemoria</button><button class="mini-btn" type="button" data-xlsx="'+id+'|'+i+'"'+(rows.length?'':' disabled')+'>Excel</button><button class="mini-btn" type="button" data-walk="'+id+'|'+i+'"'+(t>=tot?' disabled':'')+'>+ In sede</button></div></div><div class="rows">'+
           (rows.length?rows.map(function(b){
             return '<div class="srow"><div class="who"><b>'+esc(b.nome+' '+b.cognome)+'</b><span class="mono">'+b.code+(b.fresh?' · nuova':'')+'</span></div>'+
               '<div class="ct">'+esc(b.tel)+(b.email?'<br>'+esc(b.email):'')+(b.cf?'<br><span class="mono">'+esc(b.cf)+'</span>':'')+(showEs?'<br>'+esitoHtml(b,id,x[0]):'')+(b.rent?'<br>Noleggio: '+esc(b.rent.name)+' · '+eur(b.rent.price):'')+(noPre(b)?'<br><b style="color:#B42318">⚠ Il '+esc(C[preOf(b.c)].short)+' non risulta nello storico</b>':'')+(b.c==='bronzo'&&b.cf&&pagOf(b.cf)!=='si'?'<br><b style="color:#B42318">⚠ Pagella: '+(pagOf(b.cf)==='no'?'il Bronzo non è ancora consentito':'avanzato non in archivio')+'</b>':'')+'</div>'+
@@ -3215,6 +3221,46 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function noPre(b){var pr=preOf(b.c);return !!(pr&&C[pr]&&!(b.cf&&hasPassed(b.cf,pr)))}
   function refresh(){renderCards();renderStaff();if(typeof renderRq==='function'){renderRq();renderSt();segCount()}}
   function find(code){return B.find(function(b){return b.code===code})}
+  // ===== EXCEL (.xlsx) di una data di corso =====
+  var CRCT=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+  function crc32(u){var c=-1;for(var i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^-1)>>>0}
+  function zipStore(files){var enc=new TextEncoder(),parts=[],cds=[],off=0,cdLen=0;
+    function h16(v){return [v&255,(v>>>8)&255]}function h32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+    files.forEach(function(f){var name=enc.encode(f[0]),data=enc.encode(f[1]),crc=crc32(data);
+      var lh=new Uint8Array([].concat(h32(0x04034b50),h16(20),h16(0x0800),h16(0),h16(0),h16(0x21),h32(crc),h32(data.length),h32(data.length),h16(name.length),h16(0)));
+      parts.push(lh,name,data);
+      var ch=new Uint8Array([].concat(h32(0x02014b50),h16(20),h16(20),h16(0x0800),h16(0),h16(0),h16(0x21),h32(crc),h32(data.length),h32(data.length),h16(name.length),h16(0),h16(0),h16(0),h16(0),h32(0),h32(off)));
+      cds.push(ch,name);cdLen+=ch.length+name.length;off+=lh.length+name.length+data.length});
+    var end=new Uint8Array([].concat(h32(0x06054b50),h16(0),h16(0),h16(files.length),h16(files.length),h32(cdLen),h32(off),h16(0)));
+    return new Blob(parts.concat(cds,[end]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+  function xesc(v){return String(v==null?'':v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function xcol(n){var s='';n++;while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+  function makeXlsx(title,rows,widths){var X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/';
+    var sheet=X+'<worksheet xmlns="'+NS+'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+
+      widths.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols><sheetData>'+
+      rows.map(function(r,ri){return '<row r="'+(ri+1)+'"'+(ri===0?' ht="22" customHeight="1"':'')+'>'+r.map(function(v,ci){var ref=xcol(ci)+(ri+1),st=ri===0?' s="2"':ri===1?' s="1"':'';
+        return typeof v==='number'?'<c r="'+ref+'"'+st+'><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"'+st+'><is><t xml:space="preserve">'+xesc(v)+'</t></is></c>'}).join('')+'</row>'}).join('')+
+      '</sheetData>'+(rows.length>2?'<autoFilter ref="A2:'+xcol(rows[1].length-1)+rows.length+'"/>':'')+'<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+    var files=[['[Content_Types].xml',X+'<Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels',X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml',X+'<workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+NS+'officeDocument/2006/relationships"><sheets><sheet name="'+xesc(String(title).replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31))+'" sheetId="1" r:id="rId1"/></sheets>'+(rows.length>2?'<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\''+xesc(String(title).replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31)).replace(/'/g,"''")+'\'!$A$2:$'+xcol(rows[1].length-1)+'$'+rows.length+'</definedName></definedNames>':'')+'</workbook>'],
+      ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+NS+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml',X+'<styleSheet xmlns="'+NS+'spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFB3201F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+      ['xl/worksheets/sheet1.xml',sheet]];
+    return zipStore(files)}
+  function sessXlsx(id,i){var c=C[id],x=c&&c.s[i];if(!x)return;
+    var list=B.filter(function(b){return b.c===id&&b.i===i&&!b._stub}).sort(function(a,b){return ((a.cognome||'')+' '+(a.nome||'')).localeCompare((b.cognome||'')+' '+(b.nome||''),'it')});
+    var st=function(b){return b.status==='ok'?'Confermato':b.status==='req'?'Da approvare':'In attesa del bonifico'};
+    var pay=function(b){return b.pay==='gift'?'Buono regalo':b.pay==='cash'?'Contanti':'Bonifico'};
+    var rows=[[c.name+' · '+dt(x[0])+(x[1]?' · '+x[1]:'')+' · '+list.length+' iscritti su '+x[2]+' posti']];
+    rows.push(['N.','Cognome','Nome','Codice fiscale','Cellulare','Email','Codice iscrizione','Stato','Pagamento','Pagato (€)','Da pagare al campo (€)','Noleggio arma','Iscritto il']);
+    list.forEach(function(b,n){var rc=b.rent&&b.rent.price?+b.rent.price:0,done=b.pay==='gift'||b.full,
+        paid=b.pay==='gift'?c.price:b.status!=='ok'?0:b.full?c.price:c.dep,
+        due=(done?0:c.price-paid)+rc;
+      rows.push([n+1,b.cognome||'',b.nome||'',(b.cf||'').toUpperCase(),b.tel||'',b.email||'',b.code||'',st(b),pay(b)+(b.full&&b.pay!=='gift'?' · saldato':''),paid,due,b.rent?(b.rent.name||'Sì')+(rc?' (€'+rc+')':''):'',b.at?new Date(b.at).toLocaleDateString('it-IT'):''])});
+    var blob=makeXlsx(c.short||'Iscritti',rows,[5,18,16,19,15,28,26,20,20,11,20,26,12]),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='Iscritti_'+String(c.short||c.name).replace(/[^\w\-]+/g,'-')+'_'+x[0]+'.xlsx';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);flash('Excel scaricato · '+list.length+' iscritti')}
 
   staff.addEventListener('click',function(e){
     var t=e.target.closest('button');if(!t)return;
@@ -3230,6 +3276,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       flash(W.some(function(w){return w.c===gone.c&&w.i===gone.i})?'Posto liberato: c’è una lista d’attesa per questa data':'Posto liberato');return;
     }
     if(t.dataset.walk){var p=t.dataset.walk.split('|');openWalk(p[0],+p[1]);return}
+    if(t.dataset.xlsx){var px=t.dataset.xlsx.split('|');sessXlsx(px[0],+px[1]);return}
   });
   document.getElementById('walkBtn').addEventListener('click',function(){openWalk(filter==='all'?'basico-pistola':filter,null)});
 
@@ -3345,11 +3392,28 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     if(dup.length){ad.classList.add('bad');dErr.textContent='Esiste già una data il '+dt(dup[0]);return}
     var cap=Math.max(1,Math.round(+ap.value));
     p.forEach(function(d){c.s.push([d,ao.value.trim(),cap])});
-    sortSessions(id);refresh();renderCal();
-    flash(p.length===1?'Data pubblicata: '+dt(p[0]):p.length+' date pubblicate');
+    var orario=ao.value.trim();sortSessions(id);refresh();renderCal();
     ad.value='';ar.value='1';preview();
+    pubConfirm(id,p,orario);
   });
 
+  // finestra di conferma: salva subito e ricontrolla nel database che la data ci sia davvero
+  function pubConfirm(id,dates,orario){var c=C[id],dlg=F('pubDlg'),body=F('pubBody'),ttl=F('pubTitle'),one=dates.length===1;
+    if(!dlg._w){dlg._w=1;dlg.addEventListener('click',function(e){if(e.target.closest('.dlg-body [data-close]'))closeD(dlg)})}
+    var list='<ul class="pub-list">'+dates.map(function(d){return '<li><b>'+dt(d)+'</b>'+(orario?' · '+esc(orario):'')+'</li>'}).join('')+'</ul>';
+    var okBtn='<div class="msg-acts" style="margin-top:14px"><a class="btn ghost-d sm" href="/corsi/'+encodeURIComponent(id)+'" target="_blank" rel="noopener">Vedi sul sito</a><button class="btn red sm" type="button" data-close="pubDlg">Ok</button></div>';
+    function good(){ttl.textContent=one?'Data pubblicata correttamente':dates.length+' date pubblicate correttamente';
+      body.innerHTML='<div class="pub-ok">✓</div><p><b>'+esc(c.name)+'</b></p>'+list+
+        '<p class="hint-s">'+(!c.visible?'Attenzione: questo corso è nascosto, quindi la data non si vede sul sito finché non premi “Pubblica sul sito” in Tipi di corso.':'È già visibile sul sito ed è prenotabile online.')+'</p>'+okBtn}
+    ttl.textContent='Pubblico la data…';body.innerHTML='<p class="hint-s">Salvataggio in corso, un attimo…</p>';openD(dlg);
+    if(!STAFFDB||!sb){good();return}
+    function check(){return sb.from('content').select('data').eq('key','courses').maybeSingle().then(function(r){
+      if(r&&r.error)throw r.error;var cc=r&&r.data&&r.data.data&&r.data.data[id];
+      return !!cc&&dates.every(function(d){return (cc.s||[]).some(function(x){return x[0]===d})})})}
+    flush().then(check).then(function(ok){return ok||new Promise(function(res){setTimeout(res,1500)}).then(flush).then(check)})
+    .then(function(ok){if(!ok)throw new Error('missing');good()})
+    .catch(function(){ttl.textContent='Data non pubblicata';
+      body.innerHTML='<div class="pub-ok bad">!</div><p>Non sono riuscito a salvare la data sul sito. Controlla la connessione: la data resta nell’elenco e viene salvata appena la connessione torna. Se il problema resta, ricarica la pagina e riprova.</p><div class="msg-acts" style="margin-top:14px"><button class="btn red sm" type="button" data-close="pubDlg">Ok</button></div>'})}
   function renderCal(){
     if(staff.hidden||viewCal.hidden)return;
     document.getElementById('calFilter').innerHTML=[['all','Tutti']].concat(Object.keys(C).map(function(k){return [k,esc(C[k].short)]})).map(function(f){return '<button type="button" role="tab" data-cf="'+f[0]+'" aria-selected="'+(calFilter===f[0])+'">'+f[1]+'</button>'}).join('');
