@@ -5,6 +5,8 @@ src = open(sys.argv[1], encoding='utf-8').read()
 assert src.count('<head>') == 1
 def page(manifest, theme, apple, title):
     robots = '<meta name="robots" content="noindex, nofollow">\n' if manifest.startswith('staff') else ''
+    if manifest.startswith('staff'):
+        robots += '<script>if(!location.hash||location.hash==="#"||location.hash==="#top")history.replaceState(null,"",location.pathname+location.search+"#staff")</script>\n'
     tags = ('<head>\n' + robots +
             f'<link rel="manifest" href="/{manifest}">\n<meta name="theme-color" content="{theme}">\n'
             f'<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">\n'
