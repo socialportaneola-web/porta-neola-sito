@@ -724,6 +724,30 @@ dialog.mini{width:min(560px,calc(100vw - 24px))}
 .plan.hl li::before{background-color:rgba(255,255,255,.95)}
 .plan .tbd{font-family:var(--f-mono);font-size:.72rem;opacity:.8}
 .plan .btn{justify-self:start}
+.pd-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:-2px 0 14px;padding:10px 0 0;border-top:1px dashed rgba(15,31,58,.18)}
+.pd-row[hidden]{display:none}
+.pd-k{font-family:var(--f-mono);font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red-b)}
+.pd-v{font-family:var(--f-display);font-weight:800;font-size:1.25rem;color:var(--red-b)}
+.pd-v small{font-family:var(--f-body,inherit);font-weight:600;font-size:.78rem;color:var(--mute,#6b7487);margin-left:4px}
+.news27{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin:0 0 22px;padding:22px;border-radius:26px;background:linear-gradient(135deg,#0F1F3A,#1D3A66 60%,#2B4F86);color:#fff;position:relative;overflow:hidden}
+.news27[hidden]{display:none}
+.news27::after{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 40px rgba(255,255,255,.03),0 0 0 80px rgba(255,255,255,.02);pointer-events:none}
+.n27-head{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.n27-kick{font-family:var(--f-mono);font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;background:var(--red-b);padding:6px 11px;border-radius:999px}
+.n27-sub{font-family:var(--f-display);font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+.n27-item{position:relative;z-index:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;display:grid;align-content:start;gap:8px}
+.n27-main{background:#fff;color:#0F1F3A;border-color:transparent}
+.n27-lbl{font-family:var(--f-mono);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#C9D6EA}
+.n27-main .n27-lbl{color:var(--red-b)}
+.n27-pr{font-family:var(--f-display);font-weight:800;font-size:2.6rem;line-height:1;color:#0F1F3A}
+.n27-pr small{font-size:.9rem;font-weight:700;color:#6b7487;margin-left:6px}
+.n27-item p{margin:0;font-size:.93rem;line-height:1.5;color:rgba(255,255,255,.85)}
+.n27-main p{color:#3c4760}
+.n27-link{justify-self:start;margin-top:2px;font-weight:700;font-size:.9rem;color:var(--red-b);text-decoration:none}
+.n27-link:hover{text-decoration:underline}
+.n27-ic{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.n27-ic svg{width:24px;height:24px}
+@media (max-width:760px){.news27{grid-template-columns:1fr;padding:18px}.n27-pr{font-size:2.3rem}}
 .promo-d{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:9px 12px;border-radius:14px;background:#FDECEA;color:#7A1414;font-size:.9rem;line-height:1.3}
 .promo-d[hidden]{display:none}
 .promo-d .pd-tag{flex:none;background:var(--red-b);color:#fff;font-family:var(--f-mono);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px}
@@ -1761,12 +1785,26 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         <div><span class="kicker">Tesseramento</span><h2>Diventa<br>socio</h2></div>
         <p class="sub">Il campo è riservato ai soci. Scegli la tessera in base a quanto spesso vieni: vale 12 mesi dalla sottoscrizione.</p>
       </div>
+      <div class="news27" data-donna>
+        <div class="n27-head"><span class="n27-kick">Novità 2027</span><span class="n27-sub">Dal 1° gennaio iscriversi è più semplice</span></div>
+        <div class="n27-item n27-main">
+          <span class="n27-lbl">Iscrizione donne</span>
+          <span class="n27-pr">€<span data-q="donna">120</span><small>/ anno</small></span>
+          <p>Quota scontata da socio ordinario per tutte le donne che si iscrivono entro il <span data-q="donnaTo">31 dicembre 2027</span>.</p>
+          <a class="n27-link" href="#regala" data-giftc="soc-donna">Regalala a un’amica →</a>
+        </div>
+        <div class="n27-item">
+          <span class="n27-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 15.5l2 2 4-4.5"/></svg></span>
+          <span class="n27-lbl">Niente certificato medico</span>
+          <p>Per iscriversi al club non serve più. Resta obbligatorio solo per chi fa le gare: certificato per l’attività sportiva agonistica.</p>
+        </div>
+      </div>
       <div class="plans">
         <div class="plan">
           <span class="lv">Per chi viene ogni tanto</span>
           <h3 style="font-size:1.4rem;text-transform:uppercase">Socio ordinario</h3>
           <span class="pr">€<span data-q="ord">140</span><small>/ anno</small></span>
-          <div class="promo-d" data-donna><span class="pd-tag">Donne</span><span><b>€<span data-q="donna">120</span></b> / anno, quota scontata<small>per chi si iscrive entro il <span data-q="donnaTo">31 dicembre 2027</span></small></span></div>
+          <div class="pd-row" data-donna><span class="pd-k">Quota donne</span><span class="pd-v">€<span data-q="donna">120</span><small>/ anno</small></span></div>
           <ul>
             <li><span>Accesso alle linee negli orari di apertura</span></li>
             <li><span>Poi ogni ingresso costa <b>€<span data-q="fuoco">10</span></b> con armi da fuoco</span></li>
@@ -1801,7 +1839,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       </div>
       <div class="howto">
         <div><b>01</b><h3>Vieni in segreteria</h3><p>Negli orari di apertura del campo, senza appuntamento.</p></div>
-        <div><b>02</b><h3>Porta i documenti</h3><p><b>Armi da fuoco:</b> porto d’armi di qualsiasi tipo.<br><b>Aria compressa depotenziata, arco e balestra:</b> basta un documento d’identità.</p><p><b>Solo per chi fa le gare:</b> certificato medico per l’attività sportiva agonistica.</p></div>
+        <div><b>02</b><h3>Porta i documenti</h3><p><b>Armi da fuoco:</b> porto d’armi di qualsiasi tipo.<br><b>Aria compressa depotenziata, arco e balestra:</b> basta un documento d’identità.</p><p><b>Certificato medico:</b> dal 1° gennaio 2027 non serve più per iscriversi. Solo chi fa le gare deve portare il certificato per l’attività sportiva agonistica.</p></div>
         <div><b>03</b><h3>Firma la domanda</h3><p>Compili la domanda di ammissione e prendi visione del regolamento.</p></div>
         <div><b>04</b><h3>Ritira la tessera</h3><p>Versi la quota annuale: la tessera vale 12 mesi dalla sottoscrizione.</p></div>
       </div>
