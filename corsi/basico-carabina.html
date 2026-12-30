@@ -725,6 +725,11 @@ dialog.mini{width:min(560px,calc(100vw - 24px))}
 .plan.hl li::before{background-color:rgba(255,255,255,.95)}
 .plan .tbd{font-family:var(--f-mono);font-size:.72rem;opacity:.8}
 .plan .btn{justify-self:start}
+.promo-d{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:9px 12px;border-radius:14px;background:#FDECEA;color:#7A1414;font-size:.9rem;line-height:1.3}
+.promo-d[hidden]{display:none}
+.promo-d .pd-tag{flex:none;background:var(--red-b);color:#fff;font-family:var(--f-mono);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px}
+.promo-d b{font-family:var(--f-display);font-weight:800;color:var(--red-b)}
+.promo-d small{display:block;font-size:.78rem;color:#8a3b3b;margin-top:2px}
 .plan-note{margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;background:var(--white);border-radius:20px;padding:16px 20px;box-shadow:0 1px 0 var(--line)}
 .plan-note span{color:var(--muted);max-width:70ch}
 .plan-note b{color:var(--ink)}
@@ -1762,6 +1767,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
           <span class="lv">Per chi viene ogni tanto</span>
           <h3 style="font-size:1.4rem;text-transform:uppercase">Socio ordinario</h3>
           <span class="pr">€<span data-q="ord">140</span><small>/ anno</small></span>
+          <div class="promo-d" data-donna><span class="pd-tag">Donne</span><span><b>€<span data-q="donna">120</span></b> / anno, quota scontata<small>per chi si iscrive entro il <span data-q="donnaTo">31 dicembre 2027</span></small></span></div>
           <ul>
             <li><span>Accesso alle linee negli orari di apertura</span></li>
             <li><span>Poi ogni ingresso costa <b>€<span data-q="fuoco">10</span></b> con armi da fuoco</span></li>
@@ -2490,8 +2496,10 @@ a.za-home-l{display:inline-flex;text-decoration:none}
           <div class="fld"><label for="q-osp">Ingresso ospite (€/giorno)</label><input id="q-osp" type="number" min="0" step="1" required><span class="err"></span></div>
           <div class="fld"><label for="q-fuoco">Ingresso armi da fuoco (€)</label><input id="q-fuoco" type="number" min="0" step="1" required><span class="err"></span></div>
           <div class="fld"><label for="q-aria">Ingresso aria compressa, arco (€)</label><input id="q-aria" type="number" min="0" step="1" required><span class="err"></span></div>
+          <div class="fld"><label for="q-donna">Socio ordinario donne (€/anno)</label><input id="q-donna" type="number" min="0" step="1" required><span class="err"></span></div>
+          <div class="fld"><label for="q-donnaTo">Quota donne valida fino al</label><input id="q-donnaTo" type="date"><span class="err"></span></div>
         </div>
-        <div class="addfoot"><p class="preview">I nuovi prezzi compaiono subito in “Diventa socio”.</p><button class="btn red sm" type="submit">Salva quote</button></div>
+        <div class="addfoot"><p class="preview">I nuovi prezzi compaiono subito in “Diventa socio”. La quota donne sparisce da sola dopo la data indicata (metti 0 per toglierla subito).</p><button class="btn red sm" type="submit">Salva quote</button></div>
       </form>
 
       <div class="inline-form ct-pane" data-pane-ct="galleria" hidden>
@@ -3795,11 +3803,14 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 
 
   // ===== CONTENUTI: quote, galleria, istruttori, orari =====
-  var Q={ord:140,freq:330,osp:35,fuoco:10,aria:5};
+  var QDEF={ord:140,freq:330,osp:35,fuoco:10,aria:5,donna:120,donnaTo:'2027-12-31'},Q=Object.assign({},QDEF);
   function renderQuote(){
     document.querySelectorAll('[data-q]').forEach(function(el){var k=el.dataset.q;
       if(k==='break'){el.textContent=Q.fuoco?Math.floor((Q.freq-Q.ord)/Q.fuoco):'—';return}
+      if(k==='donnaTo'){var d=new Date((Q.donnaTo||'')+'T12:00:00');el.textContent=isNaN(d)?'':d.getDate()+' '+['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'][d.getMonth()]+' '+d.getFullYear();return}
       el.textContent=Q[k]});
+    var t=new Date(),ti=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'),on=!!Q.donna&&(!Q.donnaTo||Q.donnaTo>=ti);
+    document.querySelectorAll('[data-donna]').forEach(function(el){el.hidden=!on});
   }
   var G=[{cap:'Le linee pistola',img:''},{cap:'L’uliveto',img:''},{cap:'Linee carabina 200 m',img:''},{cap:'L’armeria',img:''},{cap:'Una gara IDPA',img:''}];
   function fixGal(v){return (v||[]).filter(function(g){return g.img||!/sagoma mobile|^tiro dinamico$/i.test(g.cap||'')}).slice(0,5)}
@@ -3849,9 +3860,9 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     window.PN_refreshHours();F('hoursMsg').textContent='Orari aggiornati sul sito.';flash('Orari salvati');
   });
   // --- quote
-  function fillQuote(){Object.keys(Q).forEach(function(k){F('q-'+k).value=Q[k]})}
+  function fillQuote(){Object.keys(Q).forEach(function(k){var el=F('q-'+k);if(el)el.value=Q[k]==null?'':Q[k]})}
   F('quoteForm').addEventListener('submit',function(e){e.preventDefault();if(!check(F('quoteForm')))return;
-    Object.keys(Q).forEach(function(k){Q[k]=Math.max(0,Math.round(+F('q-'+k).value))});renderQuote();flash('Quote aggiornate');});
+    Object.keys(Q).forEach(function(k){var el=F('q-'+k);if(!el)return;if(k==='donnaTo'){Q[k]=el.value||'';return}Q[k]=Math.max(0,Math.round(+el.value))});renderQuote();flash('Quote aggiornate');});
   // --- galleria
   function readImg(file,maxW,cb,err){
     if(!/^image\//.test(file.type)){err('Carica un’immagine (JPG o PNG)');return}
@@ -4422,7 +4433,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   var sb=null,STAFFDB=false,dbReady=null,SAVED={c:{},r:{}},PEND=[],remCur='',polling=null;
   var KINDS={booking:[function(){return B},function(v){B=v}],history:[function(){return H},function(v){H=v}],waitlist:[function(){return W},function(v){W=v}],voucher:[function(){return V},function(v){V=v}],trbooking:[function(){return TB},function(v){TB=v}]};
   var CKEYS={courses:[function(){return C},function(v){C=v}],rentals:[function(){return R},function(v){R=v}],events:[function(){return E},function(v){E=v}],notices:[function(){return N},function(v){N=v}],
-    instructors:[function(){return T},function(v){T=v}],gallery:[function(){return G},function(v){G=fixGal(v)}],prices:[function(){return Q},function(v){Q=v}],trainings:[function(){return TS},function(v){TS=v}],
+    instructors:[function(){return T},function(v){T=v}],gallery:[function(){return G},function(v){G=fixGal(v)}],prices:[function(){return Q},function(v){Q=Object.assign({},QDEF,v||{})}],trainings:[function(){return TS},function(v){TS=v}],
     hours:[function(){return window.PN_HOURS},function(v){var h=window.PN_HOURS;Object.keys(v||{}).forEach(function(k){h[k]=v[k]})}]};
   function hid(o,k,v){Object.defineProperty(o,k,{value:v,enumerable:false,writable:true,configurable:true})}
   function newId(){try{return crypto.randomUUID()}catch(e){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2)}}
