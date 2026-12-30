@@ -676,6 +676,15 @@ dialog.mini{width:min(560px,calc(100vw - 24px))}
 .he-go span{width:36px;height:36px;border-radius:50%;background:var(--white);color:var(--red-b);display:grid;place-items:center;transition:transform .2s}
 .hero-ev:hover .he-go span{transform:translateX(3px)}
 .he-go svg{width:16px;height:16px}
+.ntc{display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--white);color:var(--ink,#0B1628);border-radius:20px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)}
+.ntc-ic{background:var(--blue);color:var(--white);display:grid;place-content:center;justify-items:center;gap:6px;padding:10px 16px;min-width:76px}
+.ntc.warn .ntc-ic{background:var(--red-b)}
+.ntc-ic svg{width:24px;height:24px}
+.ntc-ic span{font-family:var(--f-mono);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.ntc-body{padding:13px 16px 14px;display:grid;gap:5px;min-width:0}
+.ntc-kick{font-family:var(--f-mono);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.ntc.warn .ntc-kick{color:var(--red-b)}
+.ntc-txt{font-size:.95rem;font-weight:500;line-height:1.45;color:#1d2a40;text-wrap:pretty}
 .notice{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:var(--white);font-weight:600;font-size:.92rem}
 .notice.warn{background:var(--white);color:var(--red);border-color:transparent}
 .notice svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -3586,7 +3595,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       '2026-12-26':['✨','Auguri a tutti i soci','Buon Santo Stefano a tutti i soci!','Godetevi l’ultimo giorno di festa in famiglia: domani si torna sulle linee di tiro. Dalle 10:30 vi aspettiamo allo <a href="#eventi">Shooting Christmas Day</a>, con ingresso libero. Portate amici e parenti!']}[t];
     var greet=GR?'<div class="greet"><span class="greet-ic" aria-hidden="true">'+GR[0]+'</span><div><span class="greet-kick">'+GR[1]+'</span><h2>'+GR[2]+'</h2><p>'+GR[3]+'</p><span class="greet-sig">Lo staff del Porta Neola</span></div></div>':'';
     box.hidden=!act.length&&!teaser&&!hol&&!greet;
-    box.innerHTML=greet+teaser+hol+act.map(function(n){return '<div class="notice'+(n.kind==='warn'?' warn':'')+'"><svg viewBox="0 0 24 24">'+(n.kind==='warn'?'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>':'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')+'</svg><span>'+esc(n.text)+'</span></div>'}).join('');
+    box.innerHTML=greet+teaser+hol+act.map(function(n){var w=n.kind==='warn',td=n.to?new Date(n.to+'T12:00:00'):null,fino=td&&!isNaN(td)?'fino al '+td.getDate()+' '+MM[td.getMonth()]:'';
+      return '<div class="ntc'+(w?' warn':'')+'" role="note"><span class="ntc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(w?'<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/>':'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/>')+'</svg><span>'+(w?'Importante':'Avviso')+'</span></span><span class="ntc-body"><span class="ntc-kick">'+(w?'Avviso importante':'Comunicazione')+(fino?' · '+fino:'')+'</span><span class="ntc-txt">'+esc(n.text)+'</span></span></div>'}).join('');
   }
   // ===== EVENTI (pubblico) =====
   function okUrl(u){return /^https:\/\/[^\s"'<>]+$/i.test(u||'')}
