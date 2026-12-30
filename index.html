@@ -893,7 +893,14 @@ dialog.mini{width:min(560px,calc(100vw - 24px))}
 
 .ev.has-poster{grid-column:span 2;grid-template-columns:minmax(200px,42%) 1fr;grid-template-rows:auto 1fr}
 .ev.has-poster .ev-poster{grid-row:1/3;height:100%;min-height:340px}
-@media (max-width:900px){.ev.has-poster{grid-column:auto;grid-template-columns:1fr;grid-template-rows:auto auto 1fr}.ev.has-poster .ev-poster{grid-row:auto;height:auto;min-height:0;aspect-ratio:9/16;max-height:520px}}
+@media (max-width:900px){.ev.has-poster{grid-column:auto;grid-template-columns:1fr;grid-template-rows:auto auto 1fr}.ev.has-poster .ev-poster{grid-row:auto;height:auto;min-height:0;aspect-ratio:auto;max-height:none}
+.ev.has-poster .ev-poster img{height:auto;max-height:640px;object-fit:contain;object-position:center}
+.ev-ordbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 2px 6px}
+.ev-ordbar b{display:block;font-family:var(--f-display);font-weight:800}
+.ev-ordbar span{font-size:.85rem;color:var(--muted)}
+.ev-ordbar.past{margin-top:14px}
+.ev-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:.8rem}
+.mini-btn.ord{min-width:36px;font-size:1rem;padding-inline:8px}}
 .ev-poster{display:block;border:0;padding:0;margin:0;cursor:zoom-in;background:#000;height:300px;overflow:hidden}
 .ev-poster img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .4s}
 .ev-poster:hover img{transform:scale(1.03)}
@@ -3671,8 +3678,11 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   }
   function evEnd(e){return e.end&&e.end>e.date?e.end:e.date}
   function evWhen(e){return evEnd(e)!==e.date?dt(e.date)+' – '+dt(e.end):dt(e.date)}
+  // ordine degli eventi futuri: per data, oppure l'ordine scelto a mano dallo staff (campo ord)
+  function evSort(a,b){if(a.ord!=null&&b.ord!=null&&a.ord!==b.ord)return a.ord-b.ord;return a.date.localeCompare(b.date)||String(a.time||'').localeCompare(String(b.time||''))}
+  function evManual(){var t=todayIso();return E.some(function(e){return evEnd(e)>=t&&e.ord!=null})}
   function renderEvents(){
-    var t=todayIso(),fut=E.filter(function(e){return evEnd(e)>=t}).sort(function(a,b){return a.date.localeCompare(b.date)}),past=E.filter(function(e){return evEnd(e)<t}).sort(function(a,b){return b.date.localeCompare(a.date)});
+    var t=todayIso(),fut=E.filter(function(e){return evEnd(e)>=t}).sort(evSort),past=E.filter(function(e){return evEnd(e)<t}).sort(function(a,b){return b.date.localeCompare(a.date)});
     var MM=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
     var DD=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
     function feat(e){
@@ -3717,11 +3727,17 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   var evDlg=document.getElementById('evDlg'),evf=document.getElementById('evForm'),evEditing=null,evPoster='';
   function renderEvStaff(){
     if(staff.hidden||viewEv.hidden)return;var t=todayIso();
-    var list=E.slice().sort(function(a,b){return b.date.localeCompare(a.date)});
-    document.getElementById('evStaff').innerHTML=list.length?list.map(function(e){var past=evEnd(e)<t;
+    var up=E.filter(function(e){return evEnd(e)>=t}).sort(evSort),old=E.filter(function(e){return evEnd(e)<t}).sort(function(a,b){return b.date.localeCompare(a.date)}),man=evManual();
+    var list=up.concat(old);
+    var head='<div class="ev-ordbar"><div><b>Prossimi eventi</b><span>'+(up.length?(man?'Ordine scelto da te: è lo stesso del sito.':'In ordine di data, come sul sito.')+' Usa ↑ ↓ per spostarli.':'Nessun evento in programma.')+'</span></div>'+(man?'<button class="mini-btn" type="button" data-evreset="1">Rimetti in ordine di data</button>':'')+'</div>';
+    document.getElementById('evStaff').innerHTML=list.length?head+list.map(function(e,ix){var past=evEnd(e)<t,ui=up.indexOf(e);
+      var arrows=past?'':'<button class="mini-btn ord" type="button" data-evmv="'+e.id+'|-1" aria-label="Sposta su"'+(ui===0?' disabled':'')+'>↑</button><button class="mini-btn ord" type="button" data-evmv="'+e.id+'|1" aria-label="Sposta giù"'+(ui===up.length-1?' disabled':'')+'>↓</button>';
+      var sep=past&&ix===up.length?'<div class="ev-ordbar past"><b>Eventi passati</b></div>':'';
+      return sep+'<div class="item2'+(past?' off':'')+'"><div style="display:flex;gap:14px;align-items:center;min-width:0">'+(past?'':'<span class="ev-n">'+(ui+1)+'</span>')+
       return '<div class="item2'+(past?' off':'')+'"><div style="display:flex;gap:14px;align-items:center;min-width:0">'+(e.poster?'<img src="'+e.poster+'" alt="" style="width:44px;height:64px;object-fit:cover;border-radius:8px;flex:none">':'')+'<div style="min-width:0"><b>'+esc(e.title)+'</b><span class="m">'+esc(e.type)+' · '+evWhen(e)+' '+String(e.date).slice(0,4)+' · '+esc(e.time)+(past?(e.res?' · risultati pubblicati':' · aggiungi i risultati'):'')+(e.poster?' · con locandina':'')+'</span></div></div>'+
-        '<div class="acts"><button class="mini-btn" type="button" data-eved="'+e.id+'">'+(past&&!e.res?'Aggiungi risultati':'Modifica')+'</button><button class="mini-btn del" type="button" data-evdel="'+e.id+'">Elimina</button></div></div>'}).join(''):'<div class="ev-empty">Nessun evento. Creane uno con “+ Nuovo evento”.</div>';
+        '<div class="acts">'+arrows+'<button class="mini-btn" type="button" data-eved="'+e.id+'">'+(past&&!e.res?'Aggiungi risultati':'Modifica')+'</button><button class="mini-btn del" type="button" data-evdel="'+e.id+'">Elimina</button></div></div>'}).join(''):'<div class="ev-empty">Nessun evento. Creane uno con “+ Nuovo evento”.</div>';
   }
+  function evRenum(){var tt=todayIso();if(!evManual())return;E.filter(function(e){return evEnd(e)>=tt}).sort(evSort).forEach(function(e,k){e.ord=k})}
   function showPoster(){var p=F('e-pprev');p.hidden=!evPoster;if(evPoster)F('e-pimg').src=evPoster;F('e-file').value=''}
   function openEv(id){
     evEditing=id;var e=id?E.find(function(x){return x.id===id}):null;
@@ -3750,12 +3766,17 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     var uv=F('e-url').value.trim();
     if(uv&&!okUrl(uv)){F('e-url').classList.add('bad');F('e-url').closest('.fld').querySelector('.err').textContent='Inserisci un link completo che inizi con https://';return}
     var o={url:uv,type:F('e-type').value,title:F('e-title').value.trim(),date:F('e-date').value,end:F('e-end').value,time:F('e-time').value.trim(),desc:F('e-desc').value.trim(),info:F('e-info').value.trim(),res:F('e-res').value.trim(),poster:evPoster};
-    if(evEditing)Object.assign(E.find(function(x){return x.id===evEditing}),o);else{o.id=uid();E.push(o)}
+    if(evEditing)Object.assign(E.find(function(x){return x.id===evEditing}),o);else{o.id=uid();
+      if(evManual()){var tt=todayIso(),up=E.filter(function(e){return evEnd(e)>=tt}).sort(evSort),nx=up.find(function(e){return e.date>o.date});o.ord=nx?nx.ord-.5:(up.length?up[up.length-1].ord+1:0)}
+      E.push(o);evRenum()}
     closeD(evDlg);renderEvents();renderEvStaff();renderNotices();flash(evEditing?'Evento aggiornato':'Evento pubblicato sul sito');
   });
   viewEv.addEventListener('click',function(e){
     var t=e.target.closest('button');if(!t)return;
     if(t.dataset.eved){openEv(t.dataset.eved);return}
+    if(t.dataset.evmv){var pm=t.dataset.evmv.split('|'),tt=todayIso(),up=E.filter(function(x){return evEnd(x)>=tt}).sort(evSort),i=up.findIndex(function(x){return x.id===pm[0]}),j=i+(+pm[1]);
+      if(i<0||j<0||j>=up.length)return;var it=up.splice(i,1)[0];up.splice(j,0,it);up.forEach(function(x,k){x.ord=k});renderEvents();renderEvStaff();flash('Ordine aggiornato sul sito');return}
+    if(t.dataset.evreset){E.forEach(function(x){delete x.ord});renderEvents();renderEvStaff();flash('Eventi rimessi in ordine di data');return}
     if(t.dataset.evdel){
       if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro?';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Elimina'}},3000);return}
       E=E.filter(function(x){return x.id!==t.dataset.evdel});renderEvents();renderEvStaff();renderNotices();flash('Evento eliminato');
