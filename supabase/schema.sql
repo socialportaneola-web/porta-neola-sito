@@ -24,7 +24,7 @@ create table if not exists public.content (
 -- dati riservati: iscrizioni, storico allievi, lista d'attesa, buoni, prenotazioni allenamenti, impostazioni
 create table if not exists public.records (
   id         text primary key default gen_random_uuid()::text,
-  kind       text not null check (kind in ('booking','history','waitlist','voucher','trbooking','settings')),
+  kind       text not null check (kind in ('booking','history','waitlist','voucher','trbooking','settings','cancelled','receipt')),
   data       jsonb not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
