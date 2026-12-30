@@ -106,7 +106,7 @@ p{margin:0}
 /* HERO */
 .hero{position:relative;background:var(--blue);color:var(--white);padding-block:calc(120px + env(safe-area-inset-top,0px)) calc(110px + var(--skew));clip-path:polygon(0 0,100% 0,100% calc(100% - var(--skew)),0 100%);overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
-  radial-gradient(circle at 78% 42%,transparent 0 120px,rgba(255,255,255,.07) 121px 123px,transparent 124px 200px,rgba(255,255,255,.07) 201px 203px,transparent 204px 280px,rgba(255,255,255,.06) 281px 283px,transparent 284px 360px,rgba(255,255,255,.05) 361px 363px,transparent 364px),
+  radial-gradient(circle at var(--rx,78%) var(--ry,42%),transparent 0 120px,rgba(255,255,255,.07) 121px 123px,transparent 124px 234px,rgba(255,255,255,.07) 235px 237px,transparent 238px 314px,rgba(255,255,255,.06) 315px 317px,transparent 318px 394px,rgba(255,255,255,.05) 395px 397px,transparent 398px),
   linear-gradient(160deg,#5A84BE 0%,var(--blue) 45%,var(--blue-d) 100%)}
 .hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
 .status{text-decoration:none;color:inherit;transition:background .2s;display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(15,31,58,.35);font-family:var(--f-mono);font-size:.78rem;font-weight:500;margin-bottom:26px}
@@ -1435,7 +1435,9 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 (function(){var bw=document.currentScript.previousElementSibling;if(!bw||!bw.classList.contains('badge-wrap'))return;
   var TXT='CAMPO DI TIRO • ROMA EST • DAL 2005 • ',n=TXT.length,r=document.createElement('div'),sp=[];r.className='pn-txtring';r.setAttribute('aria-hidden','true');
   for(var k=0;k<n;k++){var s=document.createElement('span');s.textContent=TXT[k];s.dataset.a=360*(k-n/2)/n;r.appendChild(s);sp.push(s)}bw.appendChild(r);
-  var mob=matchMedia('(max-width:900px)'),R=110;function rad(){return Math.round(bw.offsetWidth*(mob.matches?.79:.64))||110}
+  var mob=matchMedia('(max-width:900px)'),R=110;function rad(){return Math.round(bw.offsetWidth*(mob.matches?.79:.67))||110}
+  var hero=bw.closest('.hero');function centre(){if(!hero)return;var a=hero.getBoundingClientRect(),b=bw.getBoundingClientRect();if(!b.width)return;hero.style.setProperty('--rx',Math.round(b.left-a.left+b.width/2)+'px');hero.style.setProperty('--ry',Math.round(b.top-a.top+b.height/2)+'px')}
+  centre();addEventListener('resize',centre);addEventListener('load',centre);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(centre);setTimeout(centre,600);
   function rest(){R=rad();sp.forEach(function(s){s.style.opacity=1;s.style.transform='rotate('+s.dataset.a+'deg) translateY(-'+R+'px)'});r.classList.add('spin')}
   var seen=false;try{seen=sessionStorage.getItem('pnRing')==='1';sessionStorage.setItem('pnRing','1')}catch(e){}
   var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
