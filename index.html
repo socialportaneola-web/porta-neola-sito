@@ -5106,7 +5106,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 </style>
 <script>
 (function(){
-  var STAFF=false,DAYS={staff:7,pub:30,push:30},ev=null,box=null,boxWho=null,pubT=null;
+  var STAFF=false,DAYS={staff:0,pub:30,push:30},ev=null,box=null,boxWho=null,pubT=null;
   var SB='https://exumwpbdamnlakgjzlhv.supabase.co',KEY='sb_publishable_WyuctP1-Vq4AXVbwU0U0zw_Um54c2Je';
   var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),mobile=ios||android;
   var inapp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|TikTok|musical_ly|Bytedance|Line\/|Snapchat|LinkedInApp/i.test(ua);
@@ -5139,6 +5139,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       if(android){t='Sei nel browser di '+inappName+': da qui l’app non si installa. Apri il sito in Chrome e installala da lì.';act='<a class="go" href="'+chromeIntent()+'">Apri in Chrome</a>'}
       else t='Sei nel browser di '+inappName+': da qui l’app non si installa. Tocca '+B+'⋯'+_B+' in alto a destra, poi '+B+'Apri nel browser'+_B+' e installala da Safari.'}
     else if(mode==='link'){t='Apri la versione staff e aggiungila alla schermata Home.';act='<a class="go" href="/staff.html#staff">Apri PN Staff</a>'}
+    else if(mode==='manual'){t='Tocca '+B+'⋮'+_B+' in alto a destra, poi '+B+'Installa app'+_B+' (o '+B+'Aggiungi a schermata Home'+_B+').'}
     else if(mode==='desk'){t='Apri questo sito dal telefono e tocca '+B+'Scarica l’app'+_B+' nel menu.'}
     else if(mode==='done-already'){t='L’app è già installata su questo dispositivo.'}
     else if(mode==='push'){t='Ti avvisiamo il giorno prima del tuo corso e quando escono nuove date, gare ed eventi.';act='<button class="go" type="button" data-i="push">Attiva</button>'}
@@ -5153,7 +5154,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     if(box){if(boxWho===who&&!force)return;hide()}
     if(!force&&busy()){setTimeout(function(){if((who==='staff')===inStaff())show(who,mode)},1500);return}
     var staff=who==='staff',c=content(staff,mode,'');
-    box=document.createElement('div');boxWho=who;box.id='pnInst';box.setAttribute('role','dialog');box.setAttribute('aria-label','Installa l’app');
+    box=document.createElement('div');boxWho=who;box.dataset.m=mode;box.id='pnInst';box.setAttribute('role','dialog');box.setAttribute('aria-label','Installa l’app');
     var title=mode==='push'?'Attiva le notifiche':mode==='inapp'?'Vuoi l’app Porta Neola?':'Installa l’app '+(staff?'PN Staff':'Porta Neola');
     box.innerHTML='<img src="/icons/'+(staff?'staff-192':'icon-192')+'.png" alt=""><div style="flex:1"><b>'+title+'</b><p>'+c.t+'</p><div class="r">'+c.act+'<button class="no" type="button" data-i="no">'+(c.act?'Non ora':'Ho capito')+'</button></div></div>';
     document.body.appendChild(box);
@@ -5161,7 +5162,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     box.addEventListener('click',function(e){var t=e.target.closest('[data-i]');if(!t)return;
       if(t.dataset.i==='go'){doInstall(who);hide()}
       else if(t.dataset.i==='push'){t.disabled=true;PNPush.pub(null,true).then(function(){if(box){box.querySelector('p').textContent='Notifiche attive ✅';box.querySelector('.r').hidden=true}setTimeout(hide,1600)},function(){snooze('push');box&&(box.querySelector('p').textContent=Notification.permission==='denied'?'Notifiche bloccate: puoi attivarle dalle impostazioni del telefono.':'Non è stato possibile attivarle ora, riprova più tardi.');setTimeout(hide,3000)})}
-      else if(t.dataset.i==='no'){if(!force){snooze(who);if(who==='pub')stat('pub_later')}hide()}});
+      else if(t.dataset.i==='no'){if(!force){snooze(who);if(who==='pub')stat('pub_later');if(who==='staff'){try{sessionStorage.setItem('pn-staff-no','1')}catch(x){}}}hide()}});
     if(!staff&&!force&&mode!=='push')stat(mode==='inapp'?'inapp_shown':'pub_shown');
   }
   function pubMode(){if(installed())return null;if(inapp&&mobile)return 'inapp';if(ev)return 'prompt';if(ios)return 'ios';return null}
@@ -5170,7 +5171,11 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function check(){
     if(installed()){pushAsk();return}
     if(inStaff()){clearTimeout(pubT);
-      if(STAFF){if(ev)show('staff','prompt');else if(ios&&!inapp)show('staff','ios')}
+      if(STAFF){if(!mobile)return;try{if(sessionStorage.getItem('pn-staff-no'))return}catch(x){}
+        if(ev){if(boxWho==='staff'&&box&&box.dataset.m!=='prompt')hide();show('staff','prompt')}
+        else if(inapp)show('staff','inapp');
+        else if(ios)show('staff','ios');
+        else{clearTimeout(pubT);pubT=setTimeout(function(){if(!installed()&&!ev&&!box)show('staff','manual')},2500)}}
       else if(mobile)show('staff','link');
       return}
     if(boxWho==='staff')hide();
