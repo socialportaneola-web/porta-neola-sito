@@ -914,8 +914,11 @@ dialog.poster-dlg[open]{display:block}
 .poster-dlg img{display:block;max-width:100%;max-height:calc(100dvh - 60px);border-radius:16px;margin-inline:auto}
 .poster-dlg .x{position:absolute;top:-14px;right:-14px;background:var(--red-b);z-index:1}
 /* EVENTO IN EVIDENZA */
-.ev-feat{display:grid;grid-template-columns:210px minmax(0,1fr) 220px;background:var(--white);border-radius:28px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 30px 60px -40px rgba(15,31,58,.55);margin-bottom:22px}
-.ev-feat .ev-poster{height:100%;min-height:300px}
+.ev-feat{display:grid;grid-template-columns:240px minmax(0,1fr) 220px;background:var(--white);border-radius:28px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 30px 60px -40px rgba(15,31,58,.55);margin-bottom:22px}
+.ev-feat .ev-poster{height:100%;min-height:300px;background:#0F1F3A}
+/* la locandina si vede sempre intera, qualunque sia il formato */
+.ev-feat .ev-poster img{object-fit:contain;object-position:center}
+.ev-feat .ev-poster:hover img{transform:scale(1.02)}
 .ef-date{background:var(--red-b);color:var(--white);padding:26px 22px;display:flex;flex-direction:column;justify-content:center;gap:4px;position:relative;overflow:hidden}
 .ef-date::after{content:"";position:absolute;right:-60px;bottom:-60px;width:180px;height:180px;border-radius:50%;border:2px solid rgba(255,255,255,.18);box-shadow:0 0 0 22px rgba(255,255,255,.06),0 0 0 44px rgba(255,255,255,.04)}
 .ef-dow{font-family:var(--f-mono);font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
