@@ -729,38 +729,34 @@ dialog.mini{width:min(560px,calc(100vw - 24px))}
 .pd-k{font-family:var(--f-mono);font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red-b)}
 .pd-v{font-family:var(--f-display);font-weight:800;font-size:1.25rem;color:var(--red-b)}
 .pd-v small{font-family:var(--f-body,inherit);font-weight:600;font-size:.78rem;color:var(--mute,#6b7487);margin-left:4px}
-.news27{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin:0 0 22px;padding:22px;border-radius:26px;background:linear-gradient(135deg,#0F1F3A,#1D3A66 60%,#2B4F86);color:#fff;position:relative;overflow:hidden}
+.pd-k{display:inline-flex;align-items:center;gap:6px}
+.pd-row .pd-k,.pd-row .pd-v{color:#C2185B}
+.pd-venus{width:18px;height:18px;border-radius:50%;background:#FCE4EC;color:#AD1457;display:inline-grid;place-items:center}
+.pd-venus svg{width:11px;height:11px}
+.news27{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin:0 0 22px;padding:22px;border-radius:26px;background:linear-gradient(135deg,#0F1F3A,#1D3A66 60%,#2B4F86);color:#fff;position:relative;overflow:hidden}
 .news27[hidden]{display:none}
 .news27::after{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 40px rgba(255,255,255,.03),0 0 0 80px rgba(255,255,255,.02);pointer-events:none}
 .n27-head{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
 .n27-kick{font-family:var(--f-mono);font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;background:var(--red-b);padding:6px 11px;border-radius:999px}
 .n27-sub{font-family:var(--f-display);font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
-.n27-item{position:relative;z-index:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;display:grid;align-content:start;gap:8px}
-.n27-main{background:#fff;color:#0F1F3A;border-color:transparent}
-.n27-lbl{font-family:var(--f-mono);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#C9D6EA}
-.n27-main .n27-lbl{color:var(--red-b)}
-.n27-pr{font-family:var(--f-display);font-weight:800;font-size:2.6rem;line-height:1;color:#0F1F3A}
-.n27-pr small{font-size:.9rem;font-weight:700;color:#6b7487;margin-left:6px}
-.n27-item p{margin:0;font-size:.93rem;line-height:1.5;color:rgba(255,255,255,.85)}
-.n27-main p{color:#3c4760}
-.n27-link{justify-self:start;margin-top:2px;font-weight:700;font-size:.9rem;color:var(--red-b);text-decoration:none}
-.n27-link:hover{text-decoration:underline}
-.n27-ic{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center}
-.n27-ic svg{width:24px;height:24px}
-@media (max-width:760px){.news27{grid-template-columns:1fr;padding:18px}.n27-pr{font-size:2.3rem}}
-.n27-w{background:linear-gradient(140deg,#FFF5F8 0%,#FFE4EE 100%);color:#3a1022;border-color:transparent;overflow:hidden}
-.n27-w .n27-lbl{display:inline-flex;align-items:center;gap:7px;color:#C2185B}
-.n27-venus{width:22px;height:22px;border-radius:50%;background:#F8BBD0;color:#AD1457;display:inline-grid;place-items:center}
-.n27-venus svg{width:14px;height:14px}
-.n27-w .n27-pr{color:#AD1457}
-.n27-w .n27-pr small{color:#B06483}
-.n27-w p{color:#7A3A55;font-weight:600}
-.n27-bow{position:absolute;right:14px;top:12px;width:62px;height:48px;transform:rotate(12deg);filter:drop-shadow(0 6px 10px rgba(216,27,96,.25))}
-.n27-big{font-family:var(--f-display);font-weight:800;font-size:1.35rem;line-height:1.15;color:#fff}
-.pd-k{display:inline-flex;align-items:center;gap:6px}
-.pd-row .pd-k,.pd-row .pd-v{color:#C2185B}
-.pd-venus{width:18px;height:18px;border-radius:50%;background:#FCE4EC;color:#AD1457;display:inline-grid;place-items:center}
-.pd-venus svg{width:11px;height:11px}
+.n27-lbl{font-family:var(--f-mono);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.n27-cert{position:relative;z-index:1;background:#fff;color:#0F1F3A;border-radius:20px;padding:22px 22px 22px 108px;min-height:190px;display:grid;align-content:center;gap:8px;overflow:hidden}
+.n27-cert::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red-b)}
+.n27-cic{position:absolute;left:24px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:18px;background:#EAF1FB;color:var(--blue);display:grid;place-items:center}
+.n27-cic svg{width:44px;height:44px}
+.n27-cert .n27-lbl{color:var(--blue)}
+.n27-h{font-family:var(--f-display);font-weight:800;font-size:clamp(1.45rem,2.4vw,1.9rem);line-height:1.08;letter-spacing:-.015em}
+.n27-cert p{margin:0;font-size:.95rem;line-height:1.5;color:#3c4760}
+.n27-stamp{position:absolute;right:16px;top:14px;font-family:var(--f-mono);font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red-b);border:1.5px solid currentColor;border-radius:999px;padding:4px 9px;transform:rotate(4deg)}
+.n27-w{position:relative;z-index:1;background:linear-gradient(150deg,#FFF7FA 0%,#FDE6EE 100%);color:#3a1022;border-radius:20px;padding:22px;display:grid;align-content:center;gap:8px;overflow:hidden}
+.n27-w .n27-lbl{display:inline-flex;align-items:center;gap:8px;color:#AD1457}
+.n27-venus{width:22px;height:22px;border-radius:50%;border:1.5px solid #E7A3BD;color:#AD1457;display:inline-grid;place-items:center}
+.n27-venus svg{width:13px;height:13px}
+.n27-pr{font-family:var(--f-display);font-weight:800;font-size:2.7rem;line-height:1;color:#AD1457}
+.n27-pr small{font-size:.9rem;font-weight:700;color:#B06483;margin-left:6px}
+.n27-w p{margin:0;font-size:.95rem;line-height:1.5;color:#7A3A55;font-weight:600}
+.n27-bow{position:absolute;right:18px;top:16px;width:74px;height:46px;color:#C2185B;opacity:.85}
+@media (max-width:760px){.n27-br{display:none}.news27{grid-template-columns:1fr;padding:18px}.n27-cert{padding:84px 20px 20px}.n27-cic{top:20px;left:20px;transform:none;width:54px;height:54px}.n27-cic svg{width:36px;height:36px}.n27-pr{font-size:2.4rem}}
 .promo-d{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:9px 12px;border-radius:14px;background:#FDECEA;color:#7A1414;font-size:.9rem;line-height:1.3}
 .promo-d[hidden]{display:none}
 .promo-d .pd-tag{flex:none;background:var(--red-b);color:#fff;font-family:var(--f-mono);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px}
@@ -1800,17 +1796,18 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       </div>
       <div class="news27" data-donna>
         <div class="n27-head"><span class="n27-kick">Novità 2027</span><span class="n27-sub">Dal 1° gennaio iscriversi è più semplice</span></div>
-        <div class="n27-item n27-w">
-          <svg class="n27-bow" viewBox="0 0 64 50" aria-hidden="true"><path d="M32 21C24 6 7 4 7 16c0 11 16 12 25 5z" fill="#F48FB1"/><path d="M32 21c8-15 25-17 25-5 0 11-16 12-25 5z" fill="#F48FB1"/><path d="M30 18c-6-7-15-9-17-5" stroke="#F8BBD0" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M34 18c6-7 15-9 17-5" stroke="#F8BBD0" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M29.5 24 20 46l6.5-2.2L30 49l3.4-24z" fill="#EC407A"/><path d="M34.5 24 44 46l-6.5-2.2L34 49l-3.4-24z" fill="#EC407A"/><rect x="26.5" y="15.5" width="11" height="11" rx="5" fill="#D81B60"/></svg>
+        <div class="n27-cert">
+          <span class="n27-stamp">Grande novità</span>
+          <span class="n27-cic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h14l9 9v27H14z"/><path d="M28 6v9h9"/><path d="M19 24h11M19 30h11M19 36h6"/><path d="M8 40 40 8" stroke="#D21E1E" stroke-width="3.2"/></svg></span>
+          <span class="n27-lbl">Per tutti i soci · uomini e donne</span>
+          <span class="n27-h">Il certificato medico<br class="n27-br"> non serve più</span>
+          <p>Da gennaio 2027 ti iscrivi al club senza certificato medico. Resta solo per chi fa le gare: il certificato per l’attività sportiva agonistica.</p>
+        </div>
+        <div class="n27-w">
+          <svg class="n27-bow" viewBox="0 0 80 50" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M38 23C31 12 18 7 12.5 10.5S11 23 18 25.5 34 25.5 38 24.5"/><path d="M42 23C49 12 62 7 67.5 10.5S69 23 62 25.5 46 25.5 42 24.5"/><path d="M38.5 27 31.5 45l4-1.3 2.4 3.6 3.2-19"/><path d="M41.5 27 48.5 45l-4-1.3-2.4 3.6-3.2-19"/><rect x="37" y="20.5" width="6" height="7" rx="2.6"/></svg>
           <span class="n27-lbl"><span class="n27-venus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22M8.5 18.5h7"/></svg></span>Per le donne</span>
           <span class="n27-pr">€<span data-q="donna">120</span><small>/ anno</small></span>
           <p>Quota scontata per le donne per tutto il 2027.</p>
-        </div>
-        <div class="n27-item">
-          <span class="n27-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 15.5l2 2 4-4.5"/></svg></span>
-          <span class="n27-lbl">Per tutti i soci</span>
-          <span class="n27-big">Niente certificato medico</span>
-          <p>Per iscriversi al club non serve più, a uomini e donne. Resta solo per chi fa le gare: il certificato agonistico.</p>
         </div>
       </div>
       <div class="plans">
