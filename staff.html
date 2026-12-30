@@ -748,6 +748,19 @@ dialog.mini{width:min(560px,calc(100vw - 24px))}
 .n27-ic{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center}
 .n27-ic svg{width:24px;height:24px}
 @media (max-width:760px){.news27{grid-template-columns:1fr;padding:18px}.n27-pr{font-size:2.3rem}}
+.n27-w{background:linear-gradient(140deg,#FFF5F8 0%,#FFE4EE 100%);color:#3a1022;border-color:transparent;overflow:hidden}
+.n27-w .n27-lbl{display:inline-flex;align-items:center;gap:7px;color:#C2185B}
+.n27-venus{width:22px;height:22px;border-radius:50%;background:#F8BBD0;color:#AD1457;display:inline-grid;place-items:center}
+.n27-venus svg{width:14px;height:14px}
+.n27-w .n27-pr{color:#AD1457}
+.n27-w .n27-pr small{color:#B06483}
+.n27-w p{color:#7A3A55;font-weight:600}
+.n27-bow{position:absolute;right:14px;top:12px;width:62px;height:48px;transform:rotate(12deg);filter:drop-shadow(0 6px 10px rgba(216,27,96,.25))}
+.n27-big{font-family:var(--f-display);font-weight:800;font-size:1.35rem;line-height:1.15;color:#fff}
+.pd-k{display:inline-flex;align-items:center;gap:6px}
+.pd-row .pd-k,.pd-row .pd-v{color:#C2185B}
+.pd-venus{width:18px;height:18px;border-radius:50%;background:#FCE4EC;color:#AD1457;display:inline-grid;place-items:center}
+.pd-venus svg{width:11px;height:11px}
 .promo-d{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:9px 12px;border-radius:14px;background:#FDECEA;color:#7A1414;font-size:.9rem;line-height:1.3}
 .promo-d[hidden]{display:none}
 .promo-d .pd-tag{flex:none;background:var(--red-b);color:#fff;font-family:var(--f-mono);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px}
@@ -1787,16 +1800,17 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       </div>
       <div class="news27" data-donna>
         <div class="n27-head"><span class="n27-kick">Novità 2027</span><span class="n27-sub">Dal 1° gennaio iscriversi è più semplice</span></div>
-        <div class="n27-item n27-main">
-          <span class="n27-lbl">Iscrizione donne</span>
+        <div class="n27-item n27-w">
+          <svg class="n27-bow" viewBox="0 0 64 50" aria-hidden="true"><path d="M32 21C24 6 7 4 7 16c0 11 16 12 25 5z" fill="#F48FB1"/><path d="M32 21c8-15 25-17 25-5 0 11-16 12-25 5z" fill="#F48FB1"/><path d="M30 18c-6-7-15-9-17-5" stroke="#F8BBD0" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M34 18c6-7 15-9 17-5" stroke="#F8BBD0" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M29.5 24 20 46l6.5-2.2L30 49l3.4-24z" fill="#EC407A"/><path d="M34.5 24 44 46l-6.5-2.2L34 49l-3.4-24z" fill="#EC407A"/><rect x="26.5" y="15.5" width="11" height="11" rx="5" fill="#D81B60"/></svg>
+          <span class="n27-lbl"><span class="n27-venus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22M8.5 18.5h7"/></svg></span>Per le donne</span>
           <span class="n27-pr">€<span data-q="donna">120</span><small>/ anno</small></span>
-          <p>Quota scontata da socio ordinario per tutte le donne che si iscrivono entro il <span data-q="donnaTo">31 dicembre 2027</span>.</p>
-          <a class="n27-link" href="#regala" data-giftc="soc-donna">Regalala a un’amica →</a>
+          <p>Quota scontata per le donne per tutto il 2027.</p>
         </div>
         <div class="n27-item">
           <span class="n27-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 15.5l2 2 4-4.5"/></svg></span>
-          <span class="n27-lbl">Niente certificato medico</span>
-          <p>Per iscriversi al club non serve più. Resta obbligatorio solo per chi fa le gare: certificato per l’attività sportiva agonistica.</p>
+          <span class="n27-lbl">Per tutti i soci</span>
+          <span class="n27-big">Niente certificato medico</span>
+          <p>Per iscriversi al club non serve più, a uomini e donne. Resta solo per chi fa le gare: il certificato agonistico.</p>
         </div>
       </div>
       <div class="plans">
@@ -1804,7 +1818,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
           <span class="lv">Per chi viene ogni tanto</span>
           <h3 style="font-size:1.4rem;text-transform:uppercase">Socio ordinario</h3>
           <span class="pr">€<span data-q="ord">140</span><small>/ anno</small></span>
-          <div class="pd-row" data-donna><span class="pd-k">Quota donne</span><span class="pd-v">€<span data-q="donna">120</span><small>/ anno</small></span></div>
+          <div class="pd-row" data-donna><span class="pd-k"><span class="pd-venus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22M8.5 18.5h7"/></svg></span>Quota donne 2027</span><span class="pd-v">€<span data-q="donna">120</span><small>/ anno</small></span></div>
           <ul>
             <li><span>Accesso alle linee negli orari di apertura</span></li>
             <li><span>Poi ogni ingresso costa <b>€<span data-q="fuoco">10</span></b> con armi da fuoco</span></li>
