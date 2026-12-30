@@ -1389,6 +1389,34 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 .ap-kpi div{background:var(--bg,#F3F6FB);border-radius:14px;padding:12px 14px}
 .ap-kpi b{display:block;font-family:var(--f-display,inherit);font-weight:900;font-size:1.8rem;line-height:1;color:var(--ink,#0F1F3A)}
 .ap-kpi span{display:block;font-size:.82rem;margin-top:4px;opacity:.75}
+.btn.okb{background:#1E7B3A;color:#fff;border-color:#1E7B3A}.btn.okb:hover{background:#17652F}
+.bk-steps{display:flex;flex-wrap:wrap;gap:4px;width:100%;margin-bottom:4px}
+.bk-st{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid transparent}
+.bk-st i{font-style:normal;font-size:.78rem}
+.bk-st.done{background:#E3F2E6;color:#1E7B3A}
+.bk-st.now{background:#FFF4E5;color:#9A5B00;border-color:#F5C77E}
+.bk-st.todo{background:transparent;color:#8a93a6;border:1px dashed #C9D0DC}
+.bk-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.act-do{border:0;cursor:pointer;background:var(--navy,#0F1F3A);color:#fff;font:inherit;font-weight:800;font-size:.86rem;padding:10px 16px;border-radius:12px;box-shadow:0 6px 14px -8px rgba(15,31,58,.7);animation:actPulse 2.4s ease-in-out infinite}
+.act-do.ok{background:#1E7B3A}
+.act-do:hover{filter:brightness(1.12)}
+@keyframes actPulse{0%,100%{box-shadow:0 6px 14px -8px rgba(15,31,58,.7),0 0 0 0 rgba(30,123,58,0)}50%{box-shadow:0 6px 14px -8px rgba(15,31,58,.7),0 0 0 5px rgba(245,199,126,.45)}}
+@media (prefers-reduced-motion:reduce){.act-do{animation:none}}
+.act-sec{cursor:pointer;background:#fff;color:var(--navy,#0F1F3A);border:1.5px solid #C9D0DC;font:inherit;font-weight:700;font-size:.82rem;padding:8px 13px;border-radius:12px}
+.act-sec:hover{border-color:var(--navy,#0F1F3A)}
+.act-del{cursor:pointer;background:none;border:0;color:#B42318;font:inherit;font-size:.78rem;font-weight:600;text-decoration:underline;padding:6px 4px;margin-left:auto}
+.act-note{font-size:.74rem;font-weight:700;color:#9A5B00;text-transform:uppercase;letter-spacing:.06em;width:100%}
+.act-ok{font-size:.84rem;font-weight:800;color:#1E7B3A;background:#E3F2E6;padding:8px 12px;border-radius:12px}
+.ask-who{display:grid;gap:2px;background:#F3F5F9;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.ask-who span{font-size:.82rem;color:#55607a}
+.ask-warn{background:#FFF1E6;color:#8A3B00;border-radius:12px;padding:10px 12px;font-weight:600}
+.ask-lbl{font-weight:700;margin:12px 0 6px}
+.ask-pick{display:flex;gap:10px;flex-wrap:wrap}
+.ask-pick label{display:flex;align-items:center;gap:8px;border:1.5px solid #C9D0DC;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700}
+.ask-pick label:has(input:checked){border-color:#1E7B3A;background:#E3F2E6;color:#1E7B3A}
+.ask-err{color:#B42318;font-weight:700;margin-top:8px}
+#askB p{margin:0 0 8px;line-height:1.45}
+#doneB p{margin:0 0 8px;line-height:1.45}
 .pub-ok{width:58px;height:58px;border-radius:50%;background:#E3F2E6;color:#1E7B3A;display:grid;place-items:center;font-size:1.9rem;font-weight:900;margin:2px 0 12px}.pub-ok.bad{background:#FBE3E1;color:#B3201F}.pub-list{margin:6px 0 12px;padding-left:18px;line-height:1.7}
 .saldo-w{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .tr-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;margin-top:6px}.tr-leg span{display:flex;align-items:center;gap:6px}.tr-leg i{width:11px;height:11px;border-radius:3px;display:inline-block}
@@ -2718,6 +2746,14 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   <div class="dlg-foot"><button class="btn ghost-d sm" type="button" data-close="walkDlg">Annulla</button><button class="btn red sm" type="button" id="walkSave">Occupa il posto</button></div>
 </dialog>
 
+<dialog id="askDlg" class="dlg mini" aria-labelledby="askT">
+  <div class="dlg-head"><div class="dlg-top"><div><h3 id="askT">Confermi?</h3></div><button class="x" type="button" data-close="askDlg" aria-label="Chiudi">×</button></div></div>
+  <div class="dlg-body"><div id="askB"></div><div class="msg-acts" style="margin-top:16px"><button class="btn ghost-d sm" type="button" id="askNo">Annulla</button><button class="btn okb sm" type="button" id="askYes">Conferma</button></div></div>
+</dialog>
+<dialog id="doneDlg" class="dlg mini" aria-labelledby="doneT">
+  <div class="dlg-head"><div class="dlg-top"><div><h3 id="doneT">Fatto</h3></div><button class="x" type="button" data-close="doneDlg" aria-label="Chiudi">×</button></div></div>
+  <div class="dlg-body" id="doneB"></div>
+</dialog>
 <dialog id="pubDlg" class="dlg mini" aria-labelledby="pubTitle">
   <div class="dlg-head"><div class="dlg-top"><div><h3 id="pubTitle">Data pubblicata</h3></div><button class="x" type="button" data-close="pubDlg" aria-label="Chiudi">×</button></div></div>
   <div class="dlg-body" id="pubBody"></div>
@@ -3320,9 +3356,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
           (rows.length?rows.map(function(b){
             return '<div class="srow"><div class="who"><b>'+esc(b.nome+' '+b.cognome)+'</b><span class="mono">'+b.code+(b.fresh?' · nuova':'')+'</span></div>'+
               '<div class="ct">'+esc(b.tel)+(b.email?'<br>'+esc(b.email):'')+(b.cf?'<br><span class="mono">'+esc(b.cf)+'</span>':'')+(showEs?'<br>'+esitoHtml(b,id,x[0]):'')+(b.rent?'<br>Noleggio: '+esc(b.rent.name)+' · '+eur(b.rent.price):'')+(noPre(b)?'<br><b style="color:#B42318">⚠ Il '+esc(C[preOf(b.c)].short)+' non risulta nello storico</b>':'')+(b.c==='bronzo'&&b.cf&&pagOf(b.cf)!=='si'?'<br><b style="color:#B42318">⚠ Pagella: '+(pagOf(b.cf)==='no'?'il Bronzo non è ancora consentito':'avanzato non in archivio')+'</b>':'')+'</div>'+
-              '<div class="pills">'+(b.status==='req'?'<span class="pill req">Da approvare</span>':'<span class="pill '+(b.status==='ok'?'ok':'wait')+'">'+(b.status==='ok'?'Confermato':'Attesa bonifico')+'</span>')+'<span class="pill '+b.pay+'">'+(b.pay==='cash'?'Contanti':b.pay==='gift'?'Buono regalo':'Bonifico')+'</span>'+(b.full?'<span class="pill ok">Saldato</span>':'')+(b.rent?'<span class="pill rent" title="'+esc(b.rent.name)+'">Noleggio arma</span>':'')+'</div>'+
-              '<div class="acts">'+(b.status==='req'?'<button class="mini-btn go" type="button" data-approve="'+b.code+'">Approva</button><button class="mini-btn del" type="button" data-reject="'+b.code+'">Rifiuta</button>':b.status==='wait'?'<button class="mini-btn go" type="button" data-paid="'+b.code+'">Acconto ricevuto</button>':'<button class="mini-btn" type="button" data-msg="'+b.code+'">Invia conferma</button>'+(b.status==='ok'&&!b.full&&b.pay!=='gift'?'<span class="saldo-w"><button class="mini-btn go" type="button" data-saldo="'+esc(b.code)+'">Saldo ricevuto</button></span>':''))+
-              '<button class="mini-btn del" type="button" data-del="'+esc(b.code||b._id||'')+'">Libera posto</button></div></div>';
+              '<div class="pills">'+bkSteps(b)+'<span class="pill '+b.pay+'">'+(b.pay==='cash'?'Contanti':b.pay==='gift'?'Buono regalo':'Bonifico')+'</span>'+(b.rent?'<span class="pill rent" title="'+esc(b.rent.name)+'">Noleggio arma</span>':'')+'</div>'+
+              '<div class="acts bk-acts">'+bkActs(b)+'</div></div>';
           }).join(''):'<div class="empty">Nessuna iscrizione per questa data.</div>')+'</div>'+waitHtml(id,i)+'</div>';
       });
     });
@@ -3332,6 +3367,31 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function esitoHtml(b,id,date){if(!b.cf)return '<span class="hint-s">Manca il codice fiscale</span>';var h=H.find(function(z){return z.code===b.code}),e=h?h.esito:'';
     return '<span class="esito">'+[['ok','Superato'],['ko','Non superato'],['abs','Assente']].map(function(o){return '<button type="button" class="'+o[0]+(e===o[0]?' on':'')+'" data-esito="'+b.code+'|'+o[0]+'">'+o[1]+'</button>'}).join('')+'</span>'+(h&&PAG[h.course]&&h.esito==='ok'?'<br>'+pagChips(h)+' '+pagBtn(h):'')}
   function noPre(b){var pr=preOf(b.c);return !!(pr&&C[pr]&&!(b.cf&&hasPassed(b.cf,pr)))}
+  // percorso dell'iscrizione: passi fatti (verdi, con ✓) e passo da fare (evidenziato)
+  function bkSteps(b){var gift=b.pay==='gift',st=[];
+    st.push(b.status==='req'?['now','Da approvare']:['done','Iscritto']);
+    if(gift)st.push(['done','Pagato con buono']);
+    else{st.push(b.status==='ok'?['done','Acconto'+(b.full&&!b.saldoAt?' e saldo':'')]:b.status==='wait'?['now','Acconto']:['todo','Acconto']);
+      if(!(b.full&&!b.saldoAt))st.push(b.full?['done','Saldo']:b.status==='ok'?['now','Saldo al campo']:['todo','Saldo'])}
+    return '<span class="bk-steps">'+st.map(function(x){return '<span class="bk-st '+x[0]+'">'+(x[0]==='done'?'<i>✓</i>':x[0]==='now'?'<i>●</i>':'<i>○</i>')+x[1]+'</span>'}).join('')+'</span>'}
+  function bkActs(b){var c=esc(b.code),h='';
+    if(b.status==='req')h='<button class="act-do ok" type="button" data-approve="'+c+'">Approva la richiesta →</button><button class="act-sec" type="button" data-reject="'+c+'">Rifiuta</button>';
+    else if(b.status==='wait')h='<span class="act-note">Da fare: controlla in banca</span><button class="act-do" type="button" data-paid="'+c+'">Ho ricevuto l’acconto →</button>';
+    else{if(!b.full&&b.pay!=='gift')h='<span class="act-note">Il giorno del corso</span><button class="act-do" type="button" data-saldo="'+c+'">Ho ricevuto il saldo →</button>';
+      else h='<span class="act-ok">✓ Tutto pagato</span>';
+      h+='<button class="act-sec" type="button" data-msg="'+c+'">Invia conferma</button>'}
+    return h+'<button class="act-del" type="button" data-del="'+esc(b.code||b._id||'')+'">Libera posto</button>'}
+  // ===== DOPPIA CONFERMA E ESITO =====
+  var askCb=null;
+  function ask(o,cb){F('askT').textContent=o.t;F('askB').innerHTML=o.b||'';var y=F('askYes');y.textContent=o.yes||'Conferma';y.className='btn sm '+(o.danger?'red':'okb');askCb=cb;openD(F('askDlg'))}
+  F('askYes').addEventListener('click',function(){var cb=askCb;if(!cb){closeD(F('askDlg'));return}var ret=cb(F('askB'));if(ret===false)return;askCb=null;closeD(F('askDlg'))});
+  F('askNo').addEventListener('click',function(){askCb=null;closeD(F('askDlg'))});
+  function done(t,html,next){var d=F('doneDlg');F('doneT').textContent='Salvataggio in corso…';F('doneB').innerHTML='<p class="hint-s">Un attimo, sto salvando.</p>';openD(d);
+    var f=STAFFDB&&sb?flush():Promise.resolve(true);
+    f.then(function(ok){if(ok){F('doneT').textContent=t;F('doneB').innerHTML='<div class="pub-ok">✓</div>'+html+'<div class="msg-acts" style="margin-top:16px">'+(next?'<button class="btn okb sm" type="button" id="doneNext">'+next.label+'</button>':'')+'<button class="btn '+(next?'ghost-d':'red')+' sm" type="button" id="doneOk">'+(next?'Chiudi':'Ok')+'</button></div>';
+        F('doneOk').onclick=function(){closeD(d)};if(next)F('doneNext').onclick=function(){closeD(d);next.fn()}}
+      else{F('doneT').textContent='Non salvato';F('doneB').innerHTML='<div class="pub-ok bad">!</div><p>L’operazione non è stata salvata: controlla la connessione e riprova. Finché non torna la connessione, la modifica resta solo su questo dispositivo.</p><div class="msg-acts" style="margin-top:16px"><button class="btn red sm" type="button" id="doneOk">Ok</button></div>';F('doneOk').onclick=function(){closeD(d)}}})}
+  function who(b){var c=C[b.c],x=c&&c.s[b.i];return '<p class="ask-who"><b>'+esc(b.nome+' '+b.cognome)+'</b><span>'+(c?esc(c.short):'')+(x?' · '+dt(x[0])+' · '+esc(x[1]):'')+' · '+esc(b.code||'')+'</span></p>'}
   function refresh(){renderCards();renderStaff();if(typeof renderRq==='function'){renderRq();renderSt();segCount()}}
   function find(code){return B.find(function(b){return b.code===code})}
   // ===== EXCEL (.xlsx) di una data di corso =====
@@ -3378,15 +3438,18 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   staff.addEventListener('click',function(e){
     var t=e.target.closest('button');if(!t)return;
     if(t.dataset.f){filter=t.dataset.f;renderStaff();return}
-    if(t.dataset.paid){var b=find(t.dataset.paid);
-      if(noPre(b)&&!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Basico non risulta: confermo?';flash('Attenzione: '+b.nome+' '+b.cognome+' non risulta nello storico con il '+C[preOf(b.c)].short+' superato. Clicca di nuovo per confermare comunque.');setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Acconto ricevuto'}},5000);return}b.status='ok';b.fresh=false;refresh();openMsg(b);return}
+    if(t.dataset.paid){var b=find(t.dataset.paid);if(!b)return;var cc=C[b.c];
+      ask({t:'Hai ricevuto l’acconto?',yes:'Sì, l’ho ricevuto',b:who(b)+'<p>Conferma solo se il bonifico di <b>'+eur(cc.dep)+'</b> è arrivato sul conto.</p>'+(noPre(b)?'<p class="ask-warn">⚠ Non risulta nello storico con il '+esc(C[preOf(b.c)].short)+' superato.</p>':'')},function(){
+        b.status='ok';b.fresh=false;refresh();done('Acconto registrato','<p>Il posto di '+esc(b.nome+' '+b.cognome)+' è confermato. Il saldo di '+eur(cc.price-cc.dep+rentCost(b))+' si paga al campo.</p><p class="hint-s">Ultimo passo: manda la conferma al cliente.</p>',{label:'Invia la conferma al cliente',fn:function(){openMsg(b)}})});return}
     if(t.dataset.msg){openMsg(find(t.dataset.msg));return}
-    if(t.dataset.saldo){var w=t.parentNode;w.innerHTML='<span class="m" style="font-size:.8rem;margin-right:4px">Saldo:</span><button class="mini-btn go" type="button" data-saldok="'+t.dataset.saldo+'|cash">in contanti</button><button class="mini-btn go" type="button" data-saldok="'+t.dataset.saldo+'|bank">con bonifico</button>';return}
-    if(t.dataset.saldok){var q=t.dataset.saldok.split('|'),bs=find(q[0]);if(!bs)return;bs.full=true;bs.saldoPay=q[1];bs.saldoAt=Date.now();refresh();flash('Saldo registrato: '+bs.nome+' '+bs.cognome+' ha pagato tutto il corso ('+(q[1]==='cash'?'contanti':'bonifico')+')');return}
-    if(t.dataset.del){
-      if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro? Libera';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Libera posto'}},3000);return}
-      var gone=B.find(function(b){return (b.code||b._id)===t.dataset.del});if(!gone)return;B=B.filter(function(b){return b!==gone});refresh();
-      flash(W.some(function(w){return w.c===gone.c&&w.i===gone.i})?'Posto liberato: c’è una lista d’attesa per questa data':'Posto liberato');return;
+    if(t.dataset.saldo){var bs=find(t.dataset.saldo);if(!bs)return;var c4=C[bs.c],due=c4.price-c4.dep+rentCost(bs);
+      ask({t:'Hai ricevuto il saldo?',yes:'Sì, registra il saldo',b:who(bs)+'<p>Saldo da incassare: <b>'+eur(due)+'</b>'+(bs.rent?' (noleggio arma compreso)':'')+'.</p><p class="ask-lbl">Come ha pagato?</p><div class="ask-pick"><label><input type="radio" name="ask-pay" value="cash"> In contanti</label><label><input type="radio" name="ask-pay" value="bank"> Con bonifico</label></div><p class="ask-err" hidden>Scegli come ha pagato.</p>'},function(box){
+        var r=box.querySelector('input[name="ask-pay"]:checked');if(!r){box.querySelector('.ask-err').hidden=false;return false}
+        bs.full=true;bs.saldoPay=r.value;bs.saldoAt=Date.now();refresh();done('Saldo registrato','<p>'+esc(bs.nome+' '+bs.cognome)+' ha pagato tutto il corso ('+(r.value==='cash'?'contanti':'bonifico')+').</p>')});return}
+    if(t.dataset.del){var gone=B.find(function(b){return (b.code||b._id)===t.dataset.del});if(!gone)return;
+      ask({t:'Liberi il posto?',yes:'Sì, libera il posto',danger:true,b:who(gone)+'<p>L’iscrizione viene cancellata e il posto torna disponibile sul sito. '+(gone.status==='ok'?'<b>Attenzione:</b> questa persona ha già pagato.':'')+'</p>'},function(){
+        B=B.filter(function(b){return b!==gone});refresh();
+        done('Posto liberato','<p>L’iscrizione di '+esc(gone.nome+' '+gone.cognome)+' è stata cancellata e il posto è di nuovo disponibile.</p>'+(W.some(function(w){return w.c===gone.c&&w.i===gone.i})?'<p class="hint-s">C’è una lista d’attesa per questa data: avvisa la prima persona.</p>':''))});return;
     }
     if(t.dataset.walk){var p=t.dataset.walk.split('|');openWalk(p[0],+p[1]);return}
     if(t.dataset.xlsx){var px=t.dataset.xlsx.split('|');sessXlsx(px[0],+px[1]);return}
@@ -3460,7 +3523,10 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     if(isNaN(i)||i<0||free(id,i)===0){var er=wd.closest('.fld').querySelector('.err');er.textContent='Nessun posto libero in questa data';wd.classList.add('bad');return}
     var b={code:'',c:id,i:i,nome:document.getElementById('w-nome').value.trim(),cognome:document.getElementById('w-cognome').value.trim(),tel:document.getElementById('w-tel').value.trim(),email:document.getElementById('w-email').value.trim(),cf:normCF(F('w-cf').value),status:'ok',pay:wHow(),full:wAmt()==='full',at:Date.now(),rent:F('w-rentBox').hidden?null:rentSnap(F('w-arma').value)};if(!b.full)delete b.full;
     if(b.rent&&!rentLeft(rentById(b.rent.id),C[id].s[i][0])){F('w-arma').closest('.fld').querySelector('.err').textContent='Arma esaurita per questa data';return}
-    b.code=newCode(b.nome,b.cognome,C[id].s[i][0]);B.push(b);notifyCourse(b,'in sede');closeD(walkDlg);if(filter!=='all'&&filter!==id)filter=id;refresh();flash('Posto occupato: '+b.code);openMsg(b);
+    var cw=C[id],xw=cw.s[i];
+    ask({t:'Confermi l’iscrizione in sede?',yes:'Sì, iscrivi',b:'<p class="ask-who"><b>'+esc(b.nome+' '+b.cognome)+'</b><span>'+esc(cw.short)+' · '+dt(xw[0])+' · '+esc(xw[1])+'</span></p><p>Ha pagato '+(b.full?'<b>tutto il corso ('+eur(cw.price)+')</b>':'<b>l’acconto ('+eur(cw.dep)+')</b>')+' '+(b.pay==='cash'?'in contanti':'con bonifico')+'.'+(b.rent?' Noleggio: '+esc(b.rent.name)+'.':'')+'</p>'},function(){
+      b.code=newCode(b.nome,b.cognome,xw[0]);B.push(b);notifyCourse(b,'in sede');closeD(walkDlg);if(filter!=='all'&&filter!==id)filter=id;refresh();
+      done('Iscrizione registrata','<p>'+esc(b.nome+' '+b.cognome)+' ha il posto per il '+esc(cw.short)+' di '+dt(xw[0])+'. Codice: <b>'+b.code+'</b></p>',{label:'Invia la conferma al cliente',fn:function(){openMsg(b)}})});
   });
 
 
@@ -4119,11 +4185,13 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       (up.length?'Le prossime date del basico sono: '+up.join(', ')+'. Puoi iscriverti dal sito aspnroma.com.\n\n':'')+'Se pensi che ci sia un errore, rispondi a questo messaggio o chiamaci.\n\nA presto!\nStaff A.S.D. Porta Neola · 351 856 3614'}
   staff.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
     if(t.dataset.approve){var b=B.find(function(z){return z.code===t.dataset.approve});if(!b)return;var pr=preOf(b.c);
-      if(noPre(b)&&!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Non è nello storico: approvo?';flash('Attenzione: '+b.nome+' '+b.cognome+' non risulta aver superato il '+C[pr].short+'. Clicca di nuovo per approvare comunque.');setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Approva'}},5000);return}
-      b.status=b.gift?'ok':'wait';b.at=Date.now();b.fresh=false;if(pr&&b.cf&&!hasPassed(b.cf,pr))H.push({id:uid(),cf:b.cf,nome:b.nome,cognome:b.cognome,course:pr,date:'',esito:'ok',src:'approvata'});
-      refresh();openMsg(b,approveText(b),'Iscrizione approvata');flash('Richiesta approvata: il basico è ora nello storico');return}
-    if(t.dataset.reject){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Sicuro?';setTimeout(function(){if(t.isConnected){t.classList.remove('arm');t.textContent='Rifiuta'}},3000);return}
-      var b2=B.find(function(z){return z.code===t.dataset.reject});if(!b2)return;if(b2.gift){var gg=V.find(function(z){return z.code===b2.gift});if(gg){gg.used=null;gg.usedAt=null}}B=B.filter(function(z){return z!==b2});refresh();openMsg(b2,rejectText(b2),'Richiesta di iscrizione');flash('Richiesta rifiutata: posto liberato');return}
+      ask({t:'Approvi la richiesta?',yes:'Sì, approva',b:who(b)+(noPre(b)?'<p class="ask-warn">⚠ Non risulta nello storico che abbia superato il '+esc(C[pr].short)+'. Approva solo se sei sicura che lo abbia fatto.</p>':'')+'<p>'+(b.gift?'Il corso è pagato con buono regalo: il posto diventa subito confermato.':'Il posto resta bloccato per 48 ore in attesa del bonifico dell’acconto.')+'</p>'},function(){
+        b.status=b.gift?'ok':'wait';b.at=Date.now();b.fresh=false;if(pr&&b.cf&&!hasPassed(b.cf,pr))H.push({id:uid(),cf:b.cf,nome:b.nome,cognome:b.cognome,course:pr,date:'',esito:'ok',src:'approvata'});
+        refresh();done('Richiesta approvata','<p>'+esc(b.nome+' '+b.cognome)+' è iscritto/a. '+(b.gift?'Posto confermato.':'Ora aspettiamo il bonifico dell’acconto.')+'</p><p class="hint-s">Ultimo passo: manda il messaggio al cliente.</p>',{label:'Invia il messaggio al cliente',fn:function(){openMsg(b,approveText(b),'Iscrizione approvata')}})});return}
+    if(t.dataset.reject){var b2=B.find(function(z){return z.code===t.dataset.reject});if(!b2)return;
+      ask({t:'Rifiuti la richiesta?',yes:'Sì, rifiuta',danger:true,b:who(b2)+'<p>La richiesta viene cancellata e il posto torna libero.'+(b2.gift?' Il buono regalo torna utilizzabile.':'')+'</p>'},function(){
+        if(b2.gift){var gg=V.find(function(z){return z.code===b2.gift});if(gg){gg.used=null;gg.usedAt=null}}B=B.filter(function(z){return z!==b2});refresh();
+        done('Richiesta rifiutata','<p>La richiesta di '+esc(b2.nome+' '+b2.cognome)+' è stata cancellata e il posto è di nuovo libero.</p>',{label:'Avvisa il cliente',fn:function(){openMsg(b2,rejectText(b2),'Richiesta di iscrizione')}})});return}
     if(t.dataset.esito){var q=t.dataset.esito.split('|'),bk=B.find(function(z){return z.code===q[0]});if(!bk||!bk.cf)return;var c3=C[bk.c],x3=c3.s[bk.i],h=H.find(function(z){return z.code===bk.code});
       if(h&&h.esito===q[1]){H=H.filter(function(z){return z!==h})}else if(h){h.esito=q[1]}else{H.push({id:uid(),code:bk.code,cf:bk.cf,nome:bk.nome,cognome:bk.cognome,course:bk.c,date:x3[0],esito:q[1],src:'corso'})}
       renderStaff();renderSt();return}
@@ -4667,7 +4735,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     if(!busy)return false;next.disabled=true;Promise.all(ps.map(function(p){return p.catch(function(){})})).then(function(){ps.forEach(function(p){p.__ok=1});next.disabled=false;cb()});return true}
 
   // --- salvataggio dei cambi fatti dallo staff
-  function flush(){if(!STAFFDB||!sb)return Promise.resolve();var ops=[],undo=[];
+  function flush(){if(!STAFFDB||!sb)return Promise.resolve(true);var ops=[],undo=[];
     Object.keys(CKEYS).forEach(function(k){var j=js(CKEYS[k][0]());if(j===SAVED.c[k])return;var old=SAVED.c[k];SAVED.c[k]=j;undo.push(function(){SAVED.c[k]=old});
       ops.push(sb.from('content').upsert({key:k,data:JSON.parse(j),updated_by:ME&&ME.email}))});
     Object.keys(KINDS).forEach(function(kind){var arr=KINDS[kind][0](),sv=SAVED.r[kind]=SAVED.r[kind]||{},seen={},ups=[];
@@ -4675,8 +4743,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       var dels=Object.keys(sv).filter(function(id){return !seen[id]});dels.forEach(function(id){var old=sv[id];delete sv[id];undo.push(function(){sv[id]=old})});
       if(ups.length)ops.push(sb.from('records').upsert(ups));if(dels.length)ops.push(sb.from('records').delete().in('id',dels))});
     var j2=js(NS);if(j2!==SAVED.ns){var o2=SAVED.ns;SAVED.ns=j2;undo.push(function(){SAVED.ns=o2});ops.push(sb.from('records').upsert({id:'ns',kind:'settings',data:NS}))}
-    if(!ops.length)return Promise.resolve();
-    return Promise.all(ops).then(function(rs){var bad=rs.find(function(r){return r&&r.error});if(bad)throw bad.error;dbState('ok')}).catch(function(e){console.warn('Salvataggio',e);undo.forEach(function(f){f()});dbState('err')})}
+    if(!ops.length)return Promise.resolve(true);
+    return Promise.all(ops).then(function(rs){var bad=rs.find(function(r){return r&&r.error});if(bad)throw bad.error;dbState('ok');return true}).catch(function(e){console.warn('Salvataggio',e);undo.forEach(function(f){f()});dbState('err');return false})}
   var flushT=null;function soon(){if(!STAFFDB)return;clearTimeout(flushT);flushT=setTimeout(flush,400)}
   ['click','change','submit','input','drop'].forEach(function(ev){document.addEventListener(ev,soon)});
   function dbState(s){var el=F('dbState');if(!el)return;el.className='db-st '+s;el.textContent=s==='err'?'Non salvato · controlla la connessione':'Salvato'}
