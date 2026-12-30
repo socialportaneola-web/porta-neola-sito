@@ -3686,23 +3686,24 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     var t=todayIso(),fut=E.filter(function(e){return evEnd(e)>=t}).sort(evSort),past=E.filter(function(e){return evEnd(e)<t}).sort(function(a,b){return b.date.localeCompare(a.date)});
     var MM=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
     var DD=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
-    function feat(e){
+    function feat(e,ix){
       var d=new Date(e.date+'T12:00:00'),d2=new Date(evEnd(e)+'T12:00:00'),multi=evEnd(e)!==e.date;
       var days=Math.round((new Date(e.date+'T12:00:00')-new Date(t+'T12:00:00'))/864e5);
       var cd=days>1?'<b>'+days+'</b><span>giorni al via</span>':days===1?'<b>1</b><span>giorno al via</span>':days===0?'<b>Oggi</b><span>si parte</span>':'<b>In corso</b><span>vi aspettiamo</span>';
       return '<article class="ev-feat">'+
         (e.poster?'<button type="button" class="ev-poster" data-poster="'+e.id+'" aria-label="Apri la locandina"><img src="'+e.poster+'" alt="Locandina: '+esc(e.title)+'"></button>':
         '<div class="ef-date"><span class="ef-dow">'+DD[d.getDay()]+'</span><b>'+d.getDate()+'</b><span class="ef-mon">'+MM[d.getMonth()]+' '+d.getFullYear()+'</span>'+(multi?'<span class="ef-to">fino a '+DD[d2.getDay()]+' '+d2.getDate()+' '+MM[d2.getMonth()]+'</span>':'')+'</div>')+
-        '<div class="ef-body"><div class="ef-tags"><span class="lv '+(e.type==='Gara'?'r':e.type==='Workshop'?'b':'')+'">'+esc(e.type)+'</span><span class="ef-next">Prossimo evento</span></div>'+
+        '<div class="ef-body"><div class="ef-tags"><span class="lv '+(e.type==='Gara'?'r':e.type==='Workshop'?'b':'')+'">'+esc(e.type)+'</span>'+(ix?'':'<span class="ef-next">Prossimo evento</span>')+'</div>'+
           '<h3>'+esc(e.title)+'</h3>'+
           '<div class="ef-meta"><span>'+evWhen(e)+'</span><span>'+esc(e.time)+'</span><span>Campo Porta Neola</span></div>'+
           '<p>'+esc(e.desc)+'</p>'+(e.info?'<p class="ef-info">'+esc(e.info)+'</p>':'')+'</div>'+
         '<div class="ef-side"><div class="ef-cd">'+cd+'</div>'+evBtn(e,'btn red')+'</div>'+
       '</article>';
     }
-    var first=fut[0],rest=fut.slice(1);
-    document.getElementById('evFeat').innerHTML=first?feat(first):'';
-    fut=rest;
+    // tutti gli eventi in programma con la stessa scheda (il primo ha l'etichetta "Prossimo evento")
+    var first=fut[0];
+    document.getElementById('evFeat').innerHTML=fut.map(function(e,ix){return feat(e,ix)}).join('');
+    fut=[];
     document.getElementById('evList').hidden=!fut.length&&!!first;
     document.getElementById('evList').innerHTML=fut.length?fut.map(function(e){var d=new Date(e.date+'T12:00:00'),d2=new Date(evEnd(e)+'T12:00:00'),multi=evEnd(e)!==e.date;
       var day=multi?(d.getMonth()===d2.getMonth()?d.getDate()+'–'+d2.getDate():d.getDate()+'/'+d2.getDate()):d.getDate();
