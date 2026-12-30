@@ -276,10 +276,10 @@ declare r public.records; ns jsonb; flag text;
 begin
   select * into r from public.records where id = p_id for update;
   if r.id is null or r.mailed_at is not null or r.created_at < now() - interval '15 minutes' then return null; end if;
-  if r.kind not in ('booking','trbooking','voucher') then return null; end if;
+  if r.kind not in ('booking','trbooking','voucher','receipt') then return null; end if;
   select data into ns from public.records where kind = 'settings' and id = 'ns';
   if ns is null or coalesce(ns->>'to','') = '' then return null; end if;
-  flag := case r.kind when 'booking' then 'course' when 'trbooking' then 'train' else null end;
+  flag := case r.kind when 'booking' then 'course' when 'trbooking' then 'train' when 'receipt' then 'course' else null end;
   if flag is not null and coalesce((ns->>flag)::boolean, true) = false then return null; end if;
   update public.records set mailed_at = now() where id = r.id;
   return ns->>'to';

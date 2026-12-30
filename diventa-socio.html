@@ -433,10 +433,10 @@ dialog::backdrop{background:rgba(15,31,58,.62);backdrop-filter:blur(4px)}
 .capbar i{display:block;height:100%;background:var(--blue);border-radius:8px}
 .capbar i.full{background:var(--red-b)}
 .rows{display:grid}
-.srow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) auto auto;gap:10px 18px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+.srow{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(140px,1.1fr) minmax(0,auto) minmax(0,330px);gap:10px 18px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
 .srow:last-child{border-bottom:0}
 .srow .who b{display:block}
-.srow .who span,.srow .ct{font-size:.82rem;color:var(--muted);word-break:break-all}
+.srow .who span,.srow .ct{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{font-family:var(--f-mono);font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:999px;white-space:nowrap}
 .pill.wait{background:#FFF1D6;color:#8A5300}
@@ -1390,6 +1390,23 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 .ap-kpi div{background:var(--bg,#F3F6FB);border-radius:14px;padding:12px 14px}
 .ap-kpi b{display:block;font-family:var(--f-display,inherit);font-weight:900;font-size:1.8rem;line-height:1;color:var(--ink,#0F1F3A)}
 .ap-kpi span{display:block;font-size:.82rem;margin-top:4px;opacity:.75}
+.rc-box{text-align:left;background:#F3F7FD;border:1px solid #D6E2F3;border-radius:18px;padding:16px;margin:14px 0 6px;display:grid;gap:10px}
+.rc-h{display:flex;gap:12px;align-items:flex-start}
+.rc-h b{display:block;font-family:var(--f-display);font-weight:800;margin-bottom:2px}
+.rc-h span{font-size:.9rem;color:#3c4760;line-height:1.4}
+.rc-ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.rc-ic svg{width:22px;height:22px}
+.rc-pick{justify-self:start;cursor:pointer}
+.rc-pick.busy{opacity:.6;pointer-events:none}
+.rc-st{margin:0;font-size:.9rem}.rc-st:empty{display:none}.rc-st.ok{color:#1E7B3A}.rc-st.bad{color:#B42318;font-weight:600}
+.rc-ok{margin:0;color:#1E7B3A;font-weight:600;font-size:.9rem}
+.rc-tip{margin:0;font-size:.82rem;color:#55607a}
+.act-note.rcn{color:#1E5FAD}
+.act-sec.rc{border-color:#1E5FAD;color:#1E5FAD}
+.rv-it{display:grid;gap:8px;margin-bottom:16px}
+.rv-m{font-size:.82rem;color:#55607a}
+.rv-it img{max-width:100%;border-radius:12px;border:1px solid #E1E6EE}
+.rv-it iframe{width:100%;height:70vh;border:1px solid #E1E6EE;border-radius:12px}
 .btn.okb{background:#1E7B3A;color:#fff;border-color:#1E7B3A}.btn.okb:hover{background:#17652F}
 .bk-steps{display:flex;flex-wrap:wrap;gap:4px;width:100%;margin-bottom:4px}
 .bk-st{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid transparent}
@@ -1397,7 +1414,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 .bk-st.done{background:#E3F2E6;color:#1E7B3A}
 .bk-st.now{background:#FFF4E5;color:#9A5B00;border-color:#F5C77E}
 .bk-st.todo{background:transparent;color:#8a93a6;border:1px dashed #C9D0DC}
-.bk-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bk-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}.bk-acts .act-note{text-align:right}
 .act-do{border:0;cursor:pointer;background:var(--navy,#0F1F3A);color:#fff;font:inherit;font-weight:800;font-size:.86rem;padding:10px 16px;border-radius:12px;box-shadow:0 6px 14px -8px rgba(15,31,58,.7);animation:actPulse 2.4s ease-in-out infinite}
 .act-do.ok{background:#1E7B3A}
 .act-do:hover{filter:brightness(1.12)}
@@ -1670,7 +1687,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     <div class="pane" data-pane="3" hidden>
       <div class="sum" id="sum"></div>
       <div class="req-note" id="reqNote" hidden><b class="t">Richiesta di approvazione</b><span>Non troviamo nel nostro archivio il <b id="reqPre"></b> superato a tuo nome. Se l’hai fatto da noi, invia la richiesta: la segreteria controlla e ti risponde entro 48 ore. <b>Il posto resta bloccato per te</b> in questo tempo.</span><div class="fld"><label for="f-when">Quando hai fatto il corso basico da noi?</label><input id="f-when" placeholder="es. marzo 2024, con l’istruttore Claudio"></div></div>
-      <div class="bank" id="bankBox"><p class="bank-t">Paga l’acconto con bonifico</p><div class="bline"><span>Intestatario</span><b>Associazione Sportiva Porta Neola</b></div><div class="bline"><span>Banca</span><b>Fineco Bank</b></div><div class="bline"><span>IBAN</span><b class="mono" id="iban" data-raw="IT57X0301503200000003407540">IT57 X030 1503 2000 0000 0340 7540</b><button class="copy" type="button" data-copy="iban">Copia</button></div><div class="bline"><span>Importo</span><b class="mono" id="amt"></b></div><div class="bline"><span>Causale</span><b class="mono" id="causale"></b><button class="copy" type="button" data-copy="causale">Copia</button></div><p class="bank-n">Il posto resta bloccato per 48 ore. Diventa confermato quando arriva l’accredito.</p></div>
+      <div class="bank" id="bankBox"><p class="bank-t">Paga l’acconto con bonifico</p><div class="bline"><span>Intestatario</span><b>Associazione Sportiva Porta Neola</b></div><div class="bline"><span>Banca</span><b>Fineco Bank</b></div><div class="bline"><span>IBAN</span><b class="mono" id="iban" data-raw="IT57X0301503200000003407540">IT57 X030 1503 2000 0000 0340 7540</b><button class="copy" type="button" data-copy="iban">Copia</button></div><div class="bline"><span>Importo</span><b class="mono" id="amt"></b></div><div class="bline"><span>Causale</span><b class="mono" id="causale"></b><button class="copy" type="button" data-copy="causale">Copia</button></div><p class="bank-n"><b>Fai il bonifico istantaneo</b>: arriva in pochi secondi, anche nel weekend, e costa come quello normale. Il posto resta bloccato per 48 ore e diventa confermato quando verifichiamo il pagamento.</p></div>
       <label class="chk" for="f-privacy"><input id="f-privacy" type="checkbox" required><span>Ho letto l’<a href="#note-legali"><b>informativa privacy</b></a>. <i style="color:var(--red-b);font-style:normal">*</i></span></label>
       <label class="chk" for="f-regole"><input id="f-regole" type="checkbox" required><span>Accetto le <a href="#armi-norme"><b>norme di sicurezza del campo</b></a> e le <a href="#note-legali">condizioni</a>: l’acconto è rimborsabile fino a 7 giorni prima del corso. <i style="color:var(--red-b);font-style:normal">*</i></span></label>
       <label class="chk" for="f-news"><input id="f-news" type="checkbox"><span>Voglio ricevere le date dei nuovi corsi e delle gare.</span></label>
@@ -1683,6 +1700,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         <h3 id="doneTitle">Posto prenotato</h3>
         <span class="code" id="doneCode"></span>
         <p id="doneText"></p>
+        <div id="rcptHere" hidden></div>
         <div id="calBox" hidden><div class="cal-t">Aggiungi al calendario</div><div class="cal-acts"><a class="btn ghost-d sm" id="calG" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Google Calendar</a><button class="btn ghost-d sm" type="button" id="calIcs"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>iPhone / Outlook</button></div></div>
         <div id="appInvite" hidden></div>
       </div>
@@ -2723,6 +2741,14 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   </form>
   <div class="dlg-foot"><button class="btn ghost-d sm" type="button" data-close="pgDlg">Annulla</button><button class="btn red sm" type="button" id="pgSave">Salva pagella</button></div>
 </dialog>
+<dialog id="rcDlg" class="dlg mini" aria-labelledby="rcTitle">
+  <div class="dlg-head"><div class="dlg-top"><div><h3 id="rcTitle">Carica la contabile</h3><p>Screenshot o PDF del bonifico</p></div><button class="x" type="button" data-close="rcDlg" aria-label="Chiudi">×</button></div></div>
+  <div class="dlg-body" id="rcBody"></div>
+</dialog>
+<dialog id="rvDlg" class="dlg" aria-labelledby="rvTitle">
+  <div class="dlg-head"><div class="dlg-top"><div><h3 id="rvTitle">Contabile</h3><p id="rvWho"></p></div><button class="x" type="button" data-close="rvDlg" aria-label="Chiudi">×</button></div></div>
+  <div class="dlg-body" id="rvBody"></div>
+</dialog>
 <dialog id="cnDlg" class="dlg mini" aria-labelledby="cnTitle">
   <div class="dlg-head"><div class="dlg-top"><div><h3 id="cnTitle">La tua iscrizione</h3><p>Disdici o cambia data</p></div><button class="x" type="button" data-close="cnDlg" aria-label="Chiudi">×</button></div></div>
   <div class="dlg-body" id="cnBody"></div>
@@ -3044,6 +3070,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     ,'ricarica':{label:"Tecnica · Munizioni",chips:[],desc:"Programma in definizione.",kitList:[],visible:false,hours:'09:00–13:00',cap:8,name:'Corso di ricarica',short:'Ricarica',lv:'',price:0,dep:0,pre:'',s:[]}
   };
   var B=[]; // iscrizioni
+  var RC=[]; // contabili dei bonifici caricate dai clienti
   var H=[]; // storico allievi: esiti dei corsi base
   var CFS={"Marco Bianchi": "BNCMRC80C13H501O", "Luca Ferri": "FRRLCU63B27H501B", "Giulia Conti": "CNTGLI94B52H501B", "Andrea Romano": "RMNNDR97A17H501O", "Paolo Greco": "GRCPLA73A03H501A", "Sara Marino": "MRNSRA87L43H501M", "Davide Ricci": "RCCDVD75B18H501P", "Elena Galli": "GLLLNE87A67H501F", "Matteo Costa": "CSTMTT96B08H501S", "Simone Fontana": "FNTSMN97A19H501E", "Chiara Moretti": "MRTCHR97L42H501Q", "Fabio Lombardi": "LMBFBA74A18H501F", "Roberto Sala": "SLARRT68E14H501A", "Giorgio Neri": "NREGRG80C13H501O", "Valerio Pace": "PCAVLR63B27H501B", "Ilaria Santi": "SNTLRI94B52H501R"};
   var R=[ // armi a noleggio
@@ -3243,7 +3270,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       var c=C[cur];
       if(free(cur,sel)===0){flash('Posto appena esaurito, scegli un’altra data');show(1);return}
       if(curRent){var rr=rentById(curRent.id);if(!rr||!rentLeft(rr,c.s[sel][0])){flash('L’arma a noleggio non è più disponibile per questa data');fillRent();show(2);return}}
-      B.push({code:code,c:cur,i:sel,nome:v(form,'nome'),cognome:v(form,'cognome'),tel:v(form,'tel'),email:v(form,'email'),cf:normCF(v(form,'cf')),status:mode==='req'?'req':(curGift?'ok':'wait'),at:Date.now(),when:mode==='req'?F('f-when').value.trim():'',pay:curGift?'gift':'bank',gift:curGift?curGift.code:null,fresh:true,rent:curRent});if(curGift){curGift.used=code;curGift.usedAt=Date.now()}notifyCourse(B[B.length-1],'online');if(DBON)pubSend('book',B[B.length-1],{ok:function(d){F('doneCode').textContent=d.data.code;F('causale').textContent='Acconto '+d.data.code},err:function(m){F('doneTitle').textContent='Prenotazione non riuscita';F('doneText').textContent=m;F('doneCode').textContent='—';F('calBox').hidden=true}});
+      B.push({code:code,c:cur,i:sel,nome:v(form,'nome'),cognome:v(form,'cognome'),tel:v(form,'tel'),email:v(form,'email'),cf:normCF(v(form,'cf')),status:mode==='req'?'req':(curGift?'ok':'wait'),at:Date.now(),when:mode==='req'?F('f-when').value.trim():'',pay:curGift?'gift':'bank',gift:curGift?curGift.code:null,fresh:true,rent:curRent});if(curGift){curGift.used=code;curGift.usedAt=Date.now()}notifyCourse(B[B.length-1],'online');if(DBON)pubSend('book',B[B.length-1],{ok:function(d){F('doneCode').textContent=d.data.code;F('causale').textContent='Acconto '+d.data.code;if(d.data.status==='wait'&&window.PNRcpt)PNRcpt.after(d.id,d.data,F('rcptHere'))},err:function(m){F('doneTitle').textContent='Prenotazione non riuscita';F('doneText').textContent=m;F('doneCode').textContent='—';F('calBox').hidden=true}});
       refresh();
       document.getElementById('doneCode').textContent=code;
       document.getElementById('doneTitle').textContent=mode==='req'?'Richiesta inviata':'Posto prenotato';
@@ -3375,12 +3402,13 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     else{st.push(b.status==='ok'?['done','Acconto'+(b.full&&!b.saldoAt?' e saldo':'')]:b.status==='wait'?['now','Acconto']:['todo','Acconto']);
       if(!(b.full&&!b.saldoAt))st.push(b.full?['done','Saldo']:b.status==='ok'?['now','Saldo al campo']:['todo','Saldo'])}
     return '<span class="bk-steps">'+st.map(function(x){return '<span class="bk-st '+x[0]+'">'+(x[0]==='done'?'<i>✓</i>':x[0]==='now'?'<i>●</i>':'<i>○</i>')+x[1]+'</span>'}).join('')+'</span>'}
-  function bkActs(b){var c=esc(b.code),h='';
+  function bkRc(b){return b._id?RC.filter(function(r){return r.bid===b._id}).sort(function(a,z){return (z.at||0)-(a.at||0)}):[]}
+  function bkActs(b){var c=esc(b.code),h='',rc=bkRc(b),rcB=rc.length?'<button class="act-sec rc" type="button" data-rcpt="'+esc(b.code)+'">📎 Vedi contabile'+(rc.length>1?' ('+rc.length+')':'')+'</button>':'';
     if(b.status==='req')h='<button class="act-do ok" type="button" data-approve="'+c+'">Approva la richiesta →</button><button class="act-sec" type="button" data-reject="'+c+'">Rifiuta</button>';
-    else if(b.status==='wait')h='<span class="act-note">Da fare: bonifico o contanti in segreteria</span><button class="act-do" type="button" data-paid="'+c+'">Ho ricevuto l’acconto →</button>';
+    else if(b.status==='wait')h=(rc.length?'<span class="act-note rcn">📎 Contabile caricata: controllala e conferma</span>':'<span class="act-note">Da fare: bonifico o contanti in segreteria</span>')+rcB+'<button class="act-do" type="button" data-paid="'+c+'">Ho ricevuto l’acconto →</button>';
     else{if(!b.full&&b.pay!=='gift')h='<span class="act-note">Il giorno del corso</span><button class="act-do" type="button" data-saldo="'+c+'">Ho ricevuto il saldo →</button>';
       else h='<span class="act-ok">✓ Tutto pagato</span>';
-      h+='<button class="act-sec" type="button" data-msg="'+c+'">Invia conferma</button>'}
+      h+=rcB+'<button class="act-sec" type="button" data-msg="'+c+'">Invia conferma</button>'}
     return h+'<button class="act-del" type="button" data-del="'+esc(b.code||b._id||'')+'">Libera posto</button>'}
   // ===== DOPPIA CONFERMA E ESITO =====
   var askCb=null;
@@ -3454,10 +3482,19 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         B=B.filter(function(b){return b!==gone});refresh();
         done('Posto liberato','<p>L’iscrizione di '+esc(gone.nome+' '+gone.cognome)+' è stata cancellata e il posto è di nuovo disponibile.</p>'+(W.some(function(w){return w.c===gone.c&&w.i===gone.i})?'<p class="hint-s">C’è una lista d’attesa per questa data: avvisa la prima persona.</p>':''))});return;
     }
+    if(t.dataset.rcpt){var br=find(t.dataset.rcpt);if(!br)return;var list=bkRc(br);if(!list.length)return;
+      F('rvWho').textContent=br.nome+' '+br.cognome+' · '+br.code;F('rvBody').innerHTML='<p class="hint-s">Apro la contabile…</p>';openD(F('rvDlg'));
+      Promise.all(list.map(function(r){return sb.storage.from('contabili').createSignedUrl(r.path,900).then(function(x){return {r:r,u:x.data&&x.data.signedUrl}})})).then(function(arr){
+        F('rvBody').innerHTML=arr.map(function(o){var pdf=/\.pdf$/i.test(o.r.path),when=o.r.at?new Date(o.r.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+          if(!o.u)return '<p class="hint-s">File non disponibile.</p>';
+          return '<div class="rv-it"><div class="rv-m">Caricata '+when+' · <a href="'+o.u+'" target="_blank" rel="noopener">Apri a tutto schermo</a></div>'+(pdf?'<iframe src="'+o.u+'" title="Contabile PDF"></iframe>':/\.hei[cf]$/i.test(o.r.path)?'<p><a class="btn ghost-d sm" href="'+o.u+'" target="_blank" rel="noopener">Scarica la foto (HEIC)</a></p>':'<img src="'+o.u+'" alt="Contabile">')+'</div>'}).join('')+
+          (br.status==='wait'?'<div class="msg-acts" style="margin-top:14px"><button class="btn okb sm" type="button" data-paid="'+esc(br.code)+'">Va bene: ho ricevuto l’acconto →</button></div>':'')})
+      .catch(function(){F('rvBody').innerHTML='<p>Non riesco ad aprire la contabile: controlla la connessione.</p>'});return}
     if(t.dataset.walk){var p=t.dataset.walk.split('|');openWalk(p[0],+p[1]);return}
     if(t.dataset.xlsx){var px=t.dataset.xlsx.split('|');sessXlsx(px[0],+px[1]);return}
   });
   document.getElementById('walkBtn').addEventListener('click',function(){openWalk(filter==='all'?'basico-pistola':filter,null)});
+  F('rvDlg').addEventListener('click',function(e){var t=e.target.closest('[data-paid]');if(!t)return;closeD(F('rvDlg'));var rb=document.querySelector('#stList [data-paid="'+t.dataset.paid+'"]');if(rb)rb.click()});
 
   // ===== MESSAGGIO DI CONFERMA =====
   var msgDlg=document.getElementById('msgDlg'),msgText=document.getElementById('msgText'),curMsg=null;
@@ -4586,7 +4623,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   // ===== DATABASE (Supabase) — attivo solo sul sito online, non nell'anteprima =====
   var SB_URL='https://exumwpbdamnlakgjzlhv.supabase.co',SB_KEY='sb_publishable_WyuctP1-Vq4AXVbwU0U0zw_Um54c2Je';
   var sb=null,STAFFDB=false,dbReady=null,SAVED={c:{},r:{}},PEND=[],remCur='',polling=null;
-  var KINDS={booking:[function(){return B},function(v){B=v}],history:[function(){return H},function(v){H=v}],waitlist:[function(){return W},function(v){W=v}],voucher:[function(){return V},function(v){V=v}],trbooking:[function(){return TB},function(v){TB=v}]};
+  var KINDS={booking:[function(){return B},function(v){B=v}],history:[function(){return H},function(v){H=v}],waitlist:[function(){return W},function(v){W=v}],voucher:[function(){return V},function(v){V=v}],trbooking:[function(){return TB},function(v){TB=v}],receipt:[function(){return RC},function(v){RC=v}]};
   var CKEYS={courses:[function(){return C},function(v){C=v}],rentals:[function(){return R},function(v){R=v}],events:[function(){return E},function(v){E=v}],notices:[function(){return N},function(v){N=v}],
     instructors:[function(){return T},function(v){T=v}],gallery:[function(){return G},function(v){G=fixGal(v)}],prices:[function(){return Q},function(v){Q=Object.assign({},QDEF,v||{})}],trainings:[function(){return TS},function(v){TS=v}],
     hours:[function(){return window.PN_HOURS},function(v){var h=window.PN_HOURS;Object.keys(v||{}).forEach(function(k){h[k]=v[k]})}]};
@@ -4666,6 +4703,41 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       return fetch('/api/mail',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({test:true})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
       flash(r.ok?'Email di prova inviata: controlla la posta (anche lo spam)':'Email non inviata: '+(j.error||r.status))})}).catch(function(){flash('Email non inviata: controlla la connessione')}).then(function(){btn.disabled=false})}
   // --- disdetta dal link dell'email (#disdici=ID.TOKEN)
+  // --- contabile del bonifico (dopo l'iscrizione o dal link dell'email #contabile=ID.TOKEN)
+  var PNRcpt=window.PNRcpt=(function(){
+    var MAXB=8*1024*1024;
+    function shrink(f){return new Promise(function(res){if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<700*1024)return res(f);
+      var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var k=Math.min(1,1800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+        cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(function(b){res(b&&b.size<f.size?new File([b],'contabile.jpg',{type:'image/jpeg'}):f)},'image/jpeg',.85)};
+      im.onerror=function(){URL.revokeObjectURL(u);res(f)};im.src=u})}
+    function ext(f){var m=/\.([a-z0-9]{2,5})$/i.exec(f.name||'');return f.type==='application/pdf'?'pdf':f.type==='image/jpeg'?'jpg':f.type==='image/png'?'png':f.type==='image/webp'?'webp':/heic|heif/.test(f.type)?'heic':(m?m[1].toLowerCase():'jpg')}
+    function widget(host,id,tok,info){host.hidden=false;
+      host.innerHTML='<div class="rc-box"><div class="rc-h"><span class="rc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><div><b>Hai già fatto il bonifico?</b><span>Mandaci la contabile: screenshot o PDF della banca. Così confermiamo il posto prima.</span></div></div>'+
+        (info&&info.has?'<p class="rc-ok">✓ Abbiamo già ricevuto una contabile per questa iscrizione. Puoi caricarne un’altra se serve.</p>':'')+
+        '<label class="btn red sm rc-pick"><input type="file" accept="image/*,application/pdf" hidden>Carica la contabile</label><p class="rc-st" role="status"></p><p class="rc-tip">Consiglio: fai il <b>bonifico istantaneo</b>, arriva in pochi secondi anche nel weekend e costa come quello normale.</p></div>';
+      var inp=host.querySelector('input[type=file]'),st=host.querySelector('.rc-st'),pick=host.querySelector('.rc-pick');
+      inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+        if(!/^image\//.test(f.type)&&f.type!=='application/pdf'&&!/\.(heic|heif|pdf)$/i.test(f.name||'')){st.className='rc-st bad';st.textContent='Carica una foto, uno screenshot o un PDF.';return}
+        st.className='rc-st';st.textContent='Caricamento in corso…';pick.classList.add('busy');
+        shrink(f).then(function(ff){if(ff.size>MAXB)throw {message:'BIG'};
+          var path=id+'/'+tok+'/'+Date.now().toString(36)+'.'+ext(ff);
+          return Promise.resolve(dbReady).then(function(){return sb.storage.from('contabili').upload(path,ff,{contentType:ff.type||'application/octet-stream',upsert:false})}).then(function(r){if(r.error)throw r.error;return rpc('pub_receipt',{p_id:id,p_tok:tok,p_path:path})})})
+        .then(function(d){pick.classList.remove('busy');st.className='rc-st ok';st.innerHTML='<b>✓ Contabile ricevuta.</b> La segreteria la controlla e ti conferma il posto via email.';pick.lastChild.textContent='Carica un’altra contabile';
+          try{var who=info?(info.nome||'')+' '+(info.cognome||''):'';postMail({id:d.id,subject:'Contabile caricata · '+(info&&info.code||''),html:'<p><b>'+esc(who)+'</b> ha caricato la contabile del bonifico per l’iscrizione <b>'+esc(info&&info.code||'')+'</b>.</p><p>Apri l’area staff → Iscrizioni per vederla e confermare l’acconto.</p>'})}catch(e){}})
+        .catch(function(e){pick.classList.remove('busy');var m=String(e&&(e.message||e.error)||'');st.className='rc-st bad';
+          st.textContent=/BIG|too large|exceed/i.test(m)?'Il file è troppo grande (massimo 8 MB): prova con uno screenshot.':/TROPPI/.test(m)?'Hai già caricato 5 file: per altro scrivici su WhatsApp al 351 856 3614.':/LINK|row-level|policy|403|Unauthorized/i.test(m)?'Questo link non è più valido: scrivici su WhatsApp al 351 856 3614.':'Caricamento non riuscito: controlla la connessione e riprova.'})})}
+    return {
+      after:function(id,data,host){if(!host)return;Promise.resolve(dbReady).then(function(){return rpc('pub_tok',{p_id:id})}).then(function(tok){if(tok)widget(host,id,tok,{code:data.code,nome:data.nome,cognome:data.cognome})}).catch(function(){})},
+      open:function(){var m=/^#contabile=([^.]+)\.(.+)$/.exec(location.hash);if(!m)return;var id=decodeURIComponent(m[1]),tok=decodeURIComponent(m[2]),dlg=F('rcDlg'),bd=F('rcBody');
+        try{history.replaceState(null,'',location.pathname+location.search+'#top')}catch(e){}
+        bd.innerHTML='<p>Carico la tua iscrizione…</p>';openD(dlg);
+        Promise.resolve(dbReady).then(function(){return rpc('pub_rcpt_info',{p_id:id,p_tok:tok})}).then(function(d){
+          bd.innerHTML='<p>Ciao <b>'+esc(d.nome||'')+'</b>, ecco la tua iscrizione:</p><div class="cn-box"><div><span>Corso</span><b>'+esc(d.course||'')+'</b></div><div><span>Data</span><b>'+(d.date?dt(d.date):'')+'</b></div><div><span>Codice</span><b>'+esc(d.code||'')+'</b></div><div><span>Acconto</span><b>'+eur(+d.dep||0)+'</b></div></div>'+
+            (d.status==='ok'?'<p class="rc-ok">✓ Il tuo posto è già confermato: non serve caricare altro.</p>':'<div id="rcHost"></div>');
+          if(d.status!=='ok')widget(F('rcHost'),id,tok,d)},
+        function(e){bd.innerHTML='<p>'+(/LINK/.test(e&&e.message||'')?'Questo link non è valido oppure l’iscrizione è stata cancellata.':'Connessione non riuscita: riprova tra poco.')+'</p><p class="hint-s">Per aiuto chiamaci al <a href="tel:+393518563614">351 856 3614</a>.</p>'})}
+    }})();
+  addEventListener('hashchange',function(){if(DBON&&/^#contabile=/.test(location.hash))PNRcpt.open()});
   function cnOpen(){var m=/^#disdici=([^.]+)\.(.+)$/.exec(location.hash);if(!m)return;var id=decodeURIComponent(m[1]),tok=decodeURIComponent(m[2]),dlg=F('cnDlg'),bd=F('cnBody');
     try{history.replaceState(null,'',location.pathname+location.search+'#top')}catch(e){}
     var tel='351 856 3614',wa=function(code){return 'https://wa.me/393518563614?text='+encodeURIComponent('Ciao, vorrei cambiare data per la mia iscrizione '+code)};
@@ -4832,7 +4904,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     }).catch(function(e){er.className='slg-err';er.textContent='Password non cambiata: '+(/NON_AUTORIZZATO/.test(e.message||'')?'serve l’accesso da amministratore.':(e.message||'errore'));er.hidden=false})}
   function dbStaffUpd(u,patch,msg){sb.from('staff').update(patch).eq('email',u.email).then(function(r){if(r.error){flash('Modifica non salvata');loadStaff().then(renderAcc);return}Object.assign(u,patch,{mfa:(patch.role||u.role)==='admin'});renderAcc();if(msg)flash(msg)})}
   function dbStaffDel(u){sb.from('staff').delete().eq('email',u.email).then(function(r){if(r.error){flash('Account non eliminato');return}U=U.filter(function(x){return x!==u});renderAcc();flash('Account eliminato')})}
-  function dbBoot(){if(!DBON)return;setTimeout(cnOpen,0);
+  function dbBoot(){if(!DBON)return;setTimeout(cnOpen,0);setTimeout(function(){PNRcpt.open()},0);
     var n=document.querySelector('#staffLogin .slg-note');if(n)n.hidden=true;
     var mf=F('slgMfa'),p=mf.querySelector('.slg-txt');if(p)p.id='slgMfaTxt';var q=document.createElement('div');q.id='slgQr';q.className='slg-qr';q.hidden=true;mf.insertBefore(q,p.nextSibling);
     var me=F('meBar');var pf=document.createElement('form');pf.id='pwForm';pf.className='pw-form';pf.hidden=true;pf.setAttribute('novalidate','');
