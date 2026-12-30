@@ -5112,6 +5112,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),mobile=ios||android;
   var inapp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|TikTok|musical_ly|Bytedance|Line\/|Snapchat|LinkedInApp/i.test(ua);
   var inappName=/Instagram/i.test(ua)?'Instagram':/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua)?'Facebook':/TikTok|musical_ly|Bytedance/i.test(ua)?'TikTok':'questa app';
+  var STAFFAPP=false;try{if(/[?&]app=staff\b/.test(location.search))sessionStorage.setItem('pn-staff-app','1');STAFFAPP=!!sessionStorage.getItem('pn-staff-app')}catch(x){}
   function installed(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function snoozed(w){return Date.now()-(+ls('pn-inst-no-'+w)||0)<DAYS[w]*864e5}
@@ -5140,6 +5141,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       if(android){t='Sei nel browser di '+inappName+': da qui l’app non si installa. Apri il sito in Chrome e installala da lì.';act='<a class="go" href="'+chromeIntent()+'">Apri in Chrome</a>'}
       else t='Sei nel browser di '+inappName+': da qui l’app non si installa. Tocca '+B+'⋯'+_B+' in alto a destra, poi '+B+'Apri nel browser'+_B+' e installala da Safari.'}
     else if(mode==='link'){t='Apri la versione staff e aggiungila alla schermata Home.';act='<a class="go" href="/staff.html#staff">Apri PN Staff</a>'}
+    else if(mode==='wrongapp'){t='Il link si è aperto nell’app pubblica '+B+'Porta Neola'+_B+'. Per installare PN Staff aprilo in Chrome, poi tocca '+B+'Installa'+_B+'.';act='<a class="go" href="'+chromeIntent()+'">Apri in Chrome</a>'}
     else if(mode==='manual'){t='Tocca '+B+'⋮'+_B+' in alto a destra, poi '+B+'Installa app'+_B+' (o '+B+'Aggiungi a schermata Home'+_B+').'}
     else if(mode==='desk'){t='Apri questo sito dal telefono e tocca '+B+'Scarica l’app'+_B+' nel menu.'}
     else if(mode==='done-already'){t='L’app è già installata su questo dispositivo.'}
@@ -5150,8 +5152,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function busy(){var c=document.getElementById('cookie');return !!(c&&!c.hidden&&c.getClientRects().length)||!!document.querySelector('dialog[open]')}
   function inStaff(){return STAFF||/^#staff/.test(location.hash)}
   function doInstall(who){if(!ev)return;stat('install_click');ev.prompt();ev.userChoice.then(function(c){if(c.outcome!=='accepted')snooze(who)});ev=null}
-  function show(who,mode,force){
-    if(!force&&((installed()&&mode!=='push')||snoozed(who)))return;
+  function show(who,mode,force,any){
+    if(!force&&((installed()&&mode!=='push'&&!any)||snoozed(who)))return;
     if(box){if(boxWho===who&&!force)return;hide()}
     if(!force&&busy()){setTimeout(function(){if((who==='staff')===inStaff())show(who,mode)},1500);return}
     var staff=who==='staff',c=content(staff,mode,'');
@@ -5170,6 +5172,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function pushAsk(){if(STAFF||inStaff()||!pushOk()||Notification.permission!=='default'||snoozed('push'))return;
     clearTimeout(pubT);pubT=setTimeout(function(){vkey().then(function(){if(!inStaff())show('push','push')},function(){})},2500)}
   function check(){
+    if(STAFF&&android&&installed()&&!STAFFAPP){var no=false;try{no=!!sessionStorage.getItem('pn-staff-no')}catch(x){}if(!no)show('staff','wrongapp',false,true);return}
     if(installed()){pushAsk();return}
     if(inStaff()){clearTimeout(pubT);
       if(STAFF){if(!mobile)return;try{if(sessionStorage.getItem('pn-staff-no'))return}catch(x){}
