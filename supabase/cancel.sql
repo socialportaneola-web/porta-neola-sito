@@ -120,6 +120,7 @@ begin
   if coalesce(r.data->>'email','') !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then return null; end if;
   if r.data->>'c' = 'soc-ord' then price := (q->>'ord')::numeric; name := 'Iscrizione al club · socio ordinario';
   elsif r.data->>'c' = 'soc-freq' then price := (q->>'freq')::numeric; name := 'Iscrizione al club · socio frequentatore';
+  elsif r.data->>'c' = 'soc-donna' then price := coalesce((q->>'donna')::numeric, 120); name := 'Iscrizione al club · socio ordinario donne';
   else price := (public._courses()->(r.data->>'c')->>'price')::numeric; name := public._courses()->(r.data->>'c')->>'name'; end if;
   update public.records set mailed_c_at = now() where id = r.id;
   return jsonb_build_object('g', r.data, 'price', coalesce(price, 0), 'name', coalesce(name, 'Buono regalo'));

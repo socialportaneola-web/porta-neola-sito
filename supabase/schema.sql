@@ -239,9 +239,10 @@ end $$;
 -- richiesta di buono regalo
 create or replace function public.pub_gift(p jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare cs jsonb := public._courses(); cid text := p->>'c'; code text; d jsonb; nid text;
+declare cs jsonb := public._courses(); cid text := p->>'c'; code text; d jsonb; nid text; q jsonb := (select data from public.content where key = 'prices');
 begin
-  if cid not in ('soc-ord','soc-freq') and (cs->cid is null or coalesce((cs->cid->>'visible')::boolean,false) = false) then raise exception 'CORSO'; end if;
+  if cid = 'soc-donna' and not (coalesce((q->>'donna')::numeric, 120) > 0 and coalesce(nullif(q->>'donnaTo',''), '2027-12-31') >= to_char(now() at time zone 'Europe/Rome', 'YYYY-MM-DD')) then raise exception 'CORSO'; end if;
+  if cid not in ('soc-ord','soc-freq','soc-donna') and (cs->cid is null or coalesce((cs->cid->>'visible')::boolean,false) = false) then raise exception 'CORSO'; end if;
   if public._s(p->>'nome') = '' or public._s(p->>'email') = '' or public._s(p->>'dest') = '' then raise exception 'DATI'; end if;
   code := public._uniq_code('voucher', coalesce(nullif(regexp_replace(upper(public._s(p->>'code',60)), '[^A-Z0-9.\-]', '', 'g'),''), 'REGALO'));
   d := jsonb_build_object('code', code, 'c', cid,

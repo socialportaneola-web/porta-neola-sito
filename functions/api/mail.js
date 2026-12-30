@@ -248,7 +248,7 @@ export function summaryMail(d, kind) {
   const freshRows = fresh.map(r => { const b = r.data, c = C[b.c] || {};
     if (r.kind === 'booking') { const x = (c.s || [])[b.i] || []; return [esc((b.nome || '') + ' ' + (b.cognome || '')), esc(c.short || c.name || ''), x[0] ? dShort(x[0]) : '', STATO[b.status] || '']; }
     if (r.kind === 'trbooking') { const x = TS.find(z => z.id === b.slot) || {}; return [esc((b.nome || '') + ' ' + (b.cognome || '')), 'Allenamento ' + esc(x.disc || b.disc || ''), x.date ? dShort(x.date) : '', 'Prenotato']; }
-    return [esc((b.dest || '') + ' ' + (b.destCog || '')), 'Buono regalo · ' + esc(c.short || (b.c || '').replace('soc-', 'socio ')), '', b.status === 'ok' ? 'Emesso' : 'Da emettere']; });
+    return [esc((b.dest || '') + ' ' + (b.destCog || '')), 'Buono regalo · ' + esc(c.short || ({ 'soc-ord': 'socio ordinario', 'soc-freq': 'socio frequentatore', 'soc-donna': 'socio ordinario donne' })[b.c] || (b.c || '').replace('soc-', 'socio ')), '', b.status === 'ok' ? 'Emesso' : 'Da emettere']; });
   // file per Excel (separatore ;) senza codici fiscali
   const q = v => { v = String(v == null ? '' : v); return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const rows = [['Tipo', 'Codice', 'Corso o turno', 'Data', 'Orario', 'Nome', 'Cognome', 'Telefono', 'Email', 'Stato', 'Pagamento', 'Noleggio arma', 'Tessera', 'Disciplina', 'Creato il']];

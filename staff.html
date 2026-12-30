@@ -3803,6 +3803,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 
   // ===== CONTENUTI: quote, galleria, istruttori, orari =====
   var QDEF={ord:140,freq:330,osp:35,fuoco:10,aria:5,donna:120,donnaTo:'2027-12-31'},Q=Object.assign({},QDEF);
+  function donnaOn(){var t=new Date(),ti=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');return !!Q.donna&&(!Q.donnaTo||Q.donnaTo>=ti)}
   function renderQuote(){
     document.querySelectorAll('[data-q]').forEach(function(el){var k=el.dataset.q;
       if(k==='break'){el.textContent=Q.fuoco?Math.floor((Q.freq-Q.ord)/Q.fuoco):'—';return}
@@ -4263,6 +4264,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   var V=[]; // buoni regalo
   function GI(k){if(k==='soc-ord')return {name:'Iscrizione al club',opt:'Socio ordinario',short:'Socio ordinario',price:Q.ord,soc:true};
     if(k==='soc-freq')return {name:'Iscrizione al club',opt:'Socio frequentatore',short:'Socio frequentatore',price:Q.freq,soc:true};
+    if(k==='soc-donna')return {name:'Iscrizione al club',opt:'Socio ordinario donne',short:'Socio ordinario donne',price:Q.donna||Q.ord,soc:true};
     return C[k]||{name:'Corso',short:k,price:0}}
   /* buoni di esempio rimossi */
   function giftCode(nome,cog){var c,b=(slugName(cog)||'REGALO')+'.'+(slugName(nome)||'X')+'-';do{c=b+String(100+Math.floor(Math.random()*900))}while(V.some(function(g){return g.code===c}));return c}
@@ -4288,7 +4290,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   var gf=F('giftForm'),gc=F('g-corso');
   var gType='corso';
   function giftOpts(sel,type){var o=function(k){var it=GI(k);return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(it.opt||it.name)+' · '+eur(it.price)+'</option>'};
-    var cs=Object.keys(C).filter(function(k){return C[k].visible&&C[k].price}),ss=['soc-ord','soc-freq'];
+    var cs=Object.keys(C).filter(function(k){return C[k].visible&&C[k].price}),ss=['soc-ord'].concat(donnaOn()?['soc-donna']:[]).concat(['soc-freq']);
     if(type==='corso')return cs.map(o).join('');if(type==='soci')return ss.map(o).join('');
     return '<optgroup label="Corsi">'+cs.map(o).join('')+'</optgroup><optgroup label="Iscrizione al club (12 mesi)">'+ss.map(o).join('')+'</optgroup>'}
   function gPreview(){var v=gc.value,c=GI(v);F('g-corsoHint').textContent=!c?'':c.soc?'Quota annuale del club, valore '+eur(c.price)+'. Chi lo riceve si iscrive in segreteria con i documenti: per sparare con armi da fuoco serve il porto d’armi.':(c.hours||'')+' · valore '+eur(c.price)+(preOf(v)?' · serve il '+C[preOf(v)].short+' superato da noi':'');
