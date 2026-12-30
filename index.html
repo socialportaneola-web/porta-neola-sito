@@ -3376,7 +3376,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     return '<span class="bk-steps">'+st.map(function(x){return '<span class="bk-st '+x[0]+'">'+(x[0]==='done'?'<i>✓</i>':x[0]==='now'?'<i>●</i>':'<i>○</i>')+x[1]+'</span>'}).join('')+'</span>'}
   function bkActs(b){var c=esc(b.code),h='';
     if(b.status==='req')h='<button class="act-do ok" type="button" data-approve="'+c+'">Approva la richiesta →</button><button class="act-sec" type="button" data-reject="'+c+'">Rifiuta</button>';
-    else if(b.status==='wait')h='<span class="act-note">Da fare: controlla in banca</span><button class="act-do" type="button" data-paid="'+c+'">Ho ricevuto l’acconto →</button>';
+    else if(b.status==='wait')h='<span class="act-note">Da fare: bonifico o contanti in segreteria</span><button class="act-do" type="button" data-paid="'+c+'">Ho ricevuto l’acconto →</button>';
     else{if(!b.full&&b.pay!=='gift')h='<span class="act-note">Il giorno del corso</span><button class="act-do" type="button" data-saldo="'+c+'">Ho ricevuto il saldo →</button>';
       else h='<span class="act-ok">✓ Tutto pagato</span>';
       h+='<button class="act-sec" type="button" data-msg="'+c+'">Invia conferma</button>'}
@@ -3386,6 +3386,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function ask(o,cb){F('askT').textContent=o.t;F('askB').innerHTML=o.b||'';var y=F('askYes');y.textContent=o.yes||'Conferma';y.className='btn sm '+(o.danger?'red':'okb');askCb=cb;openD(F('askDlg'))}
   F('askYes').addEventListener('click',function(){var cb=askCb;if(!cb){closeD(F('askDlg'));return}var ret=cb(F('askB'));if(ret===false)return;askCb=null;closeD(F('askDlg'))});
   F('askNo').addEventListener('click',function(){askCb=null;closeD(F('askDlg'))});
+  F('askB').addEventListener('change',function(){var e=F('askB').querySelector('.ask-err');if(e)e.hidden=true});
   function done(t,html,next){var d=F('doneDlg');F('doneT').textContent='Salvataggio in corso…';F('doneB').innerHTML='<p class="hint-s">Un attimo, sto salvando.</p>';openD(d);
     var f=STAFFDB&&sb?flush():Promise.resolve(true);
     f.then(function(ok){if(ok){F('doneT').textContent=t;F('doneB').innerHTML='<div class="pub-ok">✓</div>'+html+'<div class="msg-acts" style="margin-top:16px">'+(next?'<button class="btn okb sm" type="button" id="doneNext">'+next.label+'</button>':'')+'<button class="btn '+(next?'ghost-d':'red')+' sm" type="button" id="doneOk">'+(next?'Chiudi':'Ok')+'</button></div>';
@@ -3439,8 +3440,9 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     var t=e.target.closest('button');if(!t)return;
     if(t.dataset.f){filter=t.dataset.f;renderStaff();return}
     if(t.dataset.paid){var b=find(t.dataset.paid);if(!b)return;var cc=C[b.c];
-      ask({t:'Hai ricevuto l’acconto?',yes:'Sì, l’ho ricevuto',b:who(b)+'<p>Conferma solo se il bonifico di <b>'+eur(cc.dep)+'</b> è arrivato sul conto.</p>'+(noPre(b)?'<p class="ask-warn">⚠ Non risulta nello storico con il '+esc(C[preOf(b.c)].short)+' superato.</p>':'')},function(){
-        b.status='ok';b.fresh=false;refresh();done('Acconto registrato','<p>Il posto di '+esc(b.nome+' '+b.cognome)+' è confermato. Il saldo di '+eur(cc.price-cc.dep+rentCost(b))+' si paga al campo.</p><p class="hint-s">Ultimo passo: manda la conferma al cliente.</p>',{label:'Invia la conferma al cliente',fn:function(){openMsg(b)}})});return}
+      ask({t:'Hai ricevuto l’acconto?',yes:'Sì, l’ho ricevuto',b:who(b)+'<p>Acconto: <b>'+eur(cc.dep)+'</b>.</p><p class="ask-lbl">Come l’ha pagato?</p><div class="ask-pick"><label><input type="radio" name="ask-pay" value="bank"> Bonifico arrivato sul conto</label><label><input type="radio" name="ask-pay" value="cash"> In contanti, in segreteria</label></div><p class="ask-err" hidden>Scegli come ha pagato.</p>'+(noPre(b)?'<p class="ask-warn">⚠ Non risulta nello storico con il '+esc(C[preOf(b.c)].short)+' superato.</p>':'')},function(box){
+        var r=box.querySelector('input[name="ask-pay"]:checked');if(!r){box.querySelector('.ask-err').hidden=false;return false}
+        b.pay=r.value;b.status='ok';b.fresh=false;refresh();done('Acconto registrato','<p>Il posto di '+esc(b.nome+' '+b.cognome)+' è confermato (acconto '+(r.value==='cash'?'in contanti':'con bonifico')+'). Il saldo di '+eur(cc.price-cc.dep+rentCost(b))+' si paga al campo.</p><p class="hint-s">Ultimo passo: manda la conferma al cliente.</p>',{label:'Invia la conferma al cliente',fn:function(){openMsg(b)}})});return}
     if(t.dataset.msg){openMsg(find(t.dataset.msg));return}
     if(t.dataset.saldo){var bs=find(t.dataset.saldo);if(!bs)return;var c4=C[bs.c],due=c4.price-c4.dep+rentCost(bs);
       ask({t:'Hai ricevuto il saldo?',yes:'Sì, registra il saldo',b:who(bs)+'<p>Saldo da incassare: <b>'+eur(due)+'</b>'+(bs.rent?' (noleggio arma compreso)':'')+'.</p><p class="ask-lbl">Come ha pagato?</p><div class="ask-pick"><label><input type="radio" name="ask-pay" value="cash"> In contanti</label><label><input type="radio" name="ask-pay" value="bank"> Con bonifico</label></div><p class="ask-err" hidden>Scegli come ha pagato.</p>'},function(box){
