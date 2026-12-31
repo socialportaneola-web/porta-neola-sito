@@ -131,8 +131,9 @@ p{margin:0}
 .pn-txtring{display:block;position:absolute;left:50%;top:50%;width:0;height:0;z-index:1;pointer-events:none}
 .pn-txtring span{position:absolute;left:0;top:0;width:18px;margin-left:-9px;text-align:center;line-height:1;transform-origin:9px 0;letter-spacing:0;font:700 17px 'JetBrains Mono',ui-monospace,monospace;color:#fff;will-change:transform}
 .pn-txtring.spin{animation:spin 30s linear infinite}
-.badge-wrap img,.badge-wrap::after,.badge-wrap::before{transition:opacity 1.3s cubic-bezier(.22,1,.36,1),filter 1.3s cubic-bezier(.22,1,.36,1)}
-.badge-wrap.pn-intro img{opacity:0;filter:blur(8px)}.badge-wrap.pn-intro::after,.badge-wrap.pn-intro::before{opacity:0}
+.badge-wrap img,.badge-wrap::after,.badge-wrap::before{transition:opacity 1.3s cubic-bezier(.22,1,.36,1),transform 1.3s cubic-bezier(.22,1,.36,1)}
+.badge-wrap img{filter:none!important}.badge-wrap::after{box-shadow:0 30px 40px rgba(15,31,58,.45)}
+.badge-wrap.pn-intro img{opacity:0;transform:scale(.94)}.badge-wrap.pn-intro::after,.badge-wrap.pn-intro::before{opacity:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 .cross{position:absolute;z-index:3;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;opacity:0;transition:opacity .2s;left:0;top:0}
 .hero:hover .cross{opacity:1}
