@@ -2468,7 +2468,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     <h2>Area staff</h2>
     <form id="slgForm" novalidate>
       <div class="fld"><label for="slg-email">Email</label><input id="slg-email" type="email" autocomplete="username" required></div>
-      <div class="fld"><label for="slg-pw">Password</label><input id="slg-pw" type="password" autocomplete="current-password" required></div>
+      <div class="fld"><label for="slg-pw">Password</label><div style="position:relative"><input id="slg-pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required style="padding-right:84px;width:100%"><button type="button" id="slgEye" aria-label="Mostra la password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font:600 12px var(--f-mono);letter-spacing:.06em;color:#4D76AF;cursor:pointer;padding:8px">MOSTRA</button></div></div>
       <label class="slg-rem"><input type="checkbox" id="slg-rem" checked> Resta collegato su questo dispositivo</label>
       <p class="slg-err" id="slgErr" hidden></p>
       <button class="btn red" type="submit">Accedi</button>
@@ -4860,12 +4860,22 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(a){if(a.data&&a.data.currentLevel==='aal2')return finishLogin(me,true)})})})}
   function finishLogin(me,quiet){ME=me;try{sessionStorage.setItem('pnAlive','1')}catch(e){}
     return enterStaff().then(function(){if(!quiet||location.hash==='#staff')showStaff();if(!quiet)flash('Bentornata, '+me.name);if(pwRecovery)openPw()},function(e){console.warn('Area staff',e);STAFFDB=false;ME=null;F('slgMfa').hidden=true;F('slgForm').hidden=false;slgErr('slgErr','Accesso riuscito, ma non riesco a leggere i dati dello staff ('+((e&&e.message)||'errore')+'). Scrivi all’amministratore del sito.')})}
+  function loginMsg(e){var c=String((e&&e.code)||''),st=(e&&e.status)||0,m=String((e&&e.message)||''),n=String((e&&e.name)||'');
+    try{localStorage.setItem('pnLastLoginErr',JSON.stringify({at:new Date().toISOString(),code:c,status:st,msg:m.slice(0,120)}))}catch(x){}
+    var tag=' (codice: '+(c||st||n||'?')+')';
+    if(c==='invalid_credentials'||/invalid login credentials/i.test(m))return 'Email o password non corretti. Premi “Mostra” per controllare la password: attenzione a maiuscole e spazi.'+tag;
+    if(c==='email_not_confirmed')return 'Questo account non è ancora stato confermato: apri l’email di invito e conferma, poi riprova.'+tag;
+    if(st===429||/rate limit/i.test(c+m))return 'Troppi tentativi in poco tempo: aspetta qualche minuto e riprova. La password non è per forza sbagliata.'+tag;
+    if(/Retryable|Fetch/i.test(n)||st===0||st>=500)return 'Il server non ha risposto in tempo (connessione lenta o assente). La password non è per forza sbagliata: riprova tra poco.'+tag;
+    if(c==='user_banned')return 'Questo account è sospeso. Chiedi all’amministratore.'+tag;
+    return 'Accesso non riuscito.'+tag}
   function slgErr(id,t){var er=F(id);er.textContent=t;er.hidden=!t}
+  document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('#slgEye');if(!b)return;var i=F('slg-pw'),sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'NASCONDI':'MOSTRA';b.setAttribute('aria-label',sh?'Nascondi la password':'Mostra la password')});
   function dbLogin(){var em=F('slg-email').value.trim().toLowerCase(),pw=F('slg-pw').value;
     if(!em||!pw){slgErr('slgErr','Inserisci email e password.');return}
     slgErr('slgErr','');var btn=F('slgForm').querySelector('button[type="submit"]');btn.disabled=true;
     Promise.resolve(dbReady).then(function(){return sb.auth.signInWithPassword({email:em,password:pw})}).then(function(r){
-      if(r.error)throw {u:'Email o password non corretti.'};
+      if(r.error)throw {u:loginMsg(r.error)};
       try{if(F('slg-rem').checked)localStorage.removeItem('pnNoRem');else localStorage.setItem('pnNoRem','1')}catch(e){}
       return rpc('whoami',{}).then(function(w){if(!w){sb.auth.signOut();throw {u:'Questo account non è abilitato all’area staff. Chiedi all’amministratore.'}}
         var me=asMe(w);F('slg-pw').value='';if(me.role!=='admin')return finishLogin(me);pendingU=me;return startMfa()})
