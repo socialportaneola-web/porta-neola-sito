@@ -175,7 +175,7 @@ export function confirmMail(b, c, id, tok) {
     box([['Importo', eur(c.dep)], ['IBAN', IBAN], ['Intestato a', 'A.S.D. Porta Neola'], ['Causale', 'Acconto ' + esc(b.code)]]) +
     box([['Quando', when(c, x)], ['Codice', esc(b.code)], ['Saldo al campo', bal ? eur(bal) + (b.rent ? ' (noleggio arma compreso)' : '') : 'niente, è tutto pagato']]) +
     '<p style="margin:0 0 12px;font-size:14px;line-height:1.5"><b>Fai il bonifico istantaneo</b>: arriva in pochi secondi, anche nel weekend, e costa come quello normale.</p>' +
-    (id && tok ? '<p style="margin:0 0 8px;font-size:14px;line-height:1.5">Dopo il bonifico mandaci la <b>contabile</b> (screenshot o PDF): così confermiamo il posto prima.</p>' + btn(rcptUrl(id, tok), 'Carica la contabile', true) : '') +
+    (id && tok ? '<div style="margin:0 0 14px;padding:14px 16px;border-radius:14px;background:#FFF8E8;border:1px solid #F0DDAE"><p style="margin:0 0 6px;font-size:15px;line-height:1.4"><b>Hai fatto il bonifico? Mandaci la contabile da qui</b></p><p style="margin:0 0 10px;font-size:14px;line-height:1.5">Premi il tasto rosso e carica lo screenshot o il PDF della banca: così confermiamo il posto prima. <b>Conserva questa email:</b> il tasto funziona quando vuoi, anche tra qualche giorno e dal telefono.</p>' + btn(rcptUrl(id, tok), 'Carica la contabile', true) + '</div>' : '') +
     '<p style="margin:8px 0 16px;font-size:14px;line-height:1.5">Appena verifichiamo il pagamento ti confermiamo il posto via email. Se il bonifico non arriva entro 48 ore il posto torna libero.</p>' +
     kit(c) + btn(calLink(b, c, x), 'Aggiungi al calendario') + cancelP(id, tok)) };
 }

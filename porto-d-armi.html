@@ -1401,6 +1401,9 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 .rc-st{margin:0;font-size:.9rem}.rc-st:empty{display:none}.rc-st.ok{color:#1E7B3A}.rc-st.bad{color:#B42318;font-weight:600}
 .rc-ok{margin:0;color:#1E7B3A;font-weight:600;font-size:.9rem}
 .rc-tip{margin:0;font-size:.82rem;color:#55607a}
+.rc-later{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#FFF8E8;border:1px solid #F0DDAE;border-radius:14px;padding:12px 14px;margin:4px 0 6px;font-size:.88rem;line-height:1.45;color:#3a3220}
+.rc-later svg{flex:0 0 22px;width:22px;height:22px;color:#B3862B;margin-top:1px}
+.rc-later b{color:#0F1F3A}
 .act-note.rcn{color:#1E5FAD}
 .act-sec.rc{border-color:#1E5FAD;color:#1E5FAD}
 .rv-it{display:grid;gap:8px;margin-bottom:16px}
@@ -4711,10 +4714,11 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(function(b){res(b&&b.size<f.size?new File([b],'contabile.jpg',{type:'image/jpeg'}):f)},'image/jpeg',.85)};
       im.onerror=function(){URL.revokeObjectURL(u);res(f)};im.src=u})}
     function ext(f){var m=/\.([a-z0-9]{2,5})$/i.exec(f.name||'');return f.type==='application/pdf'?'pdf':f.type==='image/jpeg'?'jpg':f.type==='image/png'?'png':f.type==='image/webp'?'webp':/heic|heif/.test(f.type)?'heic':(m?m[1].toLowerCase():'jpg')}
+    function laterNote(em){return '<div class="rc-later"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><b>Non hai ancora fatto il bonifico? Nessun problema.</b> Ti abbiamo mandato un’email'+(em?' a <b>'+esc(em)+'</b>':'')+': dentro trovi il tasto rosso <b>«Carica la contabile»</b>. Puoi usarlo quando vuoi, anche dal telefono e anche tra qualche giorno. Non la vedi? Controlla nella cartella spam.</span></div>'}
     function widget(host,id,tok,info){host.hidden=false;
       host.innerHTML='<div class="rc-box"><div class="rc-h"><span class="rc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><div><b>Hai già fatto il bonifico?</b><span>Mandaci la contabile: screenshot o PDF della banca. Così confermiamo il posto prima.</span></div></div>'+
         (info&&info.has?'<p class="rc-ok">✓ Abbiamo già ricevuto una contabile per questa iscrizione. Puoi caricarne un’altra se serve.</p>':'')+
-        '<label class="btn red sm rc-pick"><input type="file" accept="image/*,application/pdf" hidden>Carica la contabile</label><p class="rc-st" role="status"></p><p class="rc-tip">Consiglio: fai il <b>bonifico istantaneo</b>, arriva in pochi secondi anche nel weekend e costa come quello normale.</p></div>';
+        '<label class="btn red sm rc-pick"><input type="file" accept="image/*,application/pdf" hidden>Carica la contabile</label><p class="rc-st" role="status"></p>'+(info&&info.later?laterNote(info.later):'')+'<p class="rc-tip">Consiglio: fai il <b>bonifico istantaneo</b>, arriva in pochi secondi anche nel weekend e costa come quello normale.</p></div>';
       var inp=host.querySelector('input[type=file]'),st=host.querySelector('.rc-st'),pick=host.querySelector('.rc-pick');
       inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
         if(!/^image\//.test(f.type)&&f.type!=='application/pdf'&&!/\.(heic|heif|pdf)$/i.test(f.name||'')){st.className='rc-st bad';st.textContent='Carica una foto, uno screenshot o un PDF.';return}
@@ -4727,7 +4731,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         .catch(function(e){pick.classList.remove('busy');var m=String(e&&(e.message||e.error)||'');st.className='rc-st bad';
           st.textContent=/BIG|too large|exceed/i.test(m)?'Il file è troppo grande (massimo 8 MB): prova con uno screenshot.':/TROPPI/.test(m)?'Hai già caricato 5 file: per altro scrivici su WhatsApp al 351 856 3614.':/LINK|row-level|policy|403|Unauthorized/i.test(m)?'Questo link non è più valido: scrivici su WhatsApp al 351 856 3614.':'Caricamento non riuscito: controlla la connessione e riprova.'})})}
     return {
-      after:function(id,data,host){if(!host)return;Promise.resolve(dbReady).then(function(){return rpc('pub_tok',{p_id:id})}).then(function(tok){if(tok)widget(host,id,tok,{code:data.code,nome:data.nome,cognome:data.cognome})}).catch(function(){})},
+      after:function(id,data,host){if(!host)return;Promise.resolve(dbReady).then(function(){return rpc('pub_tok',{p_id:id})}).then(function(tok){if(tok)widget(host,id,tok,{code:data.code,nome:data.nome,cognome:data.cognome,later:data.email||''});else{host.hidden=false;host.innerHTML=laterNote(data.email||'')}}).catch(function(){host.hidden=false;host.innerHTML=laterNote(data.email||'')})},
       open:function(){var m=/^#contabile=([^.]+)\.(.+)$/.exec(location.hash);if(!m)return;var id=decodeURIComponent(m[1]),tok=decodeURIComponent(m[2]),dlg=F('rcDlg'),bd=F('rcBody');
         try{history.replaceState(null,'',location.pathname+location.search+'#top')}catch(e){}
         bd.innerHTML='<p>Carico la tua iscrizione…</p>';openD(dlg);
