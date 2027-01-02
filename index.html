@@ -2584,7 +2584,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       <form class="inline-form" id="avForm" novalidate>
         <h3>Nuovo avviso in homepage</h3>
         <div class="g4">
-          <div class="fld span2"><label for="v-text">Testo <i>*</i></label><input id="v-text" required maxlength="140" placeholder="es. Domenica 13 dicembre linee pistola riservate alla gara"><span class="err"></span></div>
+          <div class="fld span2"><label for="v-text">Testo <i>*</i></label><textarea id="v-text" required maxlength="300" rows="2" placeholder="es. Domenica 13 dicembre linee pistola riservate alla gara" oninput="var c=this.parentNode.querySelector('.v-cnt');if(c)c.textContent=this.value.length+' / 300'"></textarea><span class="hint-s v-cnt" style="float:right">0 / 300</span><span class="err"></span></div>
           <div class="fld"><label for="v-kind">Tipo</label><select id="v-kind"><option value="info">Informazione</option><option value="warn">Chiusura o variazione</option></select></div>
           <div class="fld"><label for="v-from">Visibile dal <i>*</i></label><input id="v-from" type="date" required><span class="err"></span></div>
           <div class="fld"><label for="v-to">Fino al <i>*</i></label><input id="v-to" type="date" required><span class="err"></span></div>
@@ -3928,7 +3928,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     e.preventDefault();if(!check(avf))return;
     if(F('v-to').value<F('v-from').value){F('v-to').classList.add('bad');F('v-to').closest('.fld').querySelector('.err').textContent='Deve essere dopo la data di inizio';return}
     N.push({id:uid(),text:F('v-text').value.trim(),kind:F('v-kind').value,from:F('v-from').value,to:F('v-to').value,on:true});
-    F('v-text').value='';F('v-to').value='';renderNotices();renderAvStaff();flash('Avviso pubblicato');
+    F('v-text').value='';var vc=document.querySelector('.v-cnt');if(vc)vc.textContent='0 / 300';F('v-to').value='';renderNotices();renderAvStaff();flash('Avviso pubblicato');
   });
   viewAv.addEventListener('click',function(e){
     var t=e.target.closest('button');if(!t)return;
