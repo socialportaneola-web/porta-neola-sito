@@ -2793,6 +2793,16 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   </form>
   <div class="dlg-foot"><button class="btn ghost-d sm" type="button" data-close="walkDlg">Annulla</button><button class="btn red sm" type="button" id="walkSave">Occupa il posto</button></div>
 </dialog>
+<dialog id="holdDlg" class="dlg mini" aria-labelledby="holdTitle">
+  <div class="dlg-head"><div class="dlg-top"><div><h3 id="holdTitle">Blocca posti</h3><p id="holdSub">Tieni da parte uno o più posti con solo nome e cognome.</p></div><button class="x" type="button" data-close="holdDlg" aria-label="Chiudi">×</button></div></div>
+  <form class="dlg-body" id="holdForm" novalidate>
+    <div id="holdRows"></div>
+    <button class="btn ghost-d sm" type="button" id="holdAdd" style="margin-top:6px">+ Aggiungi un’altra persona</button>
+    <div class="fld full" style="margin-top:14px"><label for="h-note">Nota <span style="font-weight:500;color:var(--muted)">(facoltativa)</span></label><input id="h-note" maxlength="80" placeholder="es. amici di Claudio, pagano al campo"></div>
+    <p class="hint-s" id="holdFree" style="margin-top:10px"></p>
+    <div class="addfoot"><button class="btn ghost-d sm" type="button" data-close="holdDlg">Annulla</button><button class="btn red sm" type="button" id="holdSave">Blocca i posti</button></div>
+  </form>
+</dialog>
 
 <dialog id="askDlg" class="dlg mini" aria-labelledby="askT">
   <div class="dlg-head"><div class="dlg-top"><div><h3 id="askT">Confermi?</h3></div><button class="x" type="button" data-close="askDlg" aria-label="Chiudi">×</button></div></div>
@@ -3399,14 +3409,14 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       var c=C[id];
       c.s.forEach(function(x,i){
         var all=B.filter(function(b){return b.c===id&&b.i===i}),rows=all.filter(qm);if(q&&!rows.length)return;var t=all.length,tot=x[2],pct=Math.min(100,Math.round(t/tot*100));
-        var ord={req:0,wait:1,ok:2};rows.sort(function(a,b){return (ord[a.status]||0)-(ord[b.status]||0)});var showEs=isBase(id)&&x[0]<=todayIso();
+        var ord={req:0,wait:1,ok:2,hold:3};rows.sort(function(a,b){return (ord[a.status]||0)-(ord[b.status]||0)});var showEs=isBase(id)&&x[0]<=todayIso();
         html+='<div class="sblock"><div class="sb-head"><div class="t"><span class="lv '+c.lv+'">'+c.short+'</span><h3>'+dt(x[0])+' · '+x[1]+'</h3></div>'+
           '<div class="cap"><span><b>'+t+'/'+tot+'</b> posti occupati'+(function(){var n=rows.filter(function(b){return b.rent}).length;return n?' · <b>'+n+'</b> armi a noleggio':''})()+'</span><div class="capbar"><i class="'+(t>=tot?'full':'')+'" style="width:'+pct+'%"></i></div></div>'+
-          '<div class="acts"><button class="mini-btn ig" type="button" data-story="c|'+id+'|'+i+'">Storia IG</button><button class="mini-btn" type="button" data-rem="'+id+'|'+i+'"'+(rows.some(function(b){return b.status==='ok'})?'':' disabled')+'>Promemoria</button><button class="mini-btn" type="button" data-xlsx="'+id+'|'+i+'"'+(rows.length?'':' disabled')+'>Excel</button><button class="mini-btn" type="button" data-walk="'+id+'|'+i+'"'+(t>=tot?' disabled':'')+'>+ In sede</button></div></div><div class="rows">'+
+          '<div class="acts"><button class="mini-btn ig" type="button" data-story="c|'+id+'|'+i+'">Storia IG</button><button class="mini-btn" type="button" data-rem="'+id+'|'+i+'"'+(rows.some(function(b){return b.status==='ok'})?'':' disabled')+'>Promemoria</button><button class="mini-btn" type="button" data-xlsx="'+id+'|'+i+'"'+(rows.length?'':' disabled')+'>Excel</button><button class="mini-btn" type="button" data-hold="'+id+'|'+i+'"'+(t>=tot?' disabled':'')+'>Blocca posti</button><button class="mini-btn" type="button" data-walk="'+id+'|'+i+'"'+(t>=tot?' disabled':'')+'>+ In sede</button></div></div><div class="rows">'+
           (rows.length?rows.map(function(b){
             return '<div class="srow"><div class="who"><b>'+esc(b.nome+' '+b.cognome)+'</b><span class="mono">'+b.code+(b.fresh?' · nuova':'')+'</span></div>'+
-              '<div class="ct">'+esc(b.tel)+(b.email?'<br>'+esc(b.email):'')+(b.cf?'<br><span class="mono">'+esc(b.cf)+'</span>':'')+(showEs?'<br>'+esitoHtml(b,id,x[0]):'')+(b.rent?'<br>Noleggio: '+esc(b.rent.name)+' · '+eur(b.rent.price):'')+(noPre(b)?'<br><b style="color:#B42318">⚠ Il '+esc(C[preOf(b.c)].short)+' non risulta nello storico</b>':'')+(b.c==='bronzo'&&b.cf&&pagOf(b.cf)!=='si'?'<br><b style="color:#B42318">⚠ Pagella: '+(pagOf(b.cf)==='no'?'il Bronzo non è ancora consentito':'avanzato non in archivio')+'</b>':'')+'</div>'+
-              '<div class="pills">'+bkSteps(b)+'<span class="pill '+b.pay+'">'+(b.pay==='cash'?'Contanti':b.pay==='gift'?'Buono regalo':'Bonifico')+'</span>'+(b.rent?'<span class="pill rent" title="'+esc(b.rent.name)+'">Noleggio arma</span>':'')+'</div>'+
+              '<div class="ct">'+(b.status==='hold'?'<span class="hint-s">Posto tenuto da parte dallo staff'+(b.note?' · '+esc(b.note):'')+'</span>':'')+esc(b.tel||'')+(b.email?'<br>'+esc(b.email):'')+(b.cf?'<br><span class="mono">'+esc(b.cf)+'</span>':'')+(showEs?'<br>'+esitoHtml(b,id,x[0]):'')+(b.rent?'<br>Noleggio: '+esc(b.rent.name)+' · '+eur(b.rent.price):'')+(noPre(b)?'<br><b style="color:#B42318">⚠ Il '+esc(C[preOf(b.c)].short)+' non risulta nello storico</b>':'')+(b.c==='bronzo'&&b.cf&&pagOf(b.cf)!=='si'?'<br><b style="color:#B42318">⚠ Pagella: '+(pagOf(b.cf)==='no'?'il Bronzo non è ancora consentito':'avanzato non in archivio')+'</b>':'')+'</div>'+
+              '<div class="pills">'+bkSteps(b)+(b.status==='hold'?'':'<span class="pill '+b.pay+'">'+(b.pay==='cash'?'Contanti':b.pay==='gift'?'Buono regalo':'Bonifico')+'</span>')+(b.rent?'<span class="pill rent" title="'+esc(b.rent.name)+'">Noleggio arma</span>':'')+'</div>'+
               '<div class="acts bk-acts">'+bkActs(b)+'</div></div>';
           }).join(''):'<div class="empty">Nessuna iscrizione per questa data.</div>')+'</div>'+waitHtml(id,i)+'</div>';
       });
@@ -3418,7 +3428,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     return '<span class="esito">'+[['ok','Superato'],['ko','Non superato'],['abs','Assente']].map(function(o){return '<button type="button" class="'+o[0]+(e===o[0]?' on':'')+'" data-esito="'+b.code+'|'+o[0]+'">'+o[1]+'</button>'}).join('')+'</span>'+(h&&PAG[h.course]&&h.esito==='ok'?'<br>'+pagChips(h)+' '+pagBtn(h):'')}
   function noPre(b){var pr=preOf(b.c);return !!(pr&&C[pr]&&!(b.cf&&hasPassed(b.cf,pr)))}
   // percorso dell'iscrizione: passi fatti (verdi, con ✓) e passo da fare (evidenziato)
-  function bkSteps(b){var gift=b.pay==='gift',st=[];
+  function bkSteps(b){if(b.status==='hold')return '<span class="bk-steps"><span class="bk-st now"><i>●</i>Posto bloccato</span><span class="bk-st todo"><i>○</i>Dati e pagamento</span></span>';var gift=b.pay==='gift',st=[];
     st.push(b.status==='req'?['now','Da approvare']:['done','Iscritto']);
     if(gift)st.push(['done','Pagato con buono']);
     else{st.push(b.status==='ok'?['done','Acconto'+(b.full&&!b.saldoAt?' e saldo':'')]:b.status==='wait'?['now','Acconto']:['todo','Acconto']);
@@ -3426,7 +3436,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
     return '<span class="bk-steps">'+st.map(function(x){return '<span class="bk-st '+x[0]+'">'+(x[0]==='done'?'<i>✓</i>':x[0]==='now'?'<i>●</i>':'<i>○</i>')+x[1]+'</span>'}).join('')+'</span>'}
   function bkRc(b){return b._id?RC.filter(function(r){return r.bid===b._id}).sort(function(a,z){return (z.at||0)-(a.at||0)}):[]}
   function bkActs(b){var c=esc(b.code),h='',rc=bkRc(b),rcB=rc.length?'<button class="act-sec rc" type="button" data-rcpt="'+esc(b.code)+'">📎 Vedi contabile'+(rc.length>1?' ('+rc.length+')':'')+'</button>':'';
-    if(b.status==='req')h='<button class="act-do ok" type="button" data-approve="'+c+'">Approva la richiesta →</button><button class="act-sec" type="button" data-reject="'+c+'">Rifiuta</button>';
+    if(b.status==='hold')h='<span class="act-note">Quando arriva: completa i dati</span><button class="act-do" type="button" data-holdfill="'+c+'">Completa l’iscrizione →</button>';
+    else if(b.status==='req')h='<button class="act-do ok" type="button" data-approve="'+c+'">Approva la richiesta →</button><button class="act-sec" type="button" data-reject="'+c+'">Rifiuta</button>';
     else if(b.status==='wait')h=(rc.length?'<span class="act-note rcn">📎 Contabile caricata: controllala e conferma</span>':'<span class="act-note">Da fare: bonifico o contanti in segreteria</span>')+(b.mailed?'<span class="act-note" style="color:#1E7B3A">✉ Email con i dati del bonifico inviata · '+esc(new Date(b.mailed).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</span>':'')+rcB+'<button class="act-do" type="button" data-paid="'+c+'">Ho ricevuto l’acconto →</button>';
     else{if(!b.full&&b.pay!=='gift')h='<span class="act-note">Il giorno del corso</span><button class="act-do" type="button" data-saldo="'+c+'">Ho ricevuto il saldo →</button>';
       else h='<span class="act-ok">✓ Tutto pagato</span>';
@@ -3512,6 +3523,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
           return '<div class="rv-it"><div class="rv-m">Caricata '+when+' · <a href="'+o.u+'" target="_blank" rel="noopener">Apri a tutto schermo</a></div>'+(pdf?'<iframe src="'+o.u+'" title="Contabile PDF"></iframe>':/\.hei[cf]$/i.test(o.r.path)?'<p><a class="btn ghost-d sm" href="'+o.u+'" target="_blank" rel="noopener">Scarica la foto (HEIC)</a></p>':'<img src="'+o.u+'" alt="Contabile">')+'</div>'}).join('')+
           (br.status==='wait'?'<div class="msg-acts" style="margin-top:14px"><button class="btn okb sm" type="button" data-paid="'+esc(br.code)+'">Va bene: ho ricevuto l’acconto →</button></div>':'')})
       .catch(function(){F('rvBody').innerHTML='<p>Non riesco ad aprire la contabile: controlla la connessione.</p>'});return}
+    if(t.dataset.hold){var ph=t.dataset.hold.split('|');openHold(ph[0],+ph[1]);return}
+    if(t.dataset.holdfill){var hb=find(t.dataset.holdfill);if(!hb)return;openWalk(hb.c,hb.i,hb);return}
     if(t.dataset.walk){var p=t.dataset.walk.split('|');openWalk(p[0],+p[1]);return}
     if(t.dataset.xlsx){var px=t.dataset.xlsx.split('|');sessXlsx(px[0],+px[1]);return}
   });
@@ -3574,20 +3587,37 @@ a.za-home-l{display:inline-flex;text-decoration:none}
   function walkCfHint(){var pr=preOf(wc.value),v=normCF(F('w-cf').value),el=F('w-cfHint');if(!pr){el.textContent='';return}
     el.textContent=!cfOk(v)?'Corso con requisito: serve il '+C[pr].short+' superato.':hasPassed(v,pr)?'✓ '+C[pr].short+' superato: risulta nello storico.':hasFailed(v,pr)?'⚠ Il '+C[pr].short+' risulta da ripetere.':'⚠ Nello storico non risulta il '+C[pr].short+': verifica prima di occupare il posto.'}
   F('w-cf').addEventListener('input',walkCfHint);
-  function openWalk(id,i){
-    wf.reset();wf.querySelectorAll('.bad').forEach(function(e){e.classList.remove('bad')});wf.querySelectorAll('.err').forEach(function(e){e.textContent=''});
-    wc.value=id;fillDates(i);walkCfHint();walkSum();openD(walkDlg);
+  var walkHold=null;
+  function openWalk(id,i,hb){
+    walkHold=hb||null;wf.reset();wf.querySelectorAll('.bad').forEach(function(e){e.classList.remove('bad')});wf.querySelectorAll('.err').forEach(function(e){e.textContent=''});
+    wc.value=id;fillDates(i);walkCfHint();walkSum();if(hb){F('w-nome').value=hb.nome||'';F('w-cognome').value=hb.cognome||''}openD(walkDlg);
   }
+  var holdCtx=null;
+  function holdRow(){var d=document.createElement('div');d.className='fgrid hold-row';d.innerHTML='<div class="fld"><label>Nome <i>*</i></label><input class="h-nome" maxlength="40" autocomplete="off"><span class="err"></span></div><div class="fld"><label>Cognome <i>*</i></label><input class="h-cog" maxlength="40" autocomplete="off"><span class="err"></span></div>';return d}
+  function holdUpd(){if(!holdCtx)return;var n=F('holdRows').children.length,fr=free(holdCtx.c,holdCtx.i);F('holdAdd').hidden=n>=fr;F('holdFree').textContent='Posti liberi in questa data: '+fr+'. Stai bloccando '+n+(n===1?' posto.':' posti.');F('holdSave').textContent=n===1?'Blocca il posto':'Blocca '+n+' posti'}
+  function openHold(id,i){var c=C[id],x=c&&c.s[i];if(!x)return;holdCtx={c:id,i:i};F('holdSub').innerHTML='<b>'+esc(c.short)+' · '+dt(x[0])+' · '+esc(x[1])+'</b><br>Tieni da parte uno o più posti con solo nome e cognome. Quando la persona arriva, completi l’iscrizione con i suoi dati e il pagamento.';
+    F('holdRows').innerHTML='';F('holdRows').appendChild(holdRow());F('h-note').value='';holdUpd();openD(F('holdDlg'));setTimeout(function(){var f=F('holdRows').querySelector('input');if(f)f.focus()},60)}
+  F('holdAdd').addEventListener('click',function(){if(!holdCtx)return;if(F('holdRows').children.length>=free(holdCtx.c,holdCtx.i))return;var r=holdRow();F('holdRows').appendChild(r);holdUpd();r.querySelector('input').focus()});
+  F('holdRows').addEventListener('input',function(e){e.target.classList.remove('bad');var er=e.target.closest('.fld').querySelector('.err');if(er)er.textContent=''});
+  F('holdSave').addEventListener('click',function(){if(!holdCtx)return;var id=holdCtx.c,i=holdCtx.i,c=C[id],x=c.s[i],ppl=[],okAll=true;
+    F('holdRows').querySelectorAll('.hold-row').forEach(function(r){var n=r.querySelector('.h-nome'),g=r.querySelector('.h-cog'),nv=n.value.trim(),gv=g.value.trim();
+      [[n,nv],[g,gv]].forEach(function(q){if(!q[1]){okAll=false;q[0].classList.add('bad');q[0].closest('.fld').querySelector('.err').textContent='Obbligatorio'}});if(nv&&gv)ppl.push([nv,gv])});
+    if(!okAll||!ppl.length)return;if(ppl.length>free(id,i)){F('holdFree').textContent='Non ci sono abbastanza posti liberi: ne restano '+free(id,i)+'.';return}
+    var note=F('h-note').value.trim();
+    ask({t:ppl.length===1?'Blocchi il posto?':'Blocchi '+ppl.length+' posti?',yes:ppl.length===1?'Sì, blocca il posto':'Sì, blocca i posti',b:'<p class="ask-who"><b>'+esc(c.short)+'</b><span>'+dt(x[0])+' · '+esc(x[1])+'</span></p><p>'+ppl.map(function(q){return '• <b>'+esc(q[0]+' '+q[1])+'</b>'}).join('<br>')+'</p><p class="hint-s">Il posto risulta occupato sul sito. Non parte nessuna email e non serve nessun pagamento finché non completi l’iscrizione.</p>'},function(){
+      var made=ppl.map(function(q){var b={code:'',c:id,i:i,nome:q[0],cognome:q[1],tel:'',email:'',cf:'',status:'hold',pay:'hold',at:Date.now()};if(note)b.note=note;b.code=newCode(b.nome,b.cognome,x[0]);B.push(b);return b});
+      closeD(F('holdDlg'));if(filter!=='all'&&filter!==id)filter=id;refresh();
+      done(made.length===1?'Posto bloccato':made.length+' posti bloccati','<p>'+made.map(function(b){return esc(b.nome+' '+b.cognome)+' · <span class="mono">'+b.code+'</span>'}).join('<br>')+'</p><p class="hint-s">Li trovi in fondo alla lista di '+esc(c.short)+' del '+dt(x[0])+', con il tasto «Completa l’iscrizione».</p>')})});
   document.getElementById('walkSave').addEventListener('click',function(){
     if(!check(wf))return;
     var id=wc.value,i=+wd.value;
     var wcf=normCF(F('w-cf').value);if(!cfOk(wcf)){F('w-cf').classList.add('bad');F('w-cf').closest('.fld').querySelector('.err').textContent='Codice fiscale non valido';return}
-    if(isNaN(i)||i<0||free(id,i)===0){var er=wd.closest('.fld').querySelector('.err');er.textContent='Nessun posto libero in questa data';wd.classList.add('bad');return}
+    var hSame=walkHold&&walkHold.c===id&&walkHold.i===i;if(isNaN(i)||i<0||(free(id,i)===0&&!hSame)){var er=wd.closest('.fld').querySelector('.err');er.textContent='Nessun posto libero in questa data';wd.classList.add('bad');return}
     var b={code:'',c:id,i:i,nome:document.getElementById('w-nome').value.trim(),cognome:document.getElementById('w-cognome').value.trim(),tel:document.getElementById('w-tel').value.trim(),email:document.getElementById('w-email').value.trim(),cf:normCF(F('w-cf').value),status:wHow()==='later'?'wait':'ok',pay:wHow()==='later'?'bank':wHow(),full:wHow()!=='later'&&wAmt()==='full',at:Date.now(),rent:F('w-rentBox').hidden?null:rentSnap(F('w-arma').value)};if(!b.full)delete b.full;
     if(b.rent&&!rentLeft(rentById(b.rent.id),C[id].s[i][0])){F('w-arma').closest('.fld').querySelector('.err').textContent='Arma esaurita per questa data';return}
     var cw=C[id],xw=cw.s[i];
     ask({t:'Confermi l’iscrizione in sede?',yes:'Sì, iscrivi',b:'<p class="ask-who"><b>'+esc(b.nome+' '+b.cognome)+'</b><span>'+esc(cw.short)+' · '+dt(xw[0])+' · '+esc(xw[1])+'</span></p>'+(b.status==='wait'?'<p>Il posto resta <b>in attesa del bonifico</b> dell’acconto ('+eur(cw.dep)+'). Mandiamo subito un’email a <b>'+esc(b.email)+'</b> con i dati per il bonifico e il link per caricare la contabile.</p>':'<p>Ha pagato '+(b.full?'<b>tutto il corso ('+eur(cw.price)+')</b>':'<b>l’acconto ('+eur(cw.dep)+')</b>')+' '+(b.pay==='cash'?'in contanti':'con bonifico')+'.')+(b.rent?' Noleggio: '+esc(b.rent.name)+'.':'')+'</p>'},function(){
-      b.code=newCode(b.nome,b.cognome,xw[0]);B.push(b);notifyCourse(b,'in sede');closeD(walkDlg);if(filter!=='all'&&filter!==id)filter=id;refresh();
+      if(walkHold){var wh=walkHold;B=B.filter(function(z){return z!==wh});walkHold=null}b.code=newCode(b.nome,b.cognome,xw[0]);B.push(b);notifyCourse(b,'in sede');closeD(walkDlg);if(filter!=='all'&&filter!==id)filter=id;refresh();
       if(b.status==='wait'){flush().then(function(ok){if(!ok)return done('Iscrizione non salvata','<p>Controlla la connessione e riprova.</p>');return postMail({confirm:b._id}).then(function(r){return r.json()}).then(function(j){var sent=j&&j.ok&&!j.skipped;if(sent){b.mailed=Date.now();refresh()}done('Iscrizione registrata','<p>'+esc(b.nome+' '+b.cognome)+' ha il posto <b>in attesa del bonifico</b> per il '+esc(cw.short)+' di '+dt(xw[0])+'. Codice: <b>'+b.code+'</b></p><p>'+(sent?'✓ Email inviata a <b>'+esc(b.email)+'</b> con i dati per il bonifico e il tasto per caricare la contabile.':'⚠ L’email al cliente non è partita: usa «Invia la conferma al cliente» qui sotto.')+'</p>',{label:'Invia la conferma al cliente',fn:function(){openMsg(b)}})}).catch(function(){done('Iscrizione registrata','<p>Codice: <b>'+b.code+'</b></p><p>⚠ L’email al cliente non è partita: usa «Invia la conferma al cliente».</p>',{label:'Invia la conferma al cliente',fn:function(){openMsg(b)}})})});return}
       done('Iscrizione registrata','<p>'+esc(b.nome+' '+b.cognome)+' ha il posto per il '+esc(cw.short)+' di '+dt(xw[0])+'. Codice: <b>'+b.code+'</b></p>',{label:'Invia la conferma al cliente',fn:function(){openMsg(b)}})});
   });
