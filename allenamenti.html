@@ -4406,7 +4406,8 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         ev={'@type':'Event',name:e.title,description:String(e.desc||e.info||e.title).slice(0,500),startDate:st,endDate:e.end||e.date,eventStatus:'https://schema.org/EventScheduled',eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',
           location:place,image:[img],organizer:club,performer:club,url:base+'eventi'};
       if(/ingresso libero|gratuit|gratis/i.test(txt))ev.offers={'@type':'Offer',price:'0',priceCurrency:'EUR',availability:'https://schema.org/InStock',url:base+'eventi',validFrom:e.date};
-      else if(e.price)ev.offers={'@type':'Offer',price:String(e.price),priceCurrency:'EUR',availability:'https://schema.org/InStock',url:base+'eventi',validFrom:e.date};
+      else{var pm=e.price?null:/(?:€\s*(\d+(?:[.,]\d{1,2})?))|(?:(\d+(?:[.,]\d{1,2})?)\s*(?:€|euro))/i.exec(txt),pr=e.price?String(e.price):pm?String(pm[1]||pm[2]).replace(',','.'):'';
+        ev.offers={'@type':'Offer',priceCurrency:'EUR',availability:'https://schema.org/InStock',url:base+'eventi',validFrom:e.date};if(pr)ev.offers.price=pr}
       g.push(ev)});
     if(typeof FQ!=='undefined'&&FQ&&FQ.length)g.push({'@type':'FAQPage','@id':base+'#faq',mainEntity:FQ.map(function(f){return {'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}}})});
     var el=document.getElementById('ldDyn');if(!el){el=document.createElement('script');el.type='application/ld+json';el.id='ldDyn';document.head.appendChild(el)}
