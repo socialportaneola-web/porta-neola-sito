@@ -32,7 +32,7 @@ export async function onRequestPost({ request, env }) {
     }
     if (b.broadcast) {
       const title = String(b.broadcast.title || '').trim().slice(0, 60), body = String(b.broadcast.body || '').trim().slice(0, 180);
-      const url = /^\/(#[\w-]*)?$/.test(String(b.broadcast.url || '')) ? b.broadcast.url : '/';
+      const url = /^\/([\w-]{1,40})?(#[\w-]*)?$/.test(String(b.broadcast.url || '')) ? b.broadcast.url : '/';
       if (!title || !body) return json({ error: 'Scrivi titolo e testo' }, 400);
       const r = await pushTo(env, 'news', null, { title, body, url, tag: 'news-' + Date.now() });
       return json({ ok: true, ...r });
