@@ -1401,6 +1401,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
 .rc-pick.busy{opacity:.6;pointer-events:none}
 .rc-st{margin:0;font-size:.9rem}.rc-st:empty{display:none}.rc-st.ok{color:#1E7B3A}.rc-st.bad{color:#B42318;font-weight:600}
 .rc-ok{margin:0;color:#1E7B3A;font-weight:600;font-size:.9rem}
+.nv-list{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}.nv-list li{display:flex;gap:12px;align-items:flex-start;background:#F3F7FD;border-radius:14px;padding:12px 14px;font-size:.95rem;line-height:1.45;color:var(--navy)}.nv-list li i{font-style:normal;flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#1E7B3A;color:#fff;font-weight:700;font-size:.9rem}.nv-list li i.w{background:#D21E1E}.nv-list li i.n{background:#4D76AF}
 .rc-tip{margin:0;font-size:.82rem;color:#55607a}
 .rc-later{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#FFF8E8;border:1px solid #F0DDAE;border-radius:14px;padding:12px 14px;margin:4px 0 6px;font-size:.88rem;line-height:1.45;color:#3a3220}
 .rc-later svg{flex:0 0 22px;width:22px;height:22px;color:#B3862B;margin-top:1px}
@@ -2232,6 +2233,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       <h1>Armi e <em>norme</em></h1>
       <p class="lede">Le regole del nostro campo, cosa dice la legge su detenzione e trasporto, e qualche approfondimento tecnico. In breve e con le fonti, per sparare sereni.</p>
       <div class="jump">
+        <button type="button" data-go="an-novita">Novità</button>
         <button type="button" data-go="an-poligono">Al poligono</button>
         <button type="button" data-go="an-legge">Detenzione e trasporto</button>
         <button type="button" data-go="an-rinnovo">Rinnovo</button>
@@ -2241,6 +2243,19 @@ a.za-home-l{display:inline-flex;text-decoration:none}
       </div>
     </div>
   </div>
+
+  <section id="an-novita">
+    <div class="wrap">
+      <div class="head"><div><span class="kicker">Novità · 28 dicembre 2026</span><h2>Agenti di PS:<br>l’arma personale fuori servizio</h2></div><p class="sub">Il Ministero dell’Interno ha chiarito quali armi gli agenti di pubblica sicurezza possono acquistare e quali possono portare quando non sono in servizio.</p></div>
+      <div class="law">
+        <article class="wide"><h3>Cosa dice la circolare</h3><p>Dal 2025 la legge consente agli <b>agenti di pubblica sicurezza</b> di portare <b>senza licenza</b>, quando non sono in servizio, anche un’arma personale diversa da quella d’ordinanza. La circolare chiarisce come va applicata la norma:</p>
+          <ul class="nv-list"><li><i>✓</i><span><b>Acquisto e detenzione</b> con la sola tessera di riconoscimento: armi corte, armi lunghe e bastoni animati.</span></li><li><i class="w">!</i><span><b>Porto fuori servizio</b>, senza licenza e per difesa personale: <b>solo armi corte</b>.</span></li><li><i class="n">=</i><span><b>Munizioni</b>: restano i limiti del TULPS previsti per i privati.</span></li></ul>
+          <p>Il Ministero motiva il limite alle armi corte con la finalità di difesa personale della norma e con la necessità che l’arma portata in abiti civili sia occultabile.</p><span class="src">CIRCOLARE MIN. INTERNO PROT. 0048336 DEL 28/12/2026 · ART. 28 D.L. 48/2025, CONV. L. 80/2025</span></article>
+        <article><span class="big">PS<small>AGENTI</small></span><h3>A chi si applica</h3><p>Agli agenti di pubblica sicurezza indicati dagli artt. 17 e 18 del R.D. 690/1907. Non cambia nulla per chi ha un normale porto d’armi sportivo o da caccia.</p><span class="src">ART. 42 E ART. 73 REG. TULPS</span></article>
+      </div>
+      <p class="disc" style="margin-top:18px">È un atto di indirizzo del Ministero alle Prefetture e alle Questure, non una nuova legge: per i casi concreti fa fede la Questura. <a href="https://www.armietiro.it/wp-content/uploads/2026/12/48336.pdf" target="_blank" rel="noopener"><b>Leggi il testo della circolare (PDF)</b></a></p>
+    </div>
+  </section>
 
   <section id="an-poligono">
     <div class="wrap">
@@ -2360,7 +2375,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
         <a href="https://www.normattiva.it" target="_blank" rel="noopener"><b>Normattiva</b><span>Testi ufficiali di TULPS, L. 110/1975 e D.Lgs. 104/2018</span></a>
         <a href="https://www.earmi.it" target="_blank" rel="noopener"><b>Earmi.it</b><span>Approfondimenti giuridici sul diritto delle armi</span></a>
       </div>
-      <p class="disc" style="margin-top:22px">Questa pagina offre una sintesi divulgativa e non sostituisce la consulenza legale. Le norme cambiano: prima di agire verifica sempre con la Questura o il Commissariato della tua zona. Ultimo aggiornamento: ottobre 2026.</p>
+      <p class="disc" style="margin-top:22px">Questa pagina offre una sintesi divulgativa e non sostituisce la consulenza legale. Le norme cambiano: prima di agire verifica sempre con la Questura o il Commissariato della tua zona. Ultimo aggiornamento: gennaio 2027.</p>
     </div>
   </section>
 
@@ -2647,7 +2662,7 @@ a.za-home-l{display:inline-flex;text-decoration:none}
           <p class="hint-s" id="bcInfo">Arriva sul telefono di chi ha attivato le notifiche del Porta Neola. Usala per novità importanti (nuove date, gare, chiusure): poche e utili, altrimenti le disattivano.</p>
           <div class="g4">
             <div class="fld span2"><label for="bc-title">Titolo <i>*</i></label><input id="bc-title" required maxlength="60" placeholder="es. Nuove date del corso Basico"><span class="err"></span></div>
-            <div class="fld span2"><label for="bc-url">Quando la toccano apre</label><select id="bc-url"><option value="/">La home del sito</option><option value="/#corsi">I corsi</option><option value="/#eventi">Eventi e gare</option><option value="/#allenamenti">Allenamenti</option><option value="/#orari">Orari e contatti</option></select></div>
+            <div class="fld span2"><label for="bc-url">Quando la toccano apre</label><select id="bc-url"><option value="/">La home del sito</option><option value="/#corsi">I corsi</option><option value="/#eventi">Eventi e gare</option><option value="/#allenamenti">Allenamenti</option><option value="/#orari">Orari e contatti</option><option value="/armi-e-norme">Armi e norme</option></select></div>
             <div class="fld" style="grid-column:1/-1"><label for="bc-body">Testo <i>*</i></label><input id="bc-body" required maxlength="180" placeholder="es. Sono aperte le iscrizioni per gennaio: posti limitati, prenota dal sito."><span class="err"></span></div>
           </div>
           <div class="addfoot"><p class="hint-s" id="bcMsg"></p><button class="btn red sm" type="submit" id="bcSend">Invia notifica</button></div>
